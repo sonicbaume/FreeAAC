@@ -84,13 +84,17 @@ export const contentMap: Record<
   copy: ":copy",
 }
 
+// HistoryOccurrence plus the page a navigate button targeted, recorded so
+// log export can name the destination board (see exportLogs in utils/file.ts).
+export type LogOccurrence = HistoryOccurrence & { targetPageId?: string }
+
 export const parseLogEvent = (
   event: LogEvent,
   pageId?: string,
   boardId?: string,
-): HistoryOccurrence => {
+): LogOccurrence => {
   const buttonData = parseButtonEvent(event)
-  const occurance: HistoryOccurrence = {
+  const occurance: LogOccurrence = {
     ...buttonData,
     timestamp: new Date(),
     intent: intentMap[event.type],
@@ -106,6 +110,16 @@ const parseButtonEvent = (event: LogEvent) => {
   if (event.type !== "button" && event.type !== "navigate") return {}
   const button = event.button
   const actions: OblAction[] = []
+  const targetPageId =
+    event.type === "navigate"
+      ? (button.semanticAction?.targetId ?? button.targetPageId)
+      : undefined
+  if (event.type === "navigate") {
+    actions.push({
+      action: ":open_board",
+      destination_board_id: targetPageId,
+    })
+  }
   if (event.goHomeOnPress) {
     actions.push({
       action: ":auto_home",
@@ -114,6 +128,7 @@ const parseButtonEvent = (event: LogEvent) => {
   }
   return {
     spoken: event.spoken,
+    targetPageId,
     vocalization: button.semanticAction?.text,
     buttonId: button.id,
     imageUrl: button.image?.startsWith("http") ? button.image : undefined,

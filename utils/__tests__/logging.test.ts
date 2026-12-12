@@ -155,6 +155,71 @@ describe("parseLogEvent button events", () => {
       })
     },
   )
+
+  it("records the navigate target and an :open_board action", () => {
+    const occurrence = parseLogEvent(
+      {
+        type: "navigate",
+        button: makeButton({
+          semanticAction: {
+            intent: AACSemanticIntent.NAVIGATE_TO,
+            targetId: "drinks-page",
+          },
+        }),
+        spoken: false,
+      },
+      "page1",
+      "board1",
+    )
+    expect(occurrence.type).toBe("button")
+    expect(occurrence.intent).toBe(AACSemanticIntent.NAVIGATE_TO)
+    expect(occurrence.targetPageId).toBe("drinks-page")
+    expect(occurrence.actions).toEqual([
+      { action: ":open_board", destination_board_id: "drinks-page" },
+    ])
+  })
+
+  it("falls back to button.targetPageId for the navigate target", () => {
+    const occurrence = parseLogEvent({
+      type: "navigate",
+      button: makeButton({
+        semanticAction: {},
+        targetPageId: "drinks-page",
+      }),
+      spoken: true,
+    })
+    expect(occurrence.targetPageId).toBe("drinks-page")
+    expect(occurrence.actions).toEqual([
+      { action: ":open_board", destination_board_id: "drinks-page" },
+    ])
+  })
+
+  it("appends :auto_home after :open_board when goHomeOnPress is set", () => {
+    const occurrence = parseLogEvent({
+      type: "navigate",
+      button: makeButton({
+        semanticAction: { targetId: "drinks-page" },
+      }),
+      spoken: false,
+      goHomeOnPress: "homePage",
+    })
+    expect(occurrence.actions).toEqual([
+      { action: ":open_board", destination_board_id: "drinks-page" },
+      { action: ":auto_home", destination_board_id: "homePage" },
+    ])
+  })
+
+  it("does not record a target for plain button events", () => {
+    const occurrence = parseLogEvent({
+      type: "button",
+      button: makeButton({
+        semanticAction: { targetId: "drinks-page" },
+      }),
+      spoken: true,
+    })
+    expect(occurrence.targetPageId).toBeUndefined()
+    expect(occurrence.actions).toBeUndefined()
+  })
 })
 
 describe("parseLogContent", () => {

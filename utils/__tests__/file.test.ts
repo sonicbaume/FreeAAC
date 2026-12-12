@@ -1,10 +1,15 @@
 
+import { AACSemanticIntent } from "@willwade/aac-processors/browser"
 import {
+  exportLogs,
   getFileExt,
   getFileType,
   obfPathsMatch,
   stripObfExt,
 } from "../file"
+import { saveObjectAs } from "../io"
+import { LogEvent, parseLogContent, parseLogEvent } from "../logging"
+import { BoardButton } from "../types"
 
 jest.mock("../io", () => ({
   getFileFromDocument: jest.fn(),
@@ -92,5 +97,43 @@ describe("obfPathsMatch", () => {
   it("does not match different paths", () => {
     expect(obfPathsMatch("a/b.obf", "a/c.obf")).toBe(false)
     expect(obfPathsMatch("a", "ab")).toBe(false)
+  })
+})
+
+describe("exportLogs", () => {
+  it("exports navigate presses as button events with the target as :open_board destination", async () => {
+    const saveMock = saveObjectAs as jest.Mock
+    saveMock.mockClear()
+    const button = {
+      id: "btn-nav",
+      label: "drinks",
+      semanticAction: {
+        intent: AACSemanticIntent.NAVIGATE_TO,
+        targetId: "drinks-page",
+      },
+    } as unknown as BoardButton
+    const event: LogEvent = { type: "navigate", button, spoken: false }
+    const entry = {
+      id: "1",
+      source: "OBL",
+      content: parseLogContent(event),
+      occurrences: [parseLogEvent(event, "page1", "board1")],
+    }
+    await exportLogs([entry])
+    expect(saveMock).toHaveBeenCalledTimes(1)
+    const [obl, name] = saveMock.mock.calls[0]
+    expect(name).toMatch(/\.obl$/)
+    expect(obl.format).toBe("open-board-log-0.1")
+    expect(obl.sessions[0].events).toHaveLength(1)
+    expect(obl.sessions[0].events[0]).toMatchObject({
+      type: "button",
+      label: "drinks",
+      spoken: false,
+      button_id: "btn-nav",
+      board_id: "board1",
+      actions: [
+        { action: ":open_board", destination_board_id: "drinks-page" },
+      ],
+    })
   })
 })
