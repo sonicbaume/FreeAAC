@@ -5,8 +5,10 @@ Offline-first AAC app for Android/iOS/web. Expo SDK 55 + Expo Router, React Nati
 ## Commands
 
 - `corepack enable` once, then `yarn install --immutable` (CI uses that); dev: `yarn web` / `yarn android` / `yarn ios`.
-- `yarn lint` — the only automated check, also run by web CI. No test suite and no test/typecheck script; do not invent `yarn test`.
-- `yarn tsc --noEmit` passes but is not run by CI; `yarn lint` is the only automated check.
+- `yarn lint` and `yarn test` — both run by web CI after install; a failing lint or test blocks the PR preview and the web deploy. `yarn test:watch` runs Jest in watch mode.
+- Tests live in `utils/__tests__/*.test.ts` (Jest + `jest-expo`, config in `jest.config.cjs`); shared native-module mocks are in `test/jest.setup.ts`, and tests touching `utils/file.ts` mock `../io` per file — don't hit real OPFS/native FS, pickers, MMKV, or `expo-image` in tests. Transform exceptions for ESM deps (`nanoid`, `@willwade/aac-processors`) are in `jest.config.cjs`; extend that list instead of mocking around import errors.
+- `utils/__tests__/templates.test.ts` downloads the smallest `.obf` + `.obz` templates (selected programmatically from `templates` in `utils/consts.ts`, cached in the OS temp dir under `freeaac-template-cache/`, cached in CI via `actions/cache`) and parses them via `loadBoard` — so a `data.free-aac.org` outage fails CI by design; the expansion backlog for more templates is in that file's header comment. Round-trip OBF tests are deferred.
+- `yarn tsc --noEmit` passes but is not run by CI; it does type-check the test files (default tsconfig includes them), so keep tests type-clean.
 - `yarn deploy:web` — static export, copies `dist/index.html` to `404.html`, regenerates the workbox service worker.
 - `yarn reset-project` is stale (missing `scripts/reset-project.js`); don't run it.
 - Native releases via EAS (see `eas.json`, README): `eas build -p android --profile preview --local`, `eas build --platform all --auto-submit`.
@@ -41,4 +43,4 @@ Offline-first AAC app for Android/iOS/web. Expo SDK 55 + Expo Router, React Nati
 - `app.json` enables `reactCompiler` and `typedRoutes`; route strings are type-checked against generated types while the dev server runs.
 - Web-only APIs (OPFS, `window`) belong only in `utils/io.ts`; shared code must go through the `.native.ts` twins.
 - Formatting: Prettier `semi: false` + `experimentalTernaries`; ESLint ignores `dist/`, `android/`, `ios/`, `*.cjs`. VSCode runs fixAll/organizeImports on save.
-- CI: push to `main`/`deploy-web` lints and deploys web to GitHub Pages (`deploy-web.yml`); every PR lints, builds the web export, and publishes a Cloudflare Pages preview at `https://pr-<number>.freeaac.pages.dev` with a sticky comment, deleted on close (`preview-web.yml`, needs `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` secrets). Android build/submit is manual `workflow_dispatch` in `deploy-android.yml`.
+- CI: push to `main`/`deploy-web` lints, tests, and deploys web to GitHub Pages (`deploy-web.yml`); every PR lints, tests, builds the web export, and publishes a Cloudflare Pages preview at `https://pr-<number>.freeaac.pages.dev` with a sticky comment, deleted on close (`preview-web.yml`, needs `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` secrets). Android build/submit is manual `workflow_dispatch` in `deploy-android.yml`.

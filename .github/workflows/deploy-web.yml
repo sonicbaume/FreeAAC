@@ -9,12 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Cache downloaded test templates
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/freeaac-template-cache
+          key: templates-${{ hashFiles('utils/consts.ts') }}
+          restore-keys: templates-
       - name: Build static files
         id: build
         run: |
           corepack enable
           yarn install --immutable
           yarn lint
+          yarn test
           yarn deploy:web
           touch dist/.nojekyll
       - name: Upload static files as artifact
