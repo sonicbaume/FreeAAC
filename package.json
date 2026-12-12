@@ -25,7 +25,7 @@
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
     "@tanstack/react-query": "^5.90.21",
-    "@willwade/aac-processors": "^0.4.0",
+    "@willwade/aac-processors": "patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch",
     "events": "^3.3.0",
     "expo": "^57.0.28",
     "expo-application": "~57.0.3",
