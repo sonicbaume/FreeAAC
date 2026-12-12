@@ -222,6 +222,31 @@ describe("parseLogEvent button events", () => {
   })
 })
 
+describe("action token export", () => {
+  const exportSingle = (event: LogEvent, content: string) => {
+    const occurrence = parseLogEvent(event)
+    const obl = OblUtil.fromHistoryEntries(
+      [{ id: "1", source: "OBL", content, occurrences: [occurrence] }],
+      "user",
+      "FreeAAC",
+    )
+    return obl.sessions[0].events[0]
+  }
+
+  it("maps DELETE_WORD to :backspace via the intent mapping, not content fallback", () => {
+    // Content deliberately differs from the token: without the upstream
+    // DELETE_WORD mapping the exporter would fall back to entry content.
+    const exported = exportSingle({ type: "backspace" }, "delete-word-entry")
+    expect(exported).toMatchObject({ type: "action", action: ":backspace" })
+  })
+
+  it("keeps :copy as a custom out-of-spec action token", () => {
+    const event: LogEvent = { type: "copy" }
+    const exported = exportSingle(event, parseLogContent(event))
+    expect(exported).toMatchObject({ type: "action", action: ":copy" })
+  })
+})
+
 describe("parseLogContent", () => {
   it("returns sentence content for sentence events", () => {
     expect(

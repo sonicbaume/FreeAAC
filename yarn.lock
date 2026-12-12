@@ -4475,7 +4475,7 @@ __metadata:
 
 "@willwade/aac-processors@patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch":
   version: 0.4.0
-  resolution: "@willwade/aac-processors@patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch::version=0.4.0&hash=86f79c"
+  resolution: "@willwade/aac-processors@patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch::version=0.4.0&hash=8de93b"
   dependencies:
     "@types/xml2js": "npm:^0.4.14"
     adm-zip: "npm:^0.5.16"
@@ -4491,7 +4491,7 @@ __metadata:
     yauzl: "npm:^3.2.0"
   bin:
     aac-processors: dist/cli/index.js
-  checksum: 10c0/03787d2ef67c794f4eddbfcd89c98071e892f67d40d84192b55a753996d4145f747f9895e4796d03cbf75c65fa750f1e9054ddd92f317f33194a25c2e14bad53
+  checksum: 10c0/12980f26a5b31ace7c6d55a406910235fec131f94f14df6d2c4bf8b4b4f6c6f1a372bc0e66c7e7609961c1e4d064cd39266c9c4497dd475eae1a9d082a87801a
   languageName: node
   linkType: hard
 
