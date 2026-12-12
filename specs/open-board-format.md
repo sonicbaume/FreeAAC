@@ -1,28 +1,10 @@
 # .obf and .obz Open Board File Formats
 
-[Introduction](#introduction)  
-[Basics](#basics)  
-[Linking to Other Boards](#linking-to-other-boards)  
-[Additional Parameters](#additional-parameters)  
-[Button Ordering](#button-ordering)  
-[Proprietary Symbol Sets](#proprietary-symbol-sets)  
-[Different Sound than Labelled](#different-sound-than-labelled)  
-[Spelling and Specialty Actions](#spelling-and-specialty-actions)  
-[Color Definitions](#color-definitions)  
-[Absolute Positioning](#absolute-positioning)  
-[Licensing](#licensing)  
-[Extensions](#extensions)  
-[url vs. data_url](#url-vs.-data_url)  
-[Parsing Guidelines and Gotchas](#parsing-guidelines-and-gotchas)  
-[ID Uniqueness](#id-uniqueness)  
-[Images and Sounds with Multiple References](#images-and-sounds-with-multiple-references)  
-[Future Work](#future-work)
-
-# Introduction
+## Introduction
 
 AAC apps are relatively consistent in their interface and layout, so it seems reasonable to expect a way to transfer boards and board sets from one app to another. However, there isn’t a standardized file format for doing so. The .obf (stands for Open Board Format) and .obz file extensions are meant to address this problem by providing a simple, flexible format for packaging potentially-self-contained board configurations.
 
-# Basics
+## Basics
 
 .obf files are JSON files that contain the structure and layout of an individual board. There are a number of more advanced options, but at a basic level you define a list of buttons, a list of images, and a grid-based layout for the buttons (non-grid layouts are supported, I’ll cover that below). The format attribute should be "open-board-0.1" to support versioning. All IDs should be strings (not numbers). Buttons, images and sounds must have a unique ID, but it doesn’t need to be globally unique, just unique to the current .obf or .obz file. Note that image (and sound) files are referenced on button entries using image_id (or sound_id).
 
@@ -106,7 +88,7 @@ Magic, right? If you’re wondering how to handle proprietary symbol sets, there
 
 Path-based referencing is useful because then you can use the same file across multiple boards, potentially resulting in a smaller overall file size.
 
-# Linking to Other Boards
+## Linking to Other Boards
 
 You can link to other boards within an .obz file or using URLs. To configure a button as a linked button, you define its load_board attribute:
 
@@ -144,7 +126,7 @@ Linking within an .obz file is a lot more straightforward. The load_board attrib
 
 Which can then be used to parse the next .obf file. Note that it is recommended that an importing app import all .obf files in the .obz package, regardless of whether they are eventually referenced through the root board, but this behavior is not required for compliance.
 
-# Additional Parameters
+## Additional Parameters
 
 In addition to linking and referencing resources, there are a bunch of other things you can configure. The idea is to be flexible without going crazy, but if there are things you think should be here that aren’t, please make a comment.
 
@@ -379,7 +361,7 @@ If there are additional parameters you need that aren’t available, you are fre
 
 In addition to defining url attributes on images and sounds, you can also define the data_url attribute, which is the URL to a programmatic endpoint (API call) for retrieving information about the resource. These endpoints may or may not require authentication, depending on the app.
 
-# Parsing Guidelines and Gotchas
+## Parsing Guidelines and Gotchas
 
 There are cases where an .obf file may include some ambiguity. The goal of this section is to help address that.
 
@@ -400,7 +382,7 @@ There is nothing preventing an image or sound record in an .obf file from includ
 - url
 - symbol
 
-# Future Work
+## Future Work
 
 Currently I’m [working on a ruby gem](https://github.com/CoughDrop/obf) (library) that will provide better support for importing and exporting from other systems. I also plan to host a website that will provide public documentation as well as a validator and .obf-to-.pdf and .obz-to-.pdf converters.
 
@@ -412,11 +394,11 @@ Option to "say it now without adding to the sentence" for quick fires. Also addi
 
 Consider adding optional word-type attribute (noun, verb, etc.).
 
-# Changes
+## Changes
 
 3/4/2019 \- Added Changes section, clarified location of manifest.json for .obz files
 
-# Additional References
+## Additional References
 
 - [http\://www\.oatsoft.org/Software/concept-coding-framework-ccf/](http://www.oatsoft.org/Software/concept-coding-framework-ccf/)
 - [http\://sensorysoftware.com/answers/xml-schema-for-the-grid-2/](http://sensorysoftware.com/answers/xml-schema-for-the-grid-2/)
