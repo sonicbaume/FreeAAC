@@ -2,6 +2,7 @@ import {
   AACSemanticCategory,
   AACSemanticIntent,
 } from "@willwade/aac-processors/browser"
+import { OblUtil } from "@willwade/aac-processors/metrics"
 import { BoardButton } from "../types"
 import { LogEvent, parseLogContent, parseLogEvent } from "../logging"
 
@@ -76,6 +77,9 @@ describe("parseLogEvent intent/category/type mapping", () => {
       expect(occurrence.pageId).toBe("page1")
       expect(occurrence.boardId).toBe("board1")
       expect(occurrence.timestamp).toBeInstanceOf(Date)
+      if (event.type === "button" || event.type === "navigate") {
+        expect(occurrence.spoken).toBe(event.spoken)
+      }
     },
   )
 })
@@ -87,6 +91,7 @@ describe("parseLogEvent button events", () => {
       button: makeButton(),
       spoken: true,
     })
+    expect(occurrence.spoken).toBe(true)
     expect(occurrence.vocalization).toBe("I am happy")
     expect(occurrence.buttonId).toBe("btn1")
     expect(occurrence.imageUrl).toBe("https://example.com/happy.png")
@@ -102,6 +107,7 @@ describe("parseLogEvent button events", () => {
       }),
       spoken: true,
     })
+    expect(occurrence.spoken).toBe(true)
     expect(occurrence.vocalization).toBeUndefined()
     expect(occurrence.imageUrl).toBeUndefined()
   })
@@ -123,6 +129,32 @@ describe("parseLogEvent button events", () => {
     })
     expect(withoutHome.actions).toBeUndefined()
   })
+
+  it.each([true, false])(
+    "records spoken=%s on the occurrence and in the exported .obl event",
+    (spoken) => {
+      const event: LogEvent = {
+        type: "button",
+        button: makeButton(),
+        spoken,
+      }
+      const occurrence = parseLogEvent(event, "page1", "board1")
+      expect(occurrence.spoken).toBe(spoken)
+
+      const entry = {
+        id: "1",
+        source: "OBL",
+        content: parseLogContent(event),
+        occurrences: [occurrence],
+      }
+      const obl = OblUtil.fromHistoryEntries([entry], "user", "FreeAAC")
+      expect(obl.sessions[0].events).toHaveLength(1)
+      expect(obl.sessions[0].events[0]).toMatchObject({
+        type: "button",
+        spoken,
+      })
+    },
+  )
 })
 
 describe("parseLogContent", () => {

@@ -113,6 +113,7 @@ const parseButtonEvent = (event: LogEvent) => {
     })
   }
   return {
+    spoken: event.spoken,
     vocalization: button.semanticAction?.text,
     buttonId: button.id,
     imageUrl: button.image?.startsWith("http") ? button.image : undefined,
