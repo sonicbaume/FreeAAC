@@ -51,6 +51,9 @@ jobs:
       - name: 🌐 Build static web export
         run: yarn deploy:web
 
+      - name: 📦 Move node_modules assets for Cloudflare Pages
+        run: node scripts/move-dist-assets.mjs dist
+
       - name: 📦 Upload build artifact
         uses: actions/upload-artifact@v7
         with:
