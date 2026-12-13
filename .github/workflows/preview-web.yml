@@ -38,6 +38,16 @@ jobs:
       - name: 🧹 Lint
         run: yarn lint
 
+      - name: 📦 Cache downloaded test templates
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/freeaac-template-cache
+          key: templates-${{ hashFiles('utils/consts.ts') }}
+          restore-keys: templates-
+
+      - name: 🧪 Test
+        run: yarn test
+
       - name: 🌐 Build static web export
         run: yarn deploy:web
 
