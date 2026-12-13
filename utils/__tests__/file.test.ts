@@ -9,6 +9,7 @@ import {
 } from "../file"
 import { saveObjectAs } from "../io"
 import { LogEvent, parseLogContent, parseLogEvent } from "../logging"
+import { appName } from "../consts"
 import { BoardButton } from "../types"
 
 jest.mock("../io", () => ({
@@ -134,6 +135,54 @@ describe("exportLogs", () => {
       actions: [
         { action: ":open_board", destination_board_id: "drinks-page" },
       ],
+    })
+  })
+
+  it("exports sorted multi-event logs with session bounds from first to last event", async () => {
+    const saveMock = saveObjectAs as jest.Mock
+    saveMock.mockClear()
+    const makeEntry = (event: LogEvent, timestamp: string) => {
+      const occurrence = parseLogEvent(event, "page1", "board1")
+      occurrence.timestamp = new Date(timestamp)
+      return {
+        id: "entry-" + timestamp,
+        source: "OBL",
+        content: parseLogContent(event),
+        occurrences: [occurrence],
+      }
+    }
+    const button = {
+      id: "btn1",
+      label: "happy",
+      semanticAction: { text: "I am happy" },
+    } as unknown as BoardButton
+    await exportLogs([
+      makeEntry(
+        { type: "button", button, spoken: true },
+        "2023-01-01T10:02:00Z",
+      ),
+      makeEntry({ type: "home" }, "2023-01-01T10:01:00Z"),
+    ])
+    expect(saveMock).toHaveBeenCalledTimes(1)
+    const [obl, name] = saveMock.mock.calls[0]
+    expect(name).toBe(appName + "_logs.obl")
+    expect(obl.user_id).toBe("user")
+    expect(obl.source).toBe(appName)
+    expect(obl.sessions[0]).toMatchObject({
+      type: "log",
+      started: "2023-01-01T10:01:00.000Z",
+      ended: "2023-01-01T10:02:00.000Z",
+    })
+    const events = obl.sessions[0].events
+    expect(events).toHaveLength(2)
+    expect(events[0]).toMatchObject({ type: "action", action: ":home" })
+    expect(events[1]).toMatchObject({
+      type: "button",
+      label: "happy",
+      spoken: true,
+      button_id: "btn1",
+      board_id: "board1",
+      vocalization: "I am happy",
     })
   })
 })

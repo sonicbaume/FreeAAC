@@ -247,6 +247,183 @@ describe("action token export", () => {
   })
 })
 
+// Export-level tests: shape of the .obl document produced by
+// OblUtil.fromHistoryEntries, per specs/open-board-logging-format.md.
+// The optional /* NOTICE */ header is not asserted here: exportLogs does
+// not emit it yet (tracked separately, #145).
+describe("exported OBL file shape", () => {
+  const entryFor = (
+    event: LogEvent,
+    timestamp: string,
+    pageId = "page1",
+    boardId = "board1",
+  ) => {
+    const occurrence = parseLogEvent(event, pageId, boardId)
+    occurrence.timestamp = new Date(timestamp)
+    return {
+      id: "entry-" + timestamp,
+      source: "OBL",
+      content: parseLogContent(event),
+      occurrences: [occurrence],
+    }
+  }
+
+  it("writes format, user, source and a single session spanning the events", () => {
+    const obl = OblUtil.fromHistoryEntries(
+      [
+        entryFor(
+          { type: "button", button: makeButton(), spoken: true },
+          "2023-01-01T10:02:00Z",
+        ),
+        entryFor(
+          { type: "sentence", content: "hello" },
+          "2023-01-01T10:01:00Z",
+        ),
+      ],
+      "user-123",
+      "FreeAAC",
+    )
+    expect(obl.format).toBe("open-board-log-0.1")
+    expect(obl.user_id).toBe("user-123")
+    expect(obl.source).toBe("FreeAAC")
+    expect(obl.sessions).toHaveLength(1)
+    expect(obl.sessions[0]).toMatchObject({
+      id: "session-1",
+      type: "log",
+      started: "2023-01-01T10:01:00.000Z",
+      ended: "2023-01-01T10:02:00.000Z",
+    })
+  })
+
+  it("sorts events by timestamp and gives each a unique string id", () => {
+    const obl = OblUtil.fromHistoryEntries(
+      [
+        entryFor({ type: "home" }, "2023-01-01T10:03:00Z"),
+        entryFor(
+          { type: "sentence", content: "hello" },
+          "2023-01-01T10:01:00Z",
+        ),
+        entryFor({ type: "clear" }, "2023-01-01T10:02:00Z"),
+      ],
+      "user-123",
+      "FreeAAC",
+    )
+    const events = obl.sessions[0].events
+    expect(events.map((e) => e.timestamp)).toEqual([
+      "2023-01-01T10:01:00.000Z",
+      "2023-01-01T10:02:00.000Z",
+      "2023-01-01T10:03:00.000Z",
+    ])
+    const ids = events.map((e) => e.id)
+    for (const id of ids) {
+      expect(typeof id).toBe("string")
+      expect(id).not.toBe("")
+    }
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it("exports button events with snake_case fields and recorded actions", () => {
+    const obl = OblUtil.fromHistoryEntries(
+      [
+        entryFor(
+          {
+            type: "button",
+            button: makeButton(),
+            spoken: true,
+            goHomeOnPress: "homePage",
+          },
+          "2023-01-01T10:01:00Z",
+        ),
+      ],
+      "user-123",
+      "FreeAAC",
+    )
+    const event = obl.sessions[0].events[0]
+    expect(event).toMatchObject({
+      type: "button",
+      label: "happy",
+      spoken: true,
+      button_id: "btn1",
+      board_id: "board1",
+      vocalization: "I am happy",
+      image_url: "https://example.com/happy.png",
+      actions: [{ action: ":auto_home", destination_board_id: "homePage" }],
+    })
+    expect(event).not.toHaveProperty("buttonId")
+    expect(event).not.toHaveProperty("imageUrl")
+  })
+
+  it("omits image_url for non-http button images", () => {
+    const obl = OblUtil.fromHistoryEntries(
+      [
+        entryFor(
+          {
+            type: "button",
+            button: makeButton({ image: "data:image/png;base64,abc" }),
+            spoken: true,
+          },
+          "2023-01-01T10:01:00Z",
+        ),
+      ],
+      "user-123",
+      "FreeAAC",
+    )
+    // The exporter sets image_url: undefined, which JSON drops.
+    expect(JSON.stringify(obl.sessions[0].events[0])).not.toContain(
+      "image_url",
+    )
+  })
+
+  it("exports sentence events as utterances with text", () => {
+    const obl = OblUtil.fromHistoryEntries(
+      [
+        entryFor(
+          { type: "sentence", content: "I want a drink" },
+          "2023-01-01T10:01:00Z",
+        ),
+      ],
+      "user-123",
+      "FreeAAC",
+    )
+    const event = obl.sessions[0].events[0]
+    expect(event).toMatchObject({
+      type: "utterance",
+      text: "I want a drink",
+    })
+    expect(event).not.toHaveProperty("action")
+    expect(event).not.toHaveProperty("label")
+  })
+
+  it.each([
+    ["home", ":home"],
+    ["back", ":back"],
+    ["clear", ":clear"],
+  ] as [LogEvent["type"], string][])(
+    "exports %s events as :tokens action events",
+    (type, token) => {
+      const event: LogEvent = { type } as LogEvent
+      const obl = OblUtil.fromHistoryEntries(
+        [entryFor(event, "2023-01-01T10:01:00Z")],
+        "user-123",
+        "FreeAAC",
+      )
+      expect(obl.sessions[0].events[0]).toMatchObject({
+        type: "action",
+        action: token,
+      })
+    },
+  )
+
+  it("exports an empty session for no entries", () => {
+    const obl = OblUtil.fromHistoryEntries([], "user-123", "FreeAAC")
+    expect(obl.format).toBe("open-board-log-0.1")
+    expect(obl.sessions).toHaveLength(1)
+    expect(obl.sessions[0].events).toEqual([])
+    expect(Number.isNaN(Date.parse(obl.sessions[0].started))).toBe(false)
+    expect(Number.isNaN(Date.parse(obl.sessions[0].ended))).toBe(false)
+  })
+})
+
 describe("parseLogContent", () => {
   it("returns sentence content for sentence events", () => {
     expect(
