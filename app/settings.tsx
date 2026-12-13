@@ -352,7 +352,7 @@ export default function Settings() {
           <SettingsHeader title="Images" icon={ImageIcon} />
           <SettingsItem
             title="Resize images"
-            description="Resize imported and captured images"
+            description="Resize imported images"
             type="toggle"
             value={resizeImages}
             setValue={toggleResizeImages}
