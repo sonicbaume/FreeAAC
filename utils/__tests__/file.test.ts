@@ -1,16 +1,38 @@
-
 import { AACSemanticIntent } from "@willwade/aac-processors/browser"
+import * as ImagePicker from "expo-image-picker"
+import * as ExpoManipulator from "expo-image-manipulator"
 import {
   exportLogs,
   getFileExt,
   getFileType,
+  getResizeDimensions,
   obfPathsMatch,
+  selectImage,
   stripObfExt,
 } from "../file"
 import { saveObjectAs } from "../io"
 import { LogEvent, parseLogContent, parseLogEvent } from "../logging"
 import { appName } from "../consts"
+import { usePrefsStore } from "../../stores/prefs"
 import { BoardButton } from "../types"
+
+jest.mock("expo-image-manipulator", () => {
+  const saveAsync = jest.fn(async () => ({
+    base64: "QUJD",
+    width: 512,
+    height: 256,
+  }))
+  const manipulator: { resize: jest.Mock; renderAsync: jest.Mock } = {
+    resize: jest.fn(() => manipulator),
+    renderAsync: jest.fn(async () => ({ saveAsync })),
+  }
+  return {
+    SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
+    ImageManipulator: { manipulate: jest.fn(() => manipulator) },
+    __manipulator: manipulator,
+    __saveAsync: saveAsync,
+  }
+})
 
 jest.mock("../io", () => ({
   getFileFromDocument: jest.fn(),
@@ -64,9 +86,7 @@ describe("getFileType", () => {
   })
 
   it("throws on an unknown extension", () => {
-    expect(() => getFileType("xyz")).toThrow(
-      "Unknown file extension: xyz",
-    )
+    expect(() => getFileType("xyz")).toThrow("Unknown file extension: xyz")
   })
 })
 
@@ -132,9 +152,7 @@ describe("exportLogs", () => {
       spoken: false,
       button_id: "btn-nav",
       board_id: "board1",
-      actions: [
-        { action: ":open_board", destination_board_id: "drinks-page" },
-      ],
+      actions: [{ action: ":open_board", destination_board_id: "drinks-page" }],
     })
   })
 
@@ -183,6 +201,120 @@ describe("exportLogs", () => {
       button_id: "btn1",
       board_id: "board1",
       vocalization: "I am happy",
+    })
+  })
+})
+
+describe("getResizeDimensions", () => {
+  it("caps the longest side preserving aspect ratio", () => {
+    expect(getResizeDimensions(2048, 1024, 512)).toEqual({
+      width: 512,
+      height: 256,
+    })
+    expect(getResizeDimensions(1024, 2048, 512)).toEqual({
+      width: 256,
+      height: 512,
+    })
+  })
+
+  it("leaves images within the limit untouched", () => {
+    expect(getResizeDimensions(300, 200, 512)).toEqual({
+      width: 300,
+      height: 200,
+    })
+    expect(getResizeDimensions(512, 512, 512)).toEqual({
+      width: 512,
+      height: 512,
+    })
+  })
+
+  it("rounds scaled dimensions", () => {
+    expect(getResizeDimensions(1000, 333, 512)).toEqual({
+      width: 512,
+      height: 170,
+    })
+  })
+})
+
+describe("selectImage", () => {
+  const mocks = ExpoManipulator as unknown as {
+    __manipulator: { resize: jest.Mock; renderAsync: jest.Mock }
+    __saveAsync: jest.Mock
+  }
+  const launchMock = ImagePicker.launchImageLibraryAsync as jest.Mock
+
+  const mockPickedImage = (overrides: object = {}) => {
+    launchMock.mockResolvedValue({
+      canceled: false,
+      assets: [
+        {
+          uri: "file:///photo.jpg",
+          base64: "QUJD",
+          mimeType: "image/jpeg",
+          width: 2048,
+          height: 1024,
+          fileName: "photo.jpg",
+          ...overrides,
+        },
+      ],
+    })
+  }
+
+  beforeEach(() => {
+    usePrefsStore.setState({
+      resizeImages: true,
+      imageFormat: "webp",
+      imageMaxLength: 512,
+    })
+    mocks.__manipulator.resize.mockClear()
+    mocks.__saveAsync.mockClear()
+    launchMock.mockReset()
+  })
+
+  it("resizes to the max length and saves as webp by default", async () => {
+    mockPickedImage()
+    const image = await selectImage(false)
+    expect(mocks.__manipulator.resize).toHaveBeenCalledWith({
+      width: 512,
+      height: 256,
+    })
+    expect(mocks.__saveAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ format: "webp" }),
+    )
+    expect(image).toMatchObject({
+      content_type: "image/webp",
+      data: "data:image/webp;base64,QUJD",
+      width: 512,
+      height: 256,
+    })
+    expect(image?.path).toMatch(/\.webp$/)
+  })
+
+  it("uses the configured format and max length", async () => {
+    usePrefsStore.setState({ imageFormat: "png", imageMaxLength: 256 })
+    mockPickedImage()
+    const image = await selectImage(false)
+    expect(mocks.__manipulator.resize).toHaveBeenCalledWith({
+      width: 256,
+      height: 128,
+    })
+    expect(mocks.__saveAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ format: "png" }),
+    )
+    expect(image?.content_type).toBe("image/png")
+    expect(image?.path).toMatch(/\.png$/)
+  })
+
+  it("keeps the original image untouched when resizing is off", async () => {
+    usePrefsStore.setState({ resizeImages: false })
+    mockPickedImage()
+    const image = await selectImage(false)
+    expect(mocks.__manipulator.resize).not.toHaveBeenCalled()
+    expect(image).toMatchObject({
+      content_type: "image/jpeg",
+      data_url: "data:image/jpeg;base64,QUJD",
+      path: "photo.jpg",
+      url: "data:image/jpeg;base64,QUJD",
     })
   })
 })

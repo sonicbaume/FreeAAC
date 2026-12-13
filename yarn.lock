@@ -7376,6 +7376,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-image-manipulator@npm:~57.0.23":
+  version: 57.0.23
+  resolution: "expo-image-manipulator@npm:57.0.23"
+  dependencies:
+    expo-image-loader: "npm:~57.0.1"
+  peerDependencies:
+    expo: "*"
+  checksum: 10c0/47d5ab6d3227821c414f5fa174ee09c17d154d645f582e10dbed9acb7db3daf79713c57ad9ebf7cee3467872a2cb04085fe967de435cadf9817881e724695013
+  languageName: node
+  linkType: hard
+
 "expo-image-picker@npm:~57.0.20":
   version: 57.0.20
   resolution: "expo-image-picker@npm:57.0.20"
@@ -8047,6 +8058,7 @@ __metadata:
     expo-font: "npm:~57.0.4"
     expo-haptics: "npm:~57.0.3"
     expo-image: "npm:~57.0.5"
+    expo-image-manipulator: "npm:~57.0.23"
     expo-image-picker: "npm:~57.0.20"
     expo-linking: "npm:~57.0.12"
     expo-localization: "npm:~57.0.2"

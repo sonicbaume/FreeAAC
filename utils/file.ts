@@ -18,8 +18,9 @@ import {
 import { fetch } from "expo/fetch"
 import { nanoid } from "nanoid/non-secure"
 import { PageItem } from "../stores/boards"
+import { ImageFormat, usePrefsStore } from "../stores/prefs"
 import { preloadTreeImages } from "./cache"
-import { appName, RESIZE_COMPRESS, RESIZE_WIDTH } from "./consts"
+import { appName, RESIZE_COMPRESS } from "./consts"
 import {
   getFileFromDocument,
   getFileSize,
@@ -200,6 +201,34 @@ export const importPrefsFile = async (): Promise<unknown> => {
   }
 }
 
+const imageFormatDetails = {
+  webp: {
+    saveFormat: SaveFormat.WEBP,
+    mimeType: "image/webp",
+    extension: "webp",
+  },
+  jpeg: {
+    saveFormat: SaveFormat.JPEG,
+    mimeType: "image/jpeg",
+    extension: "jpg",
+  },
+  png: { saveFormat: SaveFormat.PNG, mimeType: "image/png", extension: "png" },
+} as const
+
+export const getResizeDimensions = (
+  width: number,
+  height: number,
+  maxLength: number,
+) => {
+  const longest = Math.max(width, height)
+  if (longest <= maxLength || longest === 0) return { width, height }
+  const scale = maxLength / longest
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  }
+}
+
 export const selectImage = async (
   takePhoto: boolean,
 ): Promise<TileImage | undefined> => {
@@ -214,25 +243,48 @@ export const selectImage = async (
     : await launchImageLibraryAsync(settings)
   const file = result.assets?.at(0)
   if (!file) return undefined
-  if (!file.base64) throw new Error("Could not read file data")
+  const id = nanoid()
+  const { resizeImages, imageFormat, imageMaxLength } = usePrefsStore.getState()
 
+  if (!resizeImages) {
+    if (!file.base64) throw new Error("Could not read file data")
+    const data = `data:${file.mimeType};base64,` + file.base64
+    return {
+      content_type: file.mimeType,
+      data_url: data,
+      id,
+      path: file.fileName ?? `${id}.jpg`,
+      url: data,
+    }
+  }
+
+  const format: {
+    saveFormat: SaveFormat
+    mimeType: string
+    extension: string
+  } = imageFormatDetails[imageFormat as ImageFormat]
   const resizer = ImageManipulator.manipulate(file.uri)
-  resizer.resize({ width: RESIZE_WIDTH })
+  if (file.width && file.height) {
+    resizer.resize(getResizeDimensions(file.width, file.height, imageMaxLength))
+  } else {
+    resizer.resize({ width: imageMaxLength })
+  }
   const imageRef = await resizer.renderAsync()
   const imageResult = await imageRef.saveAsync({
     base64: true,
     compress: RESIZE_COMPRESS,
-    format: SaveFormat.WEBP,
+    format: format.saveFormat,
   })
   if (!imageResult.base64) throw new Error("Could not read image data")
 
-  const data = `data:image/webp;base64,` + imageResult.base64
-  const id = nanoid()
+  const data = `data:${format.mimeType};base64,` + imageResult.base64
   return {
-    content_type: "image/webp",
+    content_type: format.mimeType,
     data,
+    height: imageResult.height,
     id,
-    path: `${id}.webp`,
+    path: `${id}.${format.extension}`,
+    width: imageResult.width,
   }
 }
 
