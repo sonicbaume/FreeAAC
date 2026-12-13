@@ -1,6 +1,7 @@
 import { HistoryEntry } from "@willwade/aac-processors/analytics"
 import {
   AACPage,
+  AACSemanticIntent,
   AACTree,
   getProcessor,
   ObfProcessor,
@@ -319,7 +320,17 @@ export const exportLogs = async (entries: HistoryEntry[]) => {
       occurance.timestamp = new Date(occurance.timestamp)
     }
   }
-  const oblObject = OblUtil.fromHistoryEntries(entries, "user", appName)
+  // Log navigation events as button type with an open_board action,
+  // rather than an open_board action
+  const exportEntries = entries.map((entry) => ({
+    ...entry,
+    occurrences: entry.occurrences.map((occurance) =>
+      occurance.intent === AACSemanticIntent.NAVIGATE_TO ?
+        { ...occurance, intent: AACSemanticIntent.SPEAK_TEXT }
+      : occurance,
+    ),
+  }))
+  const oblObject = OblUtil.fromHistoryEntries(exportEntries, "user", appName)
   await saveObjectAs(oblObject, `${appName}_logs.obl`)
 }
 
