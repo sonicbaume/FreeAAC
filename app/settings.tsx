@@ -349,38 +349,6 @@ export default function Settings() {
             value={backButton}
             setValue={(value) => setBackButton(value as BackButton)}
           />
-          <SettingsHeader title="Images" icon={ImageIcon} />
-          <SettingsItem
-            title="Resize images"
-            description="Resize imported images"
-            type="toggle"
-            value={resizeImages}
-            setValue={toggleResizeImages}
-          />
-          {resizeImages && (
-            <>
-              <SettingsItem
-                title="Image format"
-                description="Format used when resizing images"
-                type="select"
-                value={imageFormat}
-                setValue={(val) => setImageFormat(val as ImageFormat)}
-                items={imageFormats.map((value) => {
-                  return { label: imageFormatLabels[value], value }
-                })}
-              />
-              <SettingsItem
-                title="Max length"
-                description="Longest side after resizing"
-                type="select"
-                items={imageMaxLengthValues}
-                value={imageMaxLength.toFixed(0)}
-                setValue={(value) =>
-                  value && setImageMaxLength(parseInt(value))
-                }
-              />
-            </>
-          )}
           <SettingsHeader title="Interaction" icon={Hand} />
           <SettingsItem
             title="Vocalise link buttons"
@@ -421,6 +389,38 @@ export default function Settings() {
               setDebounceTime(value ? parseFloat(value) : undefined)
             }
           />
+          <SettingsHeader title="Images" icon={ImageIcon} />
+          <SettingsItem
+            title="Resize images"
+            description="Resize imported or captured images"
+            type="toggle"
+            value={resizeImages}
+            setValue={toggleResizeImages}
+          />
+          {resizeImages && (
+            <>
+              <SettingsItem
+                title="Image format"
+                description="Format used when resizing images"
+                type="select"
+                value={imageFormat}
+                setValue={(val) => setImageFormat(val as ImageFormat)}
+                items={imageFormats.map((value) => {
+                  return { label: imageFormatLabels[value], value }
+                })}
+              />
+              <SettingsItem
+                title="Max length"
+                description="Longest side after resizing"
+                type="select"
+                items={imageMaxLengthValues}
+                value={imageMaxLength.toFixed(0)}
+                setValue={(value) =>
+                  value && setImageMaxLength(parseInt(value))
+                }
+              />
+            </>
+          )}
           <SettingsHeader title="Backup" icon={Save} />
           <SettingsItem
             title="Export preferences"
