@@ -1,21 +1,8 @@
 diff --git a/dist/browser/utilities/analytics/metrics/obl.js b/dist/browser/utilities/analytics/metrics/obl.js
-index 2aabd4ea2a792397e0d2ce0e4db5b60f03378039..62449c164aa468470936b7b25d2717f372e6c9f8 100644
+index 2aabd4ea2a792397e0d2ce0e4db5b60f03378039..6dee97f9c8bd0c8f5404296dda0fff0213f8d92d 100644
 --- a/dist/browser/utilities/analytics/metrics/obl.js
 +++ b/dist/browser/utilities/analytics/metrics/obl.js
-@@ -115,7 +115,11 @@ export class OblUtil {
-                     oblType = 'action';
-                     actionStr = ':home';
-                 }
--                else if (intent === AACSemanticIntent.NAVIGATE_TO) {
-+                else if (intent === AACSemanticIntent.NAVIGATE_TO && oblType !== 'button') {
-+                    // A user-generated button that navigates is a button event carrying
-+                    // an :open_board action (with its destination) in actions, not a
-+                    // standalone action event. Only occurrences that are not button
-+                    // events become :open_board action events here.
-                     oblType = 'action';
-                     actionStr = ':open_board';
-                 }
-@@ -123,7 +127,9 @@ export class OblUtil {
+@@ -123,7 +123,9 @@ export class OblUtil {
                      oblType = 'action';
                      actionStr = ':back';
                  }
@@ -26,7 +13,7 @@ index 2aabd4ea2a792397e0d2ce0e4db5b60f03378039..62449c164aa468470936b7b25d2717f3
                      oblType = 'action';
                      actionStr = ':backspace';
                  }
-@@ -154,10 +160,11 @@ export class OblUtil {
+@@ -154,10 +156,11 @@ export class OblUtil {
                      });
                  }
                  else if (oblType === 'action') {
@@ -40,23 +27,10 @@ index 2aabd4ea2a792397e0d2ce0e4db5b60f03378039..62449c164aa468470936b7b25d2717f3
                      });
                  }
 diff --git a/dist/utilities/analytics/metrics/obl.js b/dist/utilities/analytics/metrics/obl.js
-index f3c78b92be8ea4d2988f02d40b270f9e7998457e..ab81f370f04160623956a988446b373f20655bda 100644
+index f3c78b92be8ea4d2988f02d40b270f9e7998457e..9ae03037b86ec9b077aeb82f4bafd64e2c41b736 100644
 --- a/dist/utilities/analytics/metrics/obl.js
 +++ b/dist/utilities/analytics/metrics/obl.js
-@@ -118,7 +118,11 @@ class OblUtil {
-                     oblType = 'action';
-                     actionStr = ':home';
-                 }
--                else if (intent === treeStructure_1.AACSemanticIntent.NAVIGATE_TO) {
-+                else if (intent === treeStructure_1.AACSemanticIntent.NAVIGATE_TO && oblType !== 'button') {
-+                    // A user-generated button that navigates is a button event carrying
-+                    // an :open_board action (with its destination) in actions, not a
-+                    // standalone action event. Only occurrences that are not button
-+                    // events become :open_board action events here.
-                     oblType = 'action';
-                     actionStr = ':open_board';
-                 }
-@@ -126,7 +130,9 @@ class OblUtil {
+@@ -126,7 +126,9 @@ class OblUtil {
                      oblType = 'action';
                      actionStr = ':back';
                  }
@@ -67,7 +41,7 @@ index f3c78b92be8ea4d2988f02d40b270f9e7998457e..ab81f370f04160623956a988446b373f
                      oblType = 'action';
                      actionStr = ':backspace';
                  }
-@@ -157,10 +163,11 @@ class OblUtil {
+@@ -157,10 +159,11 @@ class OblUtil {
                      });
                  }
                  else if (oblType === 'action') {

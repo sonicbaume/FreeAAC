@@ -1,6 +1,7 @@
 import { HistoryEntry } from "@willwade/aac-processors/analytics"
 import {
   AACPage,
+  AACSemanticIntent,
   AACTree,
   getProcessor,
   ObfProcessor,
@@ -319,7 +320,20 @@ export const exportLogs = async (entries: HistoryEntry[]) => {
       occurance.timestamp = new Date(occurance.timestamp)
     }
   }
-  const oblObject = OblUtil.fromHistoryEntries(entries, "user", appName)
+  // OblUtil converts NAVIGATE_TO occurrences into standalone ":open_board"
+  // action events, naming the source board as destination and dropping the
+  // button label/id. Navigate occurrences already carry the target in
+  // targetPageId and an ":open_board" action (utils/logging.ts), so present
+  // them to the exporter with the button intent instead to keep that shape.
+  const exportEntries = entries.map((entry) => ({
+    ...entry,
+    occurrences: entry.occurrences.map((occurance) =>
+      occurance.intent === AACSemanticIntent.NAVIGATE_TO
+        ? { ...occurance, intent: AACSemanticIntent.SPEAK_TEXT }
+        : occurance,
+    ),
+  }))
+  const oblObject = OblUtil.fromHistoryEntries(exportEntries, "user", appName)
   await saveObjectAs(oblObject, `${appName}_logs.obl`)
 }
 
