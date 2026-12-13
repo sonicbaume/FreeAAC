@@ -1,0 +1,56 @@
+diff --git a/dist/browser/utilities/analytics/metrics/obl.js b/dist/browser/utilities/analytics/metrics/obl.js
+index 2aabd4ea2a792397e0d2ce0e4db5b60f03378039..6dee97f9c8bd0c8f5404296dda0fff0213f8d92d 100644
+--- a/dist/browser/utilities/analytics/metrics/obl.js
++++ b/dist/browser/utilities/analytics/metrics/obl.js
+@@ -123,7 +123,9 @@ export class OblUtil {
+                     oblType = 'action';
+                     actionStr = ':back';
+                 }
+-                else if (intent === AACSemanticIntent.DELETE_CHARACTER) {
++                else if (intent === AACSemanticIntent.DELETE_CHARACTER || intent === AACSemanticIntent.DELETE_WORD) {
++                    // Both deleting a single character and deleting the last word are
++                    // the OBL :backspace action (remove the last sentence-box entry).
+                     oblType = 'action';
+                     actionStr = ':backspace';
+                 }
+@@ -154,10 +156,11 @@ export class OblUtil {
+                     });
+                 }
+                 else if (oblType === 'action') {
++                    const actionDestination = occ.actions?.find((a) => a?.destination_board_id)?.destination_board_id;
+                     events.push({
+                         ...common,
+                         action: actionStr || entry.content,
+-                        destination_board_id: occ.boardId || undefined,
++                        destination_board_id: actionDestination || occ.boardId || undefined,
+                         text: intent === AACSemanticIntent.SPEAK_TEXT ? entry.content : undefined,
+                     });
+                 }
+diff --git a/dist/utilities/analytics/metrics/obl.js b/dist/utilities/analytics/metrics/obl.js
+index f3c78b92be8ea4d2988f02d40b270f9e7998457e..9ae03037b86ec9b077aeb82f4bafd64e2c41b736 100644
+--- a/dist/utilities/analytics/metrics/obl.js
++++ b/dist/utilities/analytics/metrics/obl.js
+@@ -126,7 +126,9 @@ class OblUtil {
+                     oblType = 'action';
+                     actionStr = ':back';
+                 }
+-                else if (intent === treeStructure_1.AACSemanticIntent.DELETE_CHARACTER) {
++                else if (intent === treeStructure_1.AACSemanticIntent.DELETE_CHARACTER || intent === treeStructure_1.AACSemanticIntent.DELETE_WORD) {
++                    // Both deleting a single character and deleting the last word are
++                    // the OBL :backspace action (remove the last sentence-box entry).
+                     oblType = 'action';
+                     actionStr = ':backspace';
+                 }
+@@ -157,10 +159,11 @@ class OblUtil {
+                     });
+                 }
+                 else if (oblType === 'action') {
++                    const actionDestination = occ.actions?.find((a) => a?.destination_board_id)?.destination_board_id;
+                     events.push({
+                         ...common,
+                         action: actionStr || entry.content,
+-                        destination_board_id: occ.boardId || undefined,
++                        destination_board_id: actionDestination || occ.boardId || undefined,
+                         text: intent === treeStructure_1.AACSemanticIntent.SPEAK_TEXT ? entry.content : undefined,
+                     });
+                 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Modal, StyleSheet, TextInput, View } from "react-native"
 import {
   FONT_SIZE,
@@ -29,10 +29,18 @@ export default function DialogRename({
 }) {
   const theme = useTheme()
   const [text, setText] = useState(initialText)
-  useEffect(() => setText(initialText), [initialText, visible])
+  const [prevInitialText, setPrevInitialText] = useState(initialText)
+  if (initialText !== prevInitialText) {
+    setPrevInitialText(initialText)
+    setText(initialText)
+  }
   const cancel = () => {
     setText(initialText)
     onCancel()
+  }
+  const handleRename = () => {
+    if (text === initialText) cancel()
+    else onConfirm(text)
   }
   return (
     <Modal
@@ -66,7 +74,7 @@ export default function DialogRename({
             </Button>
             <Button
               variant="secondary"
-              onPress={() => onConfirm(text)}
+              onPress={handleRename}
               style={{ flex: 1 }}
             >
               <Text style={{ color: theme.onSecondary }}>{confirmLabel}</Text>

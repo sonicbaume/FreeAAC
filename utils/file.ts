@@ -1,6 +1,7 @@
 import { HistoryEntry } from "@willwade/aac-processors/analytics"
 import {
   AACPage,
+  AACSemanticIntent,
   AACTree,
   getProcessor,
   ObfProcessor,
@@ -141,7 +142,8 @@ const processImportedBoard = async (
   const manifest = await loadManifest(id)
   if (!manifest.root) throw new Error("No root page in manifest")
   const name = tree.metadata?.name ?? "Untitled board"
-  const rootPage = manifest.root
+  const rootPageTree = await loadPage(id, manifest.root)
+  const rootPage = rootPageTree.id
 
   const pages = Object.entries<BoardPage>(tree.pages).map(([id, page]) => {
     if (!manifest.paths?.boards) throw new Error("No boards in manifest")
@@ -183,14 +185,19 @@ export const importBoard = async (url: string): Promise<ProcessedBoard> => {
 }
 
 export const importPrefsFile = async (): Promise<unknown> => {
-  const result = await DocumentPicker.getDocumentAsync({
-    copyToCacheDirectory: true,
-  })
-  const asset = result.assets?.at(0)
-  if (!asset) return undefined
-  const file = getFileFromDocument(asset)
-  const text = await file.text()
-  return JSON.parse(text)
+  try {
+    const result = await DocumentPicker.getDocumentAsync({
+      copyToCacheDirectory: true,
+    })
+    const asset = result.assets?.at(0)
+    if (!asset) return undefined
+    const file = getFileFromDocument(asset)
+    const text = await file.text()
+    return JSON.parse(text)
+  } catch (e: unknown) {
+    console.error("Error importing prefs file:", e)
+    return undefined
+  }
 }
 
 export const selectImage = async (
@@ -255,15 +262,17 @@ export const saveRootPageId = async (boardId: string, pageId: string) => {
 
 export const loadPage = async (
   boardId: string,
-  pageId: string,
   path: string,
+  pageId?: string,
 ): Promise<BoardPage> => {
-  const cacheName = `${boardId}/${pageId}`
-  if (cacheName in cachedPages) return cachedPages[cacheName]
+  if (pageId && `${boardId}/${pageId}` in cachedPages)
+    return cachedPages[`${boardId}/${pageId}`]
   const processor = new ObfProcessor({ fileAdapter })
   const tree = await processor.loadIntoTree(`${boardId}/${path}`)
-  cachedPages[cacheName] = tree.pages[pageId]
-  return tree.pages[pageId]
+  const id = pageId ?? tree.rootId
+  if (!id) throw new Error("No root page found")
+  cachedPages[`${boardId}/${pageId}`] = tree.pages[id]
+  return tree.pages[id]
 }
 
 export const loadBoard = async (
@@ -322,6 +331,22 @@ export const exportLogs = async (entries: HistoryEntry[]) => {
       occurance.timestamp = new Date(occurance.timestamp)
     }
   }
-  const oblObject = OblUtil.fromHistoryEntries(entries, "user", appName)
+  // Log navigation events as button type with an open_board action,
+  // rather than an open_board action
+  const exportEntries = entries.map((entry) => ({
+    ...entry,
+    occurrences: entry.occurrences.map((occurance) =>
+      occurance.intent === AACSemanticIntent.NAVIGATE_TO ?
+        { ...occurance, intent: AACSemanticIntent.SPEAK_TEXT }
+      : occurance,
+    ),
+  }))
+  const oblObject = OblUtil.fromHistoryEntries(exportEntries, "user", appName)
   await saveObjectAs(oblObject, `${appName}_logs.obl`)
 }
+
+export const stripObfExt = (path: string) =>
+  path.replace(/\.obf$/i, "").replace(/\.obz$/i, "")
+
+export const obfPathsMatch = (path1: string, path2: string) =>
+  stripObfExt(path1) === stripObfExt(path2)
