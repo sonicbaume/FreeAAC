@@ -5,11 +5,6 @@ export function useColorScheme() {
   const rnColorScheme = useRNColorScheme()
   const nativeColorScheme =
     rnColorScheme === "unspecified" ? "light" : rnColorScheme
-  // Web output is statically prerendered, where window is undefined and
-  // this renders "light". The client initial state must match that or
-  // hydration adopts the server-rendered light tree and never re-renders
-  // it (the state never changes afterwards). The effect below syncs the
-  // actual OS scheme after mount, which re-renders with the right theme.
   const [webColorScheme, setWebColorScheme] = useState<"light" | "dark">(
     "light",
   )
