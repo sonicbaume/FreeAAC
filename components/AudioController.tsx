@@ -86,7 +86,7 @@ export default function AudioController() {
             source.buffer = audioBuffer
             source.connect(audioContext.destination)
 
-            source.onEnded = () => resolve()
+            source.onended = () => resolve()
 
             source.start()
           })
@@ -115,10 +115,12 @@ export default function AudioController() {
   useEffect(() => setSpeak(speak), [setSpeak, speak])
 
   useEffect(() => {
-    AudioManager.setAudioSessionOptions({
-      iosCategory: "playback",
-      iosMode: "spokenAudio",
-      iosOptions: ["defaultToSpeaker"],
+    AudioManager.setSystemOptions({
+      ios: {
+        category: "playback",
+        mode: "spokenAudio",
+        options: ["defaultToSpeaker"],
+      },
     })
 
     audioContextRef.current = new AudioContext({ sampleRate: 24000 })

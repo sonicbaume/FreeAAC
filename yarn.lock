@@ -8108,7 +8108,7 @@ __metadata:
     react: "npm:19.2.3"
     react-dom: "npm:19.2.3"
     react-native: "npm:0.86.3"
-    react-native-audio-api: "npm:^0.11.2"
+    react-native-audio-api: "npm:^1.0.2"
     react-native-blob-util: "npm:^0.25.3"
     react-native-executorch: "npm:^1.0.0"
     react-native-gesture-handler: "npm:~2.32.0"
@@ -12253,17 +12253,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-audio-api@npm:^0.11.2":
-  version: 0.11.7
-  resolution: "react-native-audio-api@npm:0.11.7"
+"react-native-audio-api@npm:^1.0.2":
+  version: 1.0.2
+  resolution: "react-native-audio-api@npm:1.0.2"
   dependencies:
     semver: "npm:^7.7.3"
   peerDependencies:
+    "@expo/config-plugins": "*"
     react: "*"
     react-native: "*"
+  peerDependenciesMeta:
+    "@expo/config-plugins":
+      optional: true
   bin:
     setup-rn-audio-api-web: scripts/setup-rn-audio-api-web.js
-  checksum: 10c0/caae145442fdac60ae2a0404d100f7557fc6ce9056ec11324ae5a35cdce352eb6a42a2cad567c59780cc18d8110179e5c4d26ea28fea156624bece0bfa88fb9c
+  checksum: 10c0/4cbdd0bb350f262426a10639e0ea054e427112e9c373b8fc0140812dbde91cdc3fd0fb94e8991a131a0392c8585183865778799a08ad85d56ed2f3a75c5010ad
   languageName: node
   linkType: hard
 
