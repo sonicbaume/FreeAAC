@@ -2880,7 +2880,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mgcrea/react-native-dnd@npm:^2.5.3":
+"@mgcrea/react-native-dnd@npm:2.5.3":
   version: 2.5.3
   resolution: "@mgcrea/react-native-dnd@npm:2.5.3"
   peerDependencies:
@@ -2889,6 +2889,18 @@ __metadata:
     react-native-gesture-handler: ">=2"
     react-native-reanimated: ">=3"
   checksum: 10c0/0fe04873058919a0bac32a439ef09a9b00b81761e4f0fab8a5093453e3386916355dbcde166fab1a0610a1f2d0cf742ff6462dd0e7499afd2a4b2c8a7a8a9da6
+  languageName: node
+  linkType: hard
+
+"@mgcrea/react-native-dnd@patch:@mgcrea/react-native-dnd@npm%3A2.5.3#~/.yarn/patches/@mgcrea-react-native-dnd-npm-2.5.3-6f4b7f95fe.patch":
+  version: 2.5.3
+  resolution: "@mgcrea/react-native-dnd@patch:@mgcrea/react-native-dnd@npm%3A2.5.3#~/.yarn/patches/@mgcrea-react-native-dnd-npm-2.5.3-6f4b7f95fe.patch::version=2.5.3&hash=565df2"
+  peerDependencies:
+    react: ">=17"
+    react-native: ">=0.70"
+    react-native-gesture-handler: ">=2"
+    react-native-reanimated: ">=3"
+  checksum: 10c0/393a7a33fcb1e8f1b01786522cfafce2123a5bab140727e2e10bb868324b220cd4d2febaa21673320bd94123b73551ffd8115d84194de2ab971a5bc47bba7deb
   languageName: node
   linkType: hard
 
@@ -8021,7 +8033,7 @@ __metadata:
     "@expo/vector-icons": "npm:^15.0.3"
     "@gorhom/bottom-sheet": "npm:^5.2.8"
     "@lodev09/react-native-true-sheet": "npm:^3.9.9"
-    "@mgcrea/react-native-dnd": "npm:^2.5.3"
+    "@mgcrea/react-native-dnd": "patch:@mgcrea/react-native-dnd@npm%3A2.5.3#~/.yarn/patches/@mgcrea-react-native-dnd-npm-2.5.3-6f4b7f95fe.patch"
     "@react-native/jest-preset": "npm:0.86.3"
     "@react-navigation/bottom-tabs": "npm:^7.4.0"
     "@react-navigation/elements": "npm:^2.6.3"
