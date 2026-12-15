@@ -20,7 +20,7 @@
     "@expo/vector-icons": "^15.0.3",
     "@gorhom/bottom-sheet": "^5.2.8",
     "@lodev09/react-native-true-sheet": "^3.9.9",
-    "@mgcrea/react-native-dnd": "^2.5.3",
+    "@mgcrea/react-native-dnd": "patch:@mgcrea/react-native-dnd@npm%3A2.5.3#~/.yarn/patches/@mgcrea-react-native-dnd-npm-2.5.3-6f4b7f95fe.patch",
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",

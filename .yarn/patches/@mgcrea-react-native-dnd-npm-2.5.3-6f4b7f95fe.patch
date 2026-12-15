@@ -1,0 +1,37 @@
+diff --git a/dist/hooks/useDraggable.js b/dist/hooks/useDraggable.js
+index ac5f0e793ed34a25e789495cfa1075745f7cb15a..9f755f7023219f44dbd4fa56e84a1e8f512a4844 100644
+--- a/dist/hooks/useDraggable.js
++++ b/dist/hooks/useDraggable.js
+@@ -34,8 +34,9 @@ export const useDraggable = ({ id, data = {}, disabled = false, activationDelay
+     const offset = useSharedPoint(0, 0);
+     const restingOffset = useSharedPoint(0, 0);
+     const state = useSharedValue("resting");
+-    // Register early to allow proper referencing in useDraggableStyle
+-    draggableStates.value[id] = state;
++    // Note: registration of `state` happens in the UI runtime layout effect below.
++    // Mutating the shared value object on the JS runtime throws in dev builds because
++    // react-native-worklets freezes objects passed to worklets (Object.preventExtensions).
+     useLayoutEffect(() => {
+         const runLayoutEffect = () => {
+             "worklet";
+diff --git a/dist/hooks/useDraggableStyle.js b/dist/hooks/useDraggableStyle.js
+index cf0204cca4cfca1a65445bec23aee1847381c928..13102602b18316ea579fcb283c7fbaf03c1c1a4a 100644
+--- a/dist/hooks/useDraggableStyle.js
++++ b/dist/hooks/useDraggableStyle.js
+@@ -2,13 +2,14 @@ import { useAnimatedStyle } from "react-native-reanimated";
+ import { useDndContext } from "..";
+ export const useDraggableStyle = (id, callback) => {
+     const { draggableStates: states, draggableActiveId: activeId, draggableOptions: options } = useDndContext();
+-    const state = states.value[id];
+     return useAnimatedStyle(() => {
++        // Read the state on the UI runtime, where `useDraggable` registers it.
++        const state = states.value[id];
+         const isActive = activeId.value === id;
+         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+         const isActing = state?.value === "acting";
+         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+         const isDisabled = !options.value[id]?.disabled;
+         return callback({ isActive, isActing, isDisabled });
+-    }, [id, state]);
++    }, [id]);
+ };
