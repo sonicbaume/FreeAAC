@@ -45,6 +45,17 @@
           }
         }
       ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          },
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
       "expo-localization",
       "expo-asset",
       "react-native-audio-api",

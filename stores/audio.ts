@@ -3,7 +3,6 @@ import { create } from "zustand"
 
 interface TtsStatus {
   isReady: boolean
-  isGenerating: boolean
   downloadProgress: number
 }
 
@@ -24,7 +23,6 @@ export const useAudioStore = create<AudioState>((set) => ({
   speak: async (text: string) => {},
   ttsStatus: {
     isReady: false,
-    isGenerating: false,
     downloadProgress: 0,
   },
   actions: {

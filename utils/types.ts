@@ -1,18 +1,13 @@
 import { AACButton, AACPage, AACTree } from "@willwade/aac-processors/browser"
-import { RnExecutorchError } from "react-native-executorch"
-import {
-  TextToSpeechInput,
-  TextToSpeechStreamingInput,
-} from "react-native-executorch/lib/typescript/types/tts"
+import type { KokoroTtsChunk } from "react-native-executorch"
 
 export interface ExecuTorchTtsModel {
-  error: RnExecutorchError | null
+  error: Error | undefined
   isReady: boolean
-  isGenerating: boolean
-  forward: (input: TextToSpeechInput) => Promise<unknown>
-  stream: (input: TextToSpeechStreamingInput) => Promise<void>
-  streamStop: unknown
+  /** 0 to 1 */
   downloadProgress: number
+  synthesize?: (text: string, speed: number) => AsyncGenerator<KokoroTtsChunk>
+  synthesizeStop?: () => void
 }
 
 type DataOnly<T> = Pick<
