@@ -263,14 +263,6 @@ export default function Settings() {
           "en"
         setSpeechOptions({ language })
       }
-      if (
-        speechOptions.engine === "supertonic" &&
-        (speechOptions.rate < 0.8 || speechOptions.rate > 1.2)
-      ) {
-        setSpeechOptions({
-          rate: Math.min(1.2, Math.max(0.8, speechOptions.rate)),
-        })
-      }
       const voiceOptions = await getVoiceOptions(
         speechOptions.engine,
         deviceLangCodes,
@@ -291,7 +283,6 @@ export default function Settings() {
     speechOptions.engine,
     speechOptions.voice,
     speechOptions.language,
-    speechOptions.rate,
   ])
 
   const handleImportPrefs = async () => {
@@ -319,12 +310,7 @@ export default function Settings() {
                 return handleError("Unavailable on this platform")
               }
               if (engine === undefined) return
-              const newEngine = engine as SpeechEngine
-              const rate =
-                newEngine === "supertonic" ?
-                  Math.min(1.2, Math.max(0.8, speechOptions.rate))
-                : speechOptions.rate
-              setSpeechOptions({ engine: newEngine, rate })
+              setSpeechOptions({ engine: engine as SpeechEngine })
             }}
             items={speechEngines.map((value) => {
               return { label: speechEngineLabels[value], value }
@@ -362,14 +348,7 @@ export default function Settings() {
             title="Rate"
             description="The rate of the speaker's speech"
             type="select"
-            items={
-              speechOptions.engine === "supertonic" ?
-                speechRateValues.filter(({ value }) => {
-                  const rate = parseFloat(value)
-                  return rate >= 0.8 && rate <= 1.2
-                })
-              : speechRateValues
-            }
+            items={speechRateValues}
             value={speechOptions.rate.toFixed(1)}
             setValue={(value) =>
               value && setSpeechOptions({ rate: parseFloat(value) })

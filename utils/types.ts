@@ -3,6 +3,8 @@ import { AACButton, AACPage, AACTree } from "@willwade/aac-processors/browser"
 export type TtsChunk = {
   audio: Float32Array
   sampleRate: number
+  /** Playback rate to apply after synthesis (for speeds outside the model's range). */
+  playbackRate?: number
 }
 
 export interface ExecuTorchTtsModel {

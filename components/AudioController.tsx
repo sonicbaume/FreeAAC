@@ -87,9 +87,11 @@ export default function AudioController() {
               chunk.sampleRate,
             )
 
-            const source = (sourceRef.current =
-              audioContext.createBufferSource())
+            const source = (sourceRef.current = audioContext.createBufferSource(
+              { pitchCorrection: true },
+            ))
             source.buffer = audioBuffer
+            source.playbackRate.value = chunk.playbackRate ?? 1
             source.connect(audioContext.destination)
 
             source.onended = () => resolve()

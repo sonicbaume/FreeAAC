@@ -10,7 +10,7 @@ import {
   type ReverbTtsModel,
   type SupertonicTtsModel,
 } from "react-native-executorch"
-import { SpeechOptions } from "../stores/prefs"
+import { SpeechEngine, SpeechOptions } from "../stores/prefs"
 import {
   getKokoroVoice,
   getReverbVoice,
@@ -71,6 +71,36 @@ const getModelConfig = (options: SpeechOptions) => {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max)
 
+/**
+ * Splits a requested speaking rate into a speed the model accepts and a
+ * playback-rate multiplier for the remainder. Supertonic only allows 0.8-1.2
+ * and Reverb cuts off words above 1.0, so extreme rates are applied during
+ * playback (with pitch correction) instead.
+ */
+const splitRate = (engine: SpeechEngine, rate: number) => {
+  if (engine === "kokoro") {
+    return { speed: clamp(rate, 0.1, 3), playbackRate: 1 }
+  }
+  if (engine === "supertonic") {
+    const speed = clamp(rate, 0.8, 1.2)
+    return { speed, playbackRate: rate / speed }
+  }
+  const speed = clamp(rate, 0.5, 1)
+  return { speed, playbackRate: rate / speed }
+}
+
+const withPlaybackRate = (
+  stream: AsyncGenerator<TtsChunk>,
+  playbackRate: number,
+): AsyncGenerator<TtsChunk> => {
+  if (playbackRate === 1) return stream
+  return (async function* () {
+    for await (const chunk of stream) {
+      yield { ...chunk, playbackRate }
+    }
+  })()
+}
+
 export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
   const engine = options.engine
   const config = getModelConfig(options)
@@ -86,28 +116,37 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
 
   const synthesize =
     rawSynthesize && engine !== "device" ?
-      (text: string, speed: number): AsyncGenerator<TtsChunk> => {
+      (text: string, rate: number): AsyncGenerator<TtsChunk> => {
+        const { speed, playbackRate } = splitRate(engine, rate)
         if (engine === "kokoro") {
           const voice = getKokoroVoice(options.voice)
-          return rawSynthesize(text, {
-            voice: voice.identifier,
-            speed: clamp(speed, 0.1, 3),
-          })
+          return withPlaybackRate(
+            rawSynthesize(text, { voice: voice.identifier, speed }),
+            playbackRate,
+          )
         }
         if (engine === "reverb") {
           const voice = getReverbVoice(options.voice, reverbLanguage)
-          return rawSynthesize(text, {
-            voice: voice.identifier,
-            language: reverbLanguage as ReverbLanguage,
-            speed: clamp(speed, 0.5, 2),
-          })
+          return withPlaybackRate(
+            rawSynthesize(text, {
+              voice: voice.identifier,
+              language: reverbLanguage as ReverbLanguage,
+              speed,
+              // Trimming 0.2s off the end cuts into the last word at faster rates.
+              postprocess: { endCut: 0 },
+            }),
+            playbackRate,
+          )
         }
         const voice = getSupertonicVoice(options.voice)
-        return rawSynthesize(text, {
-          voiceStyle: voice.identifier,
-          speed: clamp(speed, 0.8, 1.2),
-          lang: supertonicLanguage as SupertonicLanguage,
-        })
+        return withPlaybackRate(
+          rawSynthesize(text, {
+            voiceStyle: voice.identifier,
+            speed,
+            lang: supertonicLanguage as SupertonicLanguage,
+          }),
+          playbackRate,
+        )
       }
     : undefined
 
