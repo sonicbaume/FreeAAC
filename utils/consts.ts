@@ -1,6 +1,5 @@
 import { PreventExitOption } from "@/stores/prefs"
 import { ExternalPathString } from "expo-router"
-import { Voice } from "expo-speech"
 import { GAP } from "./theme"
 
 export const appName = "FreeAAC"
@@ -200,49 +199,6 @@ export const licenseLinkMap: Record<string, ExternalPathString> = {
   "CC-BY-SA": "https://creativecommons.org/licenses/by-sa/4.0/",
   "CC-BY-NC-ND": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
 }
-
-export const korokoVoices: Pick<Voice, "identifier" | "name" | "language">[] = [
-  {
-    identifier: "af_heart",
-    name: "🇺🇸 Heart",
-    language: "en-US",
-  },
-  {
-    identifier: "af_river",
-    name: "🇺🇸 River",
-    language: "en-US",
-  },
-  {
-    identifier: "af_sarah",
-    name: "🇺🇸 Sarah",
-    language: "en-US",
-  },
-  {
-    identifier: "am_adam",
-    name: "🇺🇸 Adam",
-    language: "en-US",
-  },
-  {
-    identifier: "am_michael",
-    name: "🇺🇸 Michael",
-    language: "en-US",
-  },
-  {
-    identifier: "am_santa",
-    name: "🇺🇸 Santa",
-    language: "en-US",
-  },
-  {
-    identifier: "bf_emma",
-    name: "🇬🇧 Emma",
-    language: "en-GB",
-  },
-  {
-    identifier: "bm_daniel",
-    name: "🇬🇧 Daniel",
-    language: "en-GB",
-  },
-]
 
 export const speechRateValues = [
   { value: "0.5", label: "Very slow" },

@@ -64,7 +64,6 @@ import {
   backButtonValues,
   debounceValues,
   imageMaxLengthValues,
-  korokoVoices,
   preventExitValues,
   speechPitchValues,
   speechRateValues,
@@ -81,6 +80,16 @@ import {
   PADDING,
   useTheme,
 } from "../utils/theme"
+import {
+  getRatePreviewText,
+  getVoicePreviewText,
+  kokoroLanguages,
+  kokoroVoices,
+  reverbLanguages,
+  reverbVoices,
+  supertonicLanguages,
+  supertonicVoices,
+} from "../utils/ttsModels"
 
 const tagToCode = (langTag: string) => langTag.split(/[-_]+/)[0]
 const harmoniseTag = (langTag: string) => langTag.replace("_", "-")
@@ -88,24 +97,54 @@ const harmoniseTag = (langTag: string) => langTag.replace("_", "-")
 export const getVoiceOptions = async (
   engine: SpeechEngine,
   deviceLangCodes: string[],
+  language?: string,
 ) => {
-  const allVoices =
+  const voices = (
     engine === "device" ? await getAvailableVoicesAsync()
-    : engine === "kokoro" ? korokoVoices
-    : []
+    : engine === "kokoro" ? kokoroVoices
+    : engine === "supertonic" ? supertonicVoices
+    : engine === "reverb" ? reverbVoices
+    : []).map((v) => ({
+    identifier: v.identifier,
+    name: v.name,
+    language: v.language ?? "",
+  }))
+
+  const toOption = (v: (typeof voices)[number]) => ({
+    value: v.identifier,
+    label: v.name,
+    langTag: v.language,
+  })
+
+  if (engine === "supertonic") {
+    return voices.map(toOption)
+  }
+
+  if (engine === "reverb") {
+    const matchingVoices = voices.filter(
+      (v) => language === undefined || v.language === language,
+    )
+    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
+  }
+
+  if (engine === "kokoro") {
+    const matchingVoices = voices.filter(
+      (v) => language === undefined || v.language === language,
+    )
+    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
+  }
+
   const allVoiceLangCodes = [
-    ...new Set(allVoices.map((l) => tagToCode(l.language))),
+    ...new Set(voices.map((l) => tagToCode(l.language))),
   ]
   const matchingLangCodes = allVoiceLangCodes.filter((l) =>
     deviceLangCodes.includes(harmoniseTag(l)),
   )
-  let localVoices = allVoices.filter((v) =>
+  let localVoices = voices.filter((v) =>
     matchingLangCodes.includes(tagToCode(v.language)),
   )
-  if (localVoices.length < 2) localVoices = allVoices
-  return localVoices.map((v) => {
-    return { value: v.identifier, label: v.name, langTag: v.language }
-  })
+  if (localVoices.length < 2) localVoices = voices
+  return localVoices.map(toOption)
 }
 
 const buttonViewLabels: Record<ButtonViewOption, string> = {
@@ -120,8 +159,10 @@ const imageFormatLabels: Record<ImageFormat, string> = {
 }
 const speechEngineLabels: Record<SpeechEngine, string> = {
   device: "🤖 System TTS",
-  kokoro:
-    Platform.OS === "web" ? "✨ Neural TTS (mobile only)" : "✨ Neural TTS",
+  supertonic:
+    Platform.OS === "web" ? "✨ Supertonic (mobile only)" : "✨ Supertonic",
+  kokoro: Platform.OS === "web" ? "✨ Kokoro (mobile only)" : "✨ Kokoro",
+  reverb: Platform.OS === "web" ? "✨ Reverb (mobile only)" : "✨ Reverb",
 }
 
 export default function Settings() {
@@ -185,13 +226,16 @@ export default function Settings() {
     },
   })
 
+  const selectedLanguage = () => {
+    const voiceObject = voices.find((v) => v.value === speechOptions.voice)
+    return voiceObject?.langTag || speechOptions.language
+  }
   const introduceVoice = (voice: string | undefined) => {
     const voiceObject = voices.find((v) => v.value === voice)
-    const name = voiceObject?.label.replace(/\(.*\)/, "")
-    if (name)
-      speak(`Hi there! My name is ${name}`, { voice: voiceObject?.value })
+    const language = voiceObject?.langTag || speechOptions.language
+    speak(getVoicePreviewText(language), { voice: voiceObject?.value })
   }
-  const introduceRate = () => speak("This is how fast I talk")
+  const introduceRate = () => speak(getRatePreviewText(selectedLanguage()))
   const introducePitch = () => speak("This is the pitch of my voice")
 
   useEffect(() => {
@@ -199,9 +243,43 @@ export default function Settings() {
       const deviceLangCodes = [
         ...new Set(locales.map((l) => l.languageCode)),
       ].filter((l) => l !== null)
+      const engineLanguages =
+        speechOptions.engine === "supertonic" ? supertonicLanguages
+        : speechOptions.engine === "kokoro" ? kokoroLanguages
+        : speechOptions.engine === "reverb" ? reverbLanguages
+        : undefined
+      let language = speechOptions.language
+      if (
+        engineLanguages &&
+        (language === undefined ||
+          !engineLanguages.some((l) => l.code === language))
+      ) {
+        const currentKokoroVoice =
+          speechOptions.engine === "kokoro" ?
+            kokoroVoices.find((v) => v.identifier === speechOptions.voice)
+          : undefined
+        const deviceCandidates = locales
+          .map((l) => l.languageTag)
+          .filter((tag): tag is string => Boolean(tag))
+          .flatMap((tag) => [tag.toLowerCase(), tagToCode(tag).toLowerCase()])
+        const deviceLanguage = deviceCandidates
+          .map((candidate) =>
+            engineLanguages.find((l) => l.code.toLowerCase() === candidate),
+          )
+          .find((l) => l !== undefined)
+        language =
+          currentKokoroVoice?.language ??
+          deviceLanguage?.code ??
+          engineLanguages.find((l) => l.code === "en")?.code ??
+          engineLanguages.find((l) => l.code === "en-US")?.code ??
+          engineLanguages[0]?.code ??
+          "en"
+        setSpeechOptions({ language })
+      }
       const voiceOptions = await getVoiceOptions(
         speechOptions.engine,
         deviceLangCodes,
+        language,
       )
       setVoices(voiceOptions)
 
@@ -209,10 +287,16 @@ export default function Settings() {
         speechOptions.voice === undefined ||
         voiceOptions.find((v) => v.value === speechOptions.voice) === undefined
       ) {
-        setSpeechOptions({ voice: voiceOptions[0].value })
+        setSpeechOptions({ voice: voiceOptions[0]?.value })
       }
     })()
-  }, [locales, setSpeechOptions, speechOptions.engine, speechOptions.voice])
+  }, [
+    locales,
+    setSpeechOptions,
+    speechOptions.engine,
+    speechOptions.voice,
+    speechOptions.language,
+  ])
 
   const handleImportPrefs = async () => {
     const prefs = await importPrefsFile()
@@ -238,13 +322,28 @@ export default function Settings() {
               if (engine !== "device" && Platform.OS === "web") {
                 return handleError("Unavailable on this platform")
               }
-              setSpeechOptions({ engine })
+              if (engine === undefined) return
+              setSpeechOptions({ engine: engine as SpeechEngine })
             }}
             items={speechEngines.map((value) => {
               return { label: speechEngineLabels[value], value }
             })}
           />
-          {speechOptions.engine === "kokoro" && <TtsStatus />}
+          {speechOptions.engine !== "device" && <TtsStatus />}
+          {speechOptions.engine !== "device" && (
+            <SettingsItem
+              title="Language"
+              description="Language of the text to speak"
+              type="select"
+              value={speechOptions.language}
+              setValue={(language) => setSpeechOptions({ language })}
+              items={(speechOptions.engine === "supertonic" ?
+                supertonicLanguages
+              : speechOptions.engine === "kokoro" ? kokoroLanguages
+              : reverbLanguages
+              ).map(({ code, name }) => ({ label: name, value: code }))}
+            />
+          )}
           <SettingsItem
             title="Voice"
             description="The speaker's voice"

@@ -15,7 +15,7 @@ export default function PreviewButton({
   const speechOptions = useSpeechOptions()
   const ttsStatus = useTtsStatus()
   const canPreview =
-    (speechOptions.engine === "kokoro" && ttsStatus.isReady) ||
+    (speechOptions.engine !== "device" && ttsStatus.isReady) ||
     speechOptions.engine === "device"
 
   const Icon = icon

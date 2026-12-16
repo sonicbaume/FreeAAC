@@ -1,12 +1,20 @@
 import { AACButton, AACPage, AACTree } from "@willwade/aac-processors/browser"
-import type { KokoroTtsChunk } from "react-native-executorch"
+
+export type TtsChunk = {
+  audio: Float32Array
+  sampleRate: number
+  /** Playback rate to apply after synthesis (for speeds outside the model's range). */
+  playbackRate?: number
+}
 
 export interface ExecuTorchTtsModel {
   error: Error | undefined
   isReady: boolean
   /** 0 to 1 */
   downloadProgress: number
-  synthesize?: (text: string, speed: number) => AsyncGenerator<KokoroTtsChunk>
+  /** Sampling rate of the model's audio output in Hz. */
+  sampleRate?: number
+  synthesize?: (text: string, speed: number) => AsyncGenerator<TtsChunk>
   synthesizeStop?: () => void
 }
 

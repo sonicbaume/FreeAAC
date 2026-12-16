@@ -1,6 +1,6 @@
 import * as Speech from "expo-speech"
 import { SpeechOptions } from "expo-speech"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { Platform } from "react-native"
 import {
   AudioBuffer,
@@ -12,11 +12,12 @@ import { useAudioActions } from "../stores/audio"
 import { useSpeechOptions } from "../stores/prefs"
 import { handleError } from "../utils/error"
 import { useTts } from "../utils/tts"
+import { TtsChunk } from "../utils/types"
 
 /**
  * Converts an audio vector (Float32Array) to an AudioBuffer for playback
  * @param audioVector - The generated audio samples from the model
- * @param sampleRate - The sample rate (default: 24000 Hz for Kokoro)
+ * @param sampleRate - The sample rate (Kokoro/Reverb: 24000 Hz, Supertonic: 44100 Hz)
  * @returns AudioBuffer ready for playback
  */
 const createAudioBufferFromVector = (
@@ -38,9 +39,11 @@ const createAudioBufferFromVector = (
 }
 
 export default function AudioController() {
-  const [isPlaying, setIsPlaying] = useState(false)
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<AudioBufferSourceNode>(null)
+  const onNextResolveRef = useRef<(() => void) | null>(null)
+  const runIdRef = useRef(0)
+  const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
   const { setSpeak, setTtsStatus } = useAudioActions()
 
@@ -51,69 +54,114 @@ export default function AudioController() {
     setTtsStatus({ isReady, downloadProgress })
   }, [model, setTtsStatus])
 
+  const cancelPlayback = useCallback(() => {
+    runIdRef.current += 1
+    activeStopRef.current?.()
+    activeStopRef.current = undefined
+    onNextResolveRef.current?.()
+    onNextResolveRef.current = null
+    try {
+      sourceRef.current?.stop()
+    } catch {
+      // Source may already have ended.
+    }
+    sourceRef.current = null
+  }, [])
+
+  const modelReady = model?.isReady ?? false
+  useEffect(() => {
+    if (!modelReady) cancelPlayback()
+  }, [modelReady, cancelPlayback])
+
   const speak = useCallback(
     async (inputText: string, options?: Partial<SpeechOptions>) => {
       let text = inputText.trim()
       if (!text) return
 
       if (speechOptions.engine === "device") {
+        cancelPlayback()
         Speech.stop()
         if (text === "I") text = "i" // avoid "capital I" output
-        Speech.speak(text, { ...speechOptions, ...options })
+        // `language` is the neural model language, not a device voice option.
+        Speech.speak(text, {
+          ...speechOptions,
+          language: undefined,
+          ...options,
+        })
         return
       }
 
-      if (!model?.synthesize || isPlaying) return
-      setIsPlaying(true)
+      if (!model?.isReady || !model.synthesize) return
+      const audioContext = audioContextRef.current
+      if (!audioContext) return
+
+      // Stop whatever is currently playing/synthesizing so the new text starts
+      // immediately.
+      cancelPlayback()
+      const runId = ++runIdRef.current
+      activeStopRef.current = model.synthesizeStop
 
       try {
-        const audioContext = audioContextRef.current
-        if (!audioContext) return
-
         if (audioContext.state === "suspended") {
           await audioContext.resume()
         }
+        if (runIdRef.current !== runId) return
 
-        const onNext = async (audioVec: Float32Array) => {
+        const onNext = async (chunk: TtsChunk) => {
           return new Promise<void>((resolve) => {
+            if (runIdRef.current !== runId) return resolve()
             const audioBuffer = createAudioBufferFromVector(
-              audioVec,
+              chunk.audio,
               audioContext,
-              24000,
+              chunk.sampleRate,
             )
 
-            const source = (sourceRef.current =
-              audioContext.createBufferSource())
+            const source = (sourceRef.current = audioContext.createBufferSource(
+              { pitchCorrection: true },
+            ))
             source.buffer = audioBuffer
+            source.playbackRate.value = chunk.playbackRate ?? 1
             source.connect(audioContext.destination)
 
-            source.onended = () => resolve()
+            source.onended = () => {
+              if (onNextResolveRef.current === resolve) {
+                onNextResolveRef.current = null
+              }
+              resolve()
+            }
+            onNextResolveRef.current = resolve
 
             source.start()
           })
-        }
-
-        const onEnd = async () => {
-          setIsPlaying(false)
-          await audioContext.suspend()
         }
 
         for await (const chunk of model.synthesize(
           inputText,
           speechOptions.rate,
         )) {
-          await onNext(chunk.audio)
+          if (runIdRef.current !== runId) break
+          await onNext(chunk)
+          if (runIdRef.current !== runId) break
         }
-        await onEnd()
       } catch (e) {
-        handleError(e)
-        setIsPlaying(false)
+        if (runIdRef.current === runId) {
+          handleError(e)
+        }
+      } finally {
+        if (runIdRef.current === runId) {
+          activeStopRef.current = undefined
+          if (audioContextRef.current === audioContext) {
+            await audioContext.suspend()
+          }
+        }
       }
     },
-    [speechOptions, model, isPlaying],
+    [speechOptions, model, cancelPlayback],
   )
 
   useEffect(() => setSpeak(speak), [setSpeak, speak])
+
+  const sampleRate = model?.sampleRate ?? 24000
 
   useEffect(() => {
     if (Platform.OS === "web") return
@@ -125,15 +173,23 @@ export default function AudioController() {
         options: ["defaultToSpeaker"],
       },
     })
+  }, [])
 
-    audioContextRef.current = new AudioContext({ sampleRate: 24000 })
-    audioContextRef.current.suspend()
+  useEffect(() => {
+    if (Platform.OS === "web") return
+
+    const audioContext = new AudioContext({ sampleRate })
+    audioContext.suspend()
+    audioContextRef.current = audioContext
 
     return () => {
-      audioContextRef.current?.close()
-      audioContextRef.current = null
+      cancelPlayback()
+      audioContext.close()
+      if (audioContextRef.current === audioContext) {
+        audioContextRef.current = null
+      }
     }
-  }, [])
+  }, [sampleRate, cancelPlayback])
 
   return null
 }
