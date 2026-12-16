@@ -12,11 +12,12 @@ import { useAudioActions } from "../stores/audio"
 import { useSpeechOptions } from "../stores/prefs"
 import { handleError } from "../utils/error"
 import { useTts } from "../utils/tts"
+import { TtsChunk } from "../utils/types"
 
 /**
  * Converts an audio vector (Float32Array) to an AudioBuffer for playback
  * @param audioVector - The generated audio samples from the model
- * @param sampleRate - The sample rate (default: 24000 Hz for Kokoro)
+ * @param sampleRate - The sample rate (Kokoro/Reverb: 24000 Hz, Supertonic: 44100 Hz)
  * @returns AudioBuffer ready for playback
  */
 const createAudioBufferFromVector = (
@@ -59,27 +60,31 @@ export default function AudioController() {
       if (speechOptions.engine === "device") {
         Speech.stop()
         if (text === "I") text = "i" // avoid "capital I" output
-        Speech.speak(text, { ...speechOptions, ...options })
+        // `language` is the neural model language, not a device voice option.
+        Speech.speak(text, {
+          ...speechOptions,
+          language: undefined,
+          ...options,
+        })
         return
       }
 
       if (!model?.synthesize || isPlaying) return
+      const audioContext = audioContextRef.current
+      if (!audioContext) return
       setIsPlaying(true)
 
       try {
-        const audioContext = audioContextRef.current
-        if (!audioContext) return
-
         if (audioContext.state === "suspended") {
           await audioContext.resume()
         }
 
-        const onNext = async (audioVec: Float32Array) => {
+        const onNext = async (chunk: TtsChunk) => {
           return new Promise<void>((resolve) => {
             const audioBuffer = createAudioBufferFromVector(
-              audioVec,
+              chunk.audio,
               audioContext,
-              24000,
+              chunk.sampleRate,
             )
 
             const source = (sourceRef.current =
@@ -102,7 +107,7 @@ export default function AudioController() {
           inputText,
           speechOptions.rate,
         )) {
-          await onNext(chunk.audio)
+          await onNext(chunk)
         }
         await onEnd()
       } catch (e) {
@@ -115,6 +120,8 @@ export default function AudioController() {
 
   useEffect(() => setSpeak(speak), [setSpeak, speak])
 
+  const sampleRate = model?.sampleRate ?? 24000
+
   useEffect(() => {
     if (Platform.OS === "web") return
 
@@ -125,15 +132,22 @@ export default function AudioController() {
         options: ["defaultToSpeaker"],
       },
     })
+  }, [])
 
-    audioContextRef.current = new AudioContext({ sampleRate: 24000 })
-    audioContextRef.current.suspend()
+  useEffect(() => {
+    if (Platform.OS === "web") return
+
+    const audioContext = new AudioContext({ sampleRate })
+    audioContext.suspend()
+    audioContextRef.current = audioContext
 
     return () => {
-      audioContextRef.current?.close()
-      audioContextRef.current = null
+      audioContext.close()
+      if (audioContextRef.current === audioContext) {
+        audioContextRef.current = null
+      }
     }
-  }, [])
+  }, [sampleRate])
 
   return null
 }

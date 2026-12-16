@@ -12,7 +12,12 @@ import { zustandStorage } from "./middleware"
 export const buttonViewOptions = ["both", "symbol", "text"] as const
 export type ButtonViewOption = (typeof buttonViewOptions)[number]
 
-export const speechEngines = ["device", "kokoro"]
+export const speechEngines = [
+  "device",
+  "supertonic",
+  "kokoro",
+  "reverb",
+] as const
 export type SpeechEngine = (typeof speechEngines)[number]
 
 export const imageFormats = ["webp", "jpeg", "png"] as const
@@ -22,6 +27,7 @@ export interface SpeechOptions extends ExpoSpeechOptions {
   pitch: number
   rate: number
   voice?: string
+  language?: string
   engine: SpeechEngine
 }
 
@@ -81,6 +87,7 @@ export const usePrefsStore = create<PrefsState>()(
         pitch: 1,
         rate: 1,
         voice: undefined,
+        language: undefined,
         engine: "device",
       },
       clearMessageOnPlay: false,

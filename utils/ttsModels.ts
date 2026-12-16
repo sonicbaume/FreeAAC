@@ -1,0 +1,356 @@
+export type KokoroLanguageKey =
+  | "EN_US"
+  | "EN_GB"
+  | "ES"
+  | "FR"
+  | "IT"
+  | "PT"
+  | "HI"
+  | "PL"
+  | "DE"
+  | "ZH"
+
+export interface TtsVoiceOption {
+  identifier: string
+  name: string
+  language?: string
+  kokoroLanguage?: KokoroLanguageKey
+}
+
+export interface TtsLanguageOption {
+  code: string
+  name: string
+}
+
+export const kokoroVoices: TtsVoiceOption[] = [
+  {
+    identifier: "af_heart",
+    name: "🇺🇸 Heart",
+    language: "en-US",
+    kokoroLanguage: "EN_US",
+  },
+  {
+    identifier: "af_river",
+    name: "🇺🇸 River",
+    language: "en-US",
+    kokoroLanguage: "EN_US",
+  },
+  {
+    identifier: "af_sarah",
+    name: "🇺🇸 Sarah",
+    language: "en-US",
+    kokoroLanguage: "EN_US",
+  },
+  {
+    identifier: "am_adam",
+    name: "🇺🇸 Adam",
+    language: "en-US",
+    kokoroLanguage: "EN_US",
+  },
+  {
+    identifier: "am_michael",
+    name: "🇺🇸 Michael",
+    language: "en-US",
+    kokoroLanguage: "EN_US",
+  },
+  {
+    identifier: "am_santa",
+    name: "🇺🇸 Santa",
+    language: "en-US",
+    kokoroLanguage: "EN_US",
+  },
+  {
+    identifier: "bf_emma",
+    name: "🇬🇧 Emma",
+    language: "en-GB",
+    kokoroLanguage: "EN_GB",
+  },
+  {
+    identifier: "bm_daniel",
+    name: "🇬🇧 Daniel",
+    language: "en-GB",
+    kokoroLanguage: "EN_GB",
+  },
+  {
+    identifier: "ef_dora",
+    name: "🇪🇸 Dora",
+    language: "es",
+    kokoroLanguage: "ES",
+  },
+  {
+    identifier: "em_alex",
+    name: "🇪🇸 Alex",
+    language: "es",
+    kokoroLanguage: "ES",
+  },
+  {
+    identifier: "ff_siwis",
+    name: "🇫🇷 Siwis",
+    language: "fr",
+    kokoroLanguage: "FR",
+  },
+  {
+    identifier: "if_sara",
+    name: "🇮🇹 Sara",
+    language: "it",
+    kokoroLanguage: "IT",
+  },
+  {
+    identifier: "im_nicola",
+    name: "🇮🇹 Nicola",
+    language: "it",
+    kokoroLanguage: "IT",
+  },
+  {
+    identifier: "pf_dora",
+    name: "🇵🇹 Dora",
+    language: "pt",
+    kokoroLanguage: "PT",
+  },
+  {
+    identifier: "pm_santa",
+    name: "🇵🇹 Santa",
+    language: "pt",
+    kokoroLanguage: "PT",
+  },
+  {
+    identifier: "hf_alpha",
+    name: "🇮🇳 Alpha",
+    language: "hi",
+    kokoroLanguage: "HI",
+  },
+  {
+    identifier: "hm_omega",
+    name: "🇮🇳 Omega",
+    language: "hi",
+    kokoroLanguage: "HI",
+  },
+  {
+    identifier: "hm_psi",
+    name: "🇮🇳 Psi",
+    language: "hi",
+    kokoroLanguage: "HI",
+  },
+  {
+    identifier: "pm_mateusz",
+    name: "🇵🇱 Mateusz",
+    language: "pl",
+    kokoroLanguage: "PL",
+  },
+  {
+    identifier: "df_anna",
+    name: "🇩🇪 Anna",
+    language: "de",
+    kokoroLanguage: "DE",
+  },
+  {
+    identifier: "zf_xiaobei",
+    name: "🇨🇳 Xiaobei",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+  {
+    identifier: "zf_xiaoxiao",
+    name: "🇨🇳 Xiaoxiao",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+  {
+    identifier: "zf_xiaoyi",
+    name: "🇨🇳 Xiaoyi",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+  {
+    identifier: "zm_yunjian",
+    name: "🇨🇳 Yunjian",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+  {
+    identifier: "zm_yunxi",
+    name: "🇨🇳 Yunxi",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+  {
+    identifier: "zm_yunxia",
+    name: "🇨🇳 Yunxia",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+  {
+    identifier: "zm_yunyang",
+    name: "🇨🇳 Yunyang",
+    language: "zh",
+    kokoroLanguage: "ZH",
+  },
+]
+
+export const supertonicVoices: TtsVoiceOption[] = [
+  { identifier: "F1", name: "Female 1" },
+  { identifier: "F2", name: "Female 2" },
+  { identifier: "F3", name: "Female 3" },
+  { identifier: "F4", name: "Female 4" },
+  { identifier: "F5", name: "Female 5" },
+  { identifier: "M1", name: "Male 1" },
+  { identifier: "M2", name: "Male 2" },
+  { identifier: "M3", name: "Male 3" },
+  { identifier: "M4", name: "Male 4" },
+  { identifier: "M5", name: "Male 5" },
+]
+
+export const supertonicLanguages: TtsLanguageOption[] = [
+  { code: "ar", name: "Arabic" },
+  { code: "bg", name: "Bulgarian" },
+  { code: "cs", name: "Czech" },
+  { code: "da", name: "Danish" },
+  { code: "de", name: "German" },
+  { code: "el", name: "Greek" },
+  { code: "en", name: "English" },
+  { code: "es", name: "Spanish" },
+  { code: "et", name: "Estonian" },
+  { code: "fi", name: "Finnish" },
+  { code: "fr", name: "French" },
+  { code: "hi", name: "Hindi" },
+  { code: "hr", name: "Croatian" },
+  { code: "hu", name: "Hungarian" },
+  { code: "id", name: "Indonesian" },
+  { code: "it", name: "Italian" },
+  { code: "ja", name: "Japanese" },
+  { code: "ko", name: "Korean" },
+  { code: "lt", name: "Lithuanian" },
+  { code: "lv", name: "Latvian" },
+  { code: "nl", name: "Dutch" },
+  { code: "pl", name: "Polish" },
+  { code: "pt", name: "Portuguese" },
+  { code: "ro", name: "Romanian" },
+  { code: "ru", name: "Russian" },
+  { code: "sk", name: "Slovak" },
+  { code: "sl", name: "Slovenian" },
+  { code: "sv", name: "Swedish" },
+  { code: "tr", name: "Turkish" },
+  { code: "uk", name: "Ukrainian" },
+  { code: "vi", name: "Vietnamese" },
+  { code: "na", name: "Auto" },
+]
+
+export const reverbVoices: TtsVoiceOption[] = [
+  {
+    identifier: "de_female_standard",
+    name: "🇩🇪 Female standard",
+    language: "de",
+  },
+  {
+    identifier: "de_male_standard",
+    name: "🇩🇪 Male standard",
+    language: "de",
+  },
+  {
+    identifier: "en_female_narrator",
+    name: "🇬🇧 Female narrator",
+    language: "en",
+  },
+  {
+    identifier: "en_female_whisper",
+    name: "🇬🇧 Female whisper",
+    language: "en",
+  },
+  {
+    identifier: "en_male_angry",
+    name: "🇬🇧 Male angry",
+    language: "en",
+  },
+  {
+    identifier: "en_male_narrator_1",
+    name: "🇬🇧 Male narrator 1",
+    language: "en",
+  },
+  {
+    identifier: "en_male_narrator_2",
+    name: "🇬🇧 Male narrator 2",
+    language: "en",
+  },
+  {
+    identifier: "es_male_standard_1",
+    name: "🇪🇸 Male standard 1",
+    language: "es",
+  },
+  {
+    identifier: "es_male_standard_2",
+    name: "🇪🇸 Male standard 2",
+    language: "es",
+  },
+  {
+    identifier: "fr_female_standard",
+    name: "🇫🇷 Female standard",
+    language: "fr",
+  },
+  {
+    identifier: "fr_male_standard",
+    name: "🇫🇷 Male standard",
+    language: "fr",
+  },
+  {
+    identifier: "it_male_expressive",
+    name: "🇮🇹 Male expressive",
+    language: "it",
+  },
+  {
+    identifier: "it_male_standard",
+    name: "🇮🇹 Male standard",
+    language: "it",
+  },
+  {
+    identifier: "pl_male_standard",
+    name: "🇵🇱 Male standard",
+    language: "pl",
+  },
+  {
+    identifier: "pt_female_standard",
+    name: "🇵🇹 Female standard",
+    language: "pt",
+  },
+  {
+    identifier: "pt_male_standard",
+    name: "🇵🇹 Male standard",
+    language: "pt",
+  },
+]
+
+export const reverbLanguages: TtsLanguageOption[] = [
+  { code: "de", name: "German" },
+  { code: "en", name: "English" },
+  { code: "es", name: "Spanish" },
+  { code: "fr", name: "French" },
+  { code: "it", name: "Italian" },
+  { code: "pl", name: "Polish" },
+  { code: "pt", name: "Portuguese" },
+]
+
+export const defaultKokoroVoice = kokoroVoices[0]
+export const defaultSupertonicVoice = supertonicVoices[0]
+export const defaultReverbVoice = reverbVoices.find(
+  (voice) => voice.identifier === "en_male_narrator_1",
+) as TtsVoiceOption
+
+export const getKokoroVoice = (identifier?: string) =>
+  kokoroVoices.find((voice) => voice.identifier === identifier) ??
+  defaultKokoroVoice
+
+export const getSupertonicVoice = (identifier?: string) =>
+  supertonicVoices.find((voice) => voice.identifier === identifier) ??
+  defaultSupertonicVoice
+
+export const getReverbVoice = (identifier?: string, language?: string) => {
+  const matchingVoice = reverbVoices.find(
+    (voice) =>
+      voice.identifier === identifier &&
+      (language === undefined || voice.language === language),
+  )
+  if (matchingVoice) return matchingVoice
+  const languageVoice = reverbVoices.find(
+    (voice) => voice.language === language,
+  )
+  return languageVoice ?? defaultReverbVoice
+}
