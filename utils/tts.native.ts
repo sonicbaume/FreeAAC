@@ -18,7 +18,6 @@ import {
   getSupertonicVoice,
   reverbLanguages,
   supertonicLanguages,
-  type KokoroLanguageKey,
 } from "./ttsModels"
 import { ExecuTorchTtsModel, TtsChunk } from "./types"
 
@@ -26,18 +25,13 @@ type SupertonicLanguage = (typeof speech.SUPERTONIC_SUPPORTED_LANGUAGES)[number]
 type RawSynthesize = (text: string, options: object) => AsyncGenerator<TtsChunk>
 
 // DEFAULT picks the Core ML export on iOS devices and XNNPACK elsewhere.
-const kokoroModels: Record<KokoroLanguageKey, KokoroTtsModel<string>> = {
-  EN_US: models.textToSpeech.KOKORO.EN_US.DEFAULT,
-  EN_GB: models.textToSpeech.KOKORO.EN_GB.DEFAULT,
-  ES: models.textToSpeech.KOKORO.ES.DEFAULT,
-  FR: models.textToSpeech.KOKORO.FR.DEFAULT,
-  IT: models.textToSpeech.KOKORO.IT.DEFAULT,
-  PT: models.textToSpeech.KOKORO.PT.DEFAULT,
-  HI: models.textToSpeech.KOKORO.HI.DEFAULT,
-  PL: models.textToSpeech.KOKORO.PL.DEFAULT,
-  DE: models.textToSpeech.KOKORO.DE.DEFAULT,
-  ZH: models.textToSpeech.KOKORO.ZH.DEFAULT,
+type KokoroModelGroup = {
+  DEFAULT: KokoroTtsModel<string>
 }
+const kokoroModels = models.textToSpeech.KOKORO as unknown as Record<
+  string,
+  KokoroModelGroup
+>
 
 const supertonicModel: SupertonicTtsModel<string> =
   models.textToSpeech.SUPERTONIC.DEFAULT
@@ -65,7 +59,11 @@ const getModelConfig = (options: SpeechOptions): TtsConfig => {
     case "kokoro": {
       const language =
         options.language ?? getKokoroVoice(options.voice).language
-      return kokoroModels[getKokoroLanguageKey(language)]
+      const languageKey = getKokoroLanguageKey(language)
+      return (
+        kokoroModels[languageKey]?.DEFAULT ??
+        kokoroModels[Object.keys(kokoroModels)[0]].DEFAULT
+      )
     }
     case "reverb":
       return reverbModel
