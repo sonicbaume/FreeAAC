@@ -1,6 +1,7 @@
 import * as Speech from "expo-speech"
 import { SpeechOptions } from "expo-speech"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { Platform } from "react-native"
 import {
   AudioBuffer,
   AudioBufferSourceNode,
@@ -114,6 +115,11 @@ export default function AudioController() {
   useEffect(() => setSpeak(speak), [setSpeak, speak])
 
   useEffect(() => {
+    // Kokoro TTS (the only user of AudioContext) is native-only; web uses device speech.
+    // Skip on web so react-native-audio-api's AudioContext wrapper doesn't run in Safari,
+    // where AudioListener lacks positionX/forwardX/upX and constructing it throws.
+    if (Platform.OS === "web") return
+
     AudioManager.setSystemOptions({
       ios: {
         category: "playback",
