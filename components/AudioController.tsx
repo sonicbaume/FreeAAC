@@ -42,6 +42,9 @@ export default function AudioController() {
   const [isPlaying, setIsPlaying] = useState(false)
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<AudioBufferSourceNode>(null)
+  const onNextResolveRef = useRef<(() => void) | null>(null)
+  const runIdRef = useRef(0)
+  const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
   const { setSpeak, setTtsStatus } = useAudioActions()
 
@@ -51,6 +54,25 @@ export default function AudioController() {
     const { isReady, downloadProgress } = model
     setTtsStatus({ isReady, downloadProgress })
   }, [model, setTtsStatus])
+
+  const cancelPlayback = useCallback(() => {
+    runIdRef.current += 1
+    activeStopRef.current?.()
+    activeStopRef.current = undefined
+    onNextResolveRef.current?.()
+    onNextResolveRef.current = null
+    try {
+      sourceRef.current?.stop()
+    } catch {
+      // Source may already have ended.
+    }
+    sourceRef.current = null
+  }, [])
+
+  const modelReady = model?.isReady ?? false
+  useEffect(() => {
+    if (!modelReady) cancelPlayback()
+  }, [modelReady, cancelPlayback])
 
   const speak = useCallback(
     async (inputText: string, options?: Partial<SpeechOptions>) => {
@@ -69,18 +91,25 @@ export default function AudioController() {
         return
       }
 
-      if (!model?.synthesize || isPlaying) return
+      if (!model?.isReady || !model.synthesize || isPlaying) return
       const audioContext = audioContextRef.current
       if (!audioContext) return
+      const runId = ++runIdRef.current
+      activeStopRef.current = model.synthesizeStop
       setIsPlaying(true)
 
       try {
         if (audioContext.state === "suspended") {
           await audioContext.resume()
         }
+        if (runIdRef.current !== runId) {
+          setIsPlaying(false)
+          return
+        }
 
         const onNext = async (chunk: TtsChunk) => {
           return new Promise<void>((resolve) => {
+            if (runIdRef.current !== runId) return resolve()
             const audioBuffer = createAudioBufferFromVector(
               chunk.audio,
               audioContext,
@@ -94,26 +123,38 @@ export default function AudioController() {
             source.playbackRate.value = chunk.playbackRate ?? 1
             source.connect(audioContext.destination)
 
-            source.onended = () => resolve()
+            source.onended = () => {
+              if (onNextResolveRef.current === resolve) {
+                onNextResolveRef.current = null
+              }
+              resolve()
+            }
+            onNextResolveRef.current = resolve
 
             source.start()
           })
-        }
-
-        const onEnd = async () => {
-          setIsPlaying(false)
-          await audioContext.suspend()
         }
 
         for await (const chunk of model.synthesize(
           inputText,
           speechOptions.rate,
         )) {
+          if (runIdRef.current !== runId) break
           await onNext(chunk)
+          if (runIdRef.current !== runId) break
         }
-        await onEnd()
+        if (runIdRef.current === runId) {
+          activeStopRef.current = undefined
+          if (audioContextRef.current === audioContext) {
+            await audioContext.suspend()
+          }
+        }
+        setIsPlaying(false)
       } catch (e) {
-        handleError(e)
+        if (runIdRef.current === runId) {
+          activeStopRef.current = undefined
+          handleError(e)
+        }
         setIsPlaying(false)
       }
     },
@@ -144,12 +185,13 @@ export default function AudioController() {
     audioContextRef.current = audioContext
 
     return () => {
+      cancelPlayback()
       audioContext.close()
       if (audioContextRef.current === audioContext) {
         audioContextRef.current = null
       }
     }
-  }, [sampleRate])
+  }, [sampleRate, cancelPlayback])
 
   return null
 }

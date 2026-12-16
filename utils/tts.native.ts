@@ -54,7 +54,12 @@ const reverbModel: ReverbTtsModel<string> = {
   voices: reverbDefault.voices,
 }
 
-const getModelConfig = (options: SpeechOptions) => {
+type TtsConfig =
+  | KokoroTtsModel<string>
+  | SupertonicTtsModel<string>
+  | ReverbTtsModel<string>
+
+const getModelConfig = (options: SpeechOptions): TtsConfig => {
   switch (options.engine) {
     case "kokoro": {
       const voice = getKokoroVoice(options.voice)
@@ -66,6 +71,24 @@ const getModelConfig = (options: SpeechOptions) => {
     default:
       return supertonicModel
   }
+}
+
+// useTextToSpeech can briefly keep the previous resource/model for a render
+// after the config changes. Only treat the model as ready when its resolved
+// config actually matches the one we asked for.
+const configMatchesResource = (
+  config: TtsConfig,
+  resource: TtsConfig | undefined,
+) => {
+  if (!resource || resource.name !== config.name) return false
+  if (config.name === "kokoro" && resource.name === "kokoro") {
+    return (
+      config.phonemizer.lang === resource.phonemizer.lang &&
+      Object.keys(config.voices).join(",") ===
+        Object.keys(resource.voices).join(",")
+    )
+  }
+  return true
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -107,7 +130,12 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
   const tts = useTextToSpeech(config as unknown as KokoroTtsModel<string>, {
     preventLoad: engine === "device",
   })
-  const rawSynthesize = tts.synthesize as unknown as RawSynthesize | undefined
+  const resource = tts.resource as unknown as TtsConfig | undefined
+  const isReady = tts.isReady && configMatchesResource(config, resource)
+  const rawSynthesize =
+    isReady ?
+      (tts.synthesize as unknown as RawSynthesize | undefined)
+    : undefined
 
   const supertonicLanguage =
     supertonicLanguages.find((l) => l.code === options.language)?.code ?? "en"
@@ -157,10 +185,10 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
 
   return {
     error: tts.error,
-    isReady: tts.isReady,
+    isReady,
     downloadProgress: tts.downloadProgress / 100,
     sampleRate,
     synthesize,
-    synthesizeStop: tts.synthesizeStop,
+    synthesizeStop: isReady ? tts.synthesizeStop : undefined,
   }
 }
