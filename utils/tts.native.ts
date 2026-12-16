@@ -1,39 +1,32 @@
 import {
-  KOKORO_MEDIUM,
-  KOKORO_VOICE_AF_HEART,
-  KOKORO_VOICE_AF_RIVER,
-  KOKORO_VOICE_AF_SARAH,
-  KOKORO_VOICE_AM_ADAM,
-  KOKORO_VOICE_AM_MICHAEL,
-  KOKORO_VOICE_AM_SANTA,
-  KOKORO_VOICE_BF_EMMA,
-  KOKORO_VOICE_BM_DANIEL,
+  KokoroTtsModel,
+  models,
   useTextToSpeech,
-  VoiceConfig,
 } from "react-native-executorch"
 import { SpeechOptions } from "../stores/prefs"
 import { korokoVoices } from "./consts"
 import { ExecuTorchTtsModel } from "./types"
 
-const kokoroVoiceMap: Record<string, VoiceConfig> = {
-  af_heart: KOKORO_VOICE_AF_HEART,
-  af_river: KOKORO_VOICE_AF_RIVER,
-  af_sarah: KOKORO_VOICE_AF_SARAH,
-  am_adam: KOKORO_VOICE_AM_ADAM,
-  am_michael: KOKORO_VOICE_AM_MICHAEL,
-  am_santa: KOKORO_VOICE_AM_SANTA,
-  bf_emma: KOKORO_VOICE_BF_EMMA,
-  bm_daniel: KOKORO_VOICE_BM_DANIEL,
-}
+// DEFAULT picks the Core ML export on iOS devices and XNNPACK elsewhere.
+const { EN_US, EN_GB } = models.textToSpeech.KOKORO
+const kokoroModels: KokoroTtsModel<string>[] = [EN_US.DEFAULT, EN_GB.DEFAULT]
 
 export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
+  const requested = options.voice ?? korokoVoices[0].identifier
+  const model =
+    kokoroModels.find((m) => requested in m.voices) ?? kokoroModels[0]
   const voice =
-    options.voice && options.voice in kokoroVoiceMap
-      ? kokoroVoiceMap[options.voice]
-      : kokoroVoiceMap[korokoVoices[0].identifier]
-  return useTextToSpeech({
-    model: KOKORO_MEDIUM,
-    voice,
+    requested in model.voices ? requested : korokoVoices[0].identifier
+  const tts = useTextToSpeech(model, {
     preventLoad: options.engine !== "kokoro",
   })
+  const synthesize = tts.synthesize
+  return {
+    error: tts.error,
+    isReady: tts.isReady,
+    downloadProgress: tts.downloadProgress / 100,
+    synthesize:
+      synthesize && ((text, speed) => synthesize(text, { voice, speed })),
+    synthesizeStop: tts.synthesizeStop,
+  }
 }

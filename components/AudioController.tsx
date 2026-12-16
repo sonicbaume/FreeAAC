@@ -47,8 +47,8 @@ export default function AudioController() {
   const model = useTts(speechOptions)
   useEffect(() => {
     if (!model) return
-    const { isReady, isGenerating, downloadProgress } = model
-    setTtsStatus({ isReady, isGenerating, downloadProgress })
+    const { isReady, downloadProgress } = model
+    setTtsStatus({ isReady, downloadProgress })
   }, [model, setTtsStatus])
 
   const speak = useCallback(
@@ -63,7 +63,7 @@ export default function AudioController() {
         return
       }
 
-      if (!model || isPlaying) return
+      if (!model?.synthesize || isPlaying) return
       setIsPlaying(true)
 
       try {
@@ -98,12 +98,13 @@ export default function AudioController() {
           await audioContext.suspend()
         }
 
-        await model.stream({
-          text: inputText,
-          speed: speechOptions.rate,
-          onNext,
-          onEnd,
-        })
+        for await (const chunk of model.synthesize(
+          inputText,
+          speechOptions.rate,
+        )) {
+          await onNext(chunk.audio)
+        }
+        await onEnd()
       } catch (e) {
         handleError(e)
         setIsPlaying(false)

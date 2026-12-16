@@ -2327,6 +2327,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@expo/schema-utils@npm:^57.0.3":
+  version: 57.0.3
+  resolution: "@expo/schema-utils@npm:57.0.3"
+  checksum: 10c0/c61131cc1e812fea610d7f0e8155c7c23c8971df416023bbcbd32cbe81a448881e47544618d33dca973ad4c45a7bd7e43978d9d19951dce7fa774355cde8f851
+  languageName: node
+  linkType: hard
+
 "@expo/sdk-runtime-versions@npm:^1.0.0":
   version: 1.0.1
   resolution: "@expo/sdk-runtime-versions@npm:1.0.1"
@@ -2470,10 +2477,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@huggingface/jinja@npm:^0.5.0":
-  version: 0.5.10
-  resolution: "@huggingface/jinja@npm:0.5.10"
-  checksum: 10c0/662f0fe1da5ed93d6e8885edf74a19c60e9d522d0df6ebe00e78ea14d3564de8ac851abcb21abef17d0ef49e70f86f515b3ab8aa8b2e04dac2cdd0b084a29306
+"@huggingface/jinja@npm:^0.5.9":
+  version: 0.5.13
+  resolution: "@huggingface/jinja@npm:0.5.13"
+  checksum: 10c0/1263946a5a6cc650d00bd69fa6cf2783130773945aa35e300dd88d2749850f557eb0329be13fd6865a54f98f3075119641fd42a31880aeff22bafb7c1a63667f
   languageName: node
   linkType: hard
 
@@ -5284,6 +5291,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"base-64@npm:1.0.0":
+  version: 1.0.0
+  resolution: "base-64@npm:1.0.0"
+  checksum: 10c0/d886cb3236cee0bed9f7075675748b59b32fad623ddb8ce1793c790306aa0f76a03238cad4b3fb398abda6527ce08a5588388533a4ccade0b97e82b9da660e28
+  languageName: node
+  linkType: hard
+
 "base64-js@npm:^1.3.1, base64-js@npm:^1.5.1":
   version: 1.5.1
   resolution: "base64-js@npm:1.5.1"
@@ -7254,6 +7268,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-build-properties@npm:~57.0.24":
+  version: 57.0.24
+  resolution: "expo-build-properties@npm:57.0.24"
+  dependencies:
+    "@expo/schema-utils": "npm:^57.0.3"
+    resolve-from: "npm:^5.0.0"
+    semver: "npm:^7.6.0"
+  peerDependencies:
+    expo: "*"
+  checksum: 10c0/86934cd60e8d28659fd12e7c215b684fa836559b7879b4d73ba0c6b1bd6442ff903e67b89ede5bea72c03d17e7c7cf9b4fb1f19842c990ff82fbaf85f9756156
+  languageName: node
+  linkType: hard
+
 "expo-clipboard@npm:~57.0.2":
   version: 57.0.2
   resolution: "expo-clipboard@npm:57.0.2"
@@ -8062,6 +8089,7 @@ __metadata:
     expo: "npm:^57.0.28"
     expo-application: "npm:~57.0.3"
     expo-asset: "npm:~57.0.19"
+    expo-build-properties: "npm:~57.0.24"
     expo-clipboard: "npm:~57.0.2"
     expo-constants: "npm:~57.0.21"
     expo-dev-client: "npm:~57.0.20"
@@ -8093,7 +8121,8 @@ __metadata:
     react-dom: "npm:19.2.3"
     react-native: "npm:0.86.3"
     react-native-audio-api: "npm:^1.0.2"
-    react-native-executorch: "npm:^0.7.0-nightly-c02aa92-20260126"
+    react-native-blob-util: "npm:^0.25.3"
+    react-native-executorch: "npm:^1.0.0"
     react-native-gesture-handler: "npm:~2.32.0"
     react-native-mmkv: "npm:^4.1.1"
     react-native-nitro-modules: "npm:^0.35.9"
@@ -8111,6 +8140,8 @@ __metadata:
     zustand: "npm:^5.0.10"
   dependenciesMeta:
     better-sqlite3:
+      built: true
+    react-native-executorch:
       built: true
     unrs-resolver:
       built: true
@@ -10081,22 +10112,6 @@ __metadata:
   version: 5.0.1
   resolution: "jsonpointer@npm:5.0.1"
   checksum: 10c0/89929e58b400fcb96928c0504fcf4fc3f919d81e9543ceb055df125538470ee25290bb4984251e172e6ef8fcc55761eb998c118da763a82051ad89d4cb073fe7
-  languageName: node
-  linkType: hard
-
-"jsonrepair@npm:^3.12.0":
-  version: 3.15.0
-  resolution: "jsonrepair@npm:3.15.0"
-  bin:
-    jsonrepair: bin/cli.js
-  checksum: 10c0/9e3e18e6ab1d00731731bd21bffba4e3f0238c581da7824a0b28c410690ecf52601c6fae3f4913a49d03daed6b47f807ac3ede938990168ed08aef87e2bf58d2
-  languageName: node
-  linkType: hard
-
-"jsonschema@npm:^1.5.0":
-  version: 1.5.0
-  resolution: "jsonschema@npm:1.5.0"
-  checksum: 10c0/c24ddb8d741f02efc0da3ad9b597a275f6b595062903d3edbfaa535c3f9c4c98613df68da5cb6635ed9aeab30d658986fea61d7662fc5b2b92840d5a1e21235e
   languageName: node
   linkType: hard
 
@@ -12268,6 +12283,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-blob-util@npm:^0.25.3":
+  version: 0.25.3
+  resolution: "react-native-blob-util@npm:0.25.3"
+  dependencies:
+    base-64: "npm:1.0.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/5190697b9e5da4be0c75a8fa0abefb2756b4ae4c06b1230466bf39cacb40805247151cc5e72519dd63ef3c36c40a601833638b13493521bb3fc486a6c6e8d04a
+  languageName: node
+  linkType: hard
+
 "react-native-drawer-layout@npm:^4.2.2":
   version: 4.2.11
   resolution: "react-native-drawer-layout@npm:4.2.11"
@@ -12283,21 +12310,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-executorch@npm:^0.7.0-nightly-c02aa92-20260126":
-  version: 0.7.3
-  resolution: "react-native-executorch@npm:0.7.3"
+"react-native-executorch@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "react-native-executorch@npm:1.0.0"
   dependencies:
-    "@huggingface/jinja": "npm:^0.5.0"
-    jsonrepair: "npm:^3.12.0"
-    jsonschema: "npm:^1.5.0"
-    zod: "npm:^3.25.0"
+    "@huggingface/jinja": "npm:^0.5.9"
+    verbalis: "npm:^0.1.1"
   peerDependencies:
-    expo: ">=54.0.0"
-    expo-asset: ">=12.0.0"
-    expo-file-system: ">=19.0.0"
+    "@kesha-antonov/react-native-background-downloader": ">=4.4.0"
     react: "*"
-    react-native: "*"
-  checksum: 10c0/7285483aa2ad539aa0a0f7d0308647ff223aaeb224c1fa582667585ee3a9942484a20b161ae2559d13a80d0159a70a97b7981b550fe5f805b39dda3aa2d51dc9
+    react-native: ">=0.83.0"
+    react-native-blob-util: ">=0.24.11"
+    react-native-worklets: ">=0.10.0 <0.14.0"
+  peerDependenciesMeta:
+    "@kesha-antonov/react-native-background-downloader":
+      optional: true
+  checksum: 10c0/37321ab5c394180a50f5c0c32caa388fdf44d3e3729d22a607371562503c374f05277d5da58e386d05fbfbd0253c4d9ff747dfc835d9ab7bf02edf958851ebbc
   languageName: node
   linkType: hard
 
@@ -14826,6 +14854,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"verbalis@npm:^0.1.1":
+  version: 0.1.1
+  resolution: "verbalis@npm:0.1.1"
+  checksum: 10c0/77d25836425bbf835fe0c66fe1dcef341556edc53f1d20bd9c66ff5c497a115704b3e5d6af41076b1d2bdcac29fc057db536e33c9539a8ba97dfeb11427bd62c
+  languageName: node
+  linkType: hard
+
 "vlq@npm:^1.0.0":
   version: 1.0.1
   resolution: "vlq@npm:1.0.1"
@@ -15494,7 +15529,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:^3.25.0, zod@npm:^3.25.76":
+"zod@npm:^3.25.76":
   version: 3.25.76
   resolution: "zod@npm:3.25.76"
   checksum: 10c0/5718ec35e3c40b600316c5b4c5e4976f7fee68151bc8f8d90ec18a469be9571f072e1bbaace10f1e85cf8892ea12d90821b200e980ab46916a6166a4260a983c
