@@ -187,6 +187,19 @@ export const kokoroVoices: TtsVoiceOption[] = [
   },
 ]
 
+export const kokoroLanguages: TtsLanguageOption[] = [
+  { code: "en-US", name: "English (US)" },
+  { code: "en-GB", name: "English (UK)" },
+  { code: "es", name: "Spanish" },
+  { code: "fr", name: "French" },
+  { code: "it", name: "Italian" },
+  { code: "pt", name: "Portuguese" },
+  { code: "hi", name: "Hindi" },
+  { code: "pl", name: "Polish" },
+  { code: "de", name: "German" },
+  { code: "zh", name: "Chinese" },
+]
+
 export const supertonicVoices: TtsVoiceOption[] = [
   { identifier: "F1", name: "Female 1" },
   { identifier: "F2", name: "Female 2" },
@@ -416,9 +429,42 @@ export const defaultReverbVoice = reverbVoices.find(
   (voice) => voice.identifier === "en_male_narrator_1",
 ) as TtsVoiceOption
 
-export const getKokoroVoice = (identifier?: string) =>
-  kokoroVoices.find((voice) => voice.identifier === identifier) ??
-  defaultKokoroVoice
+export const getKokoroLanguageKey = (language?: string): KokoroLanguageKey => {
+  if (!language) return "EN_US"
+  const normalized = language.toLowerCase()
+  const exact = kokoroVoices.find(
+    (voice) =>
+      voice.language?.toLowerCase() === normalized ||
+      voice.kokoroLanguage?.toLowerCase() === normalized,
+  )
+  if (exact?.kokoroLanguage) return exact.kokoroLanguage
+  const base = normalized.split(/[-_]/)[0]
+  if (base === "en") {
+    return normalized.includes("gb") || normalized.includes("uk") ?
+        "EN_GB"
+      : "EN_US"
+  }
+  const baseMatch = kokoroVoices.find(
+    (voice) =>
+      voice.language?.toLowerCase() === base ||
+      voice.kokoroLanguage?.toLowerCase() === base,
+  )
+  return baseMatch?.kokoroLanguage ?? "EN_US"
+}
+
+export const getKokoroVoice = (identifier?: string, language?: string) => {
+  const languageKey =
+    language === undefined ? undefined : getKokoroLanguageKey(language)
+  const matchesLanguage = (voice: TtsVoiceOption) =>
+    languageKey === undefined || voice.kokoroLanguage === languageKey
+  return (
+    kokoroVoices.find(
+      (voice) => voice.identifier === identifier && matchesLanguage(voice),
+    ) ??
+    kokoroVoices.find(matchesLanguage) ??
+    defaultKokoroVoice
+  )
+}
 
 export const getSupertonicVoice = (identifier?: string) =>
   supertonicVoices.find((voice) => voice.identifier === identifier) ??

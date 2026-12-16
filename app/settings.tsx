@@ -83,6 +83,7 @@ import {
 import {
   getRatePreviewText,
   getVoicePreviewText,
+  kokoroLanguages,
   kokoroVoices,
   reverbLanguages,
   reverbVoices,
@@ -127,11 +128,10 @@ export const getVoiceOptions = async (
   }
 
   if (engine === "kokoro") {
-    const matchingVoices = voices.filter((v) =>
-      deviceLangCodes.includes(tagToCode(v.language)),
+    const matchingVoices = voices.filter(
+      (v) => language === undefined || v.language === language,
     )
-    const otherVoices = voices.filter((v) => !matchingVoices.includes(v))
-    return [...matchingVoices, ...otherVoices].map(toOption)
+    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
   }
 
   const allVoiceLangCodes = [
@@ -245,6 +245,7 @@ export default function Settings() {
       ].filter((l) => l !== null)
       const engineLanguages =
         speechOptions.engine === "supertonic" ? supertonicLanguages
+        : speechOptions.engine === "kokoro" ? kokoroLanguages
         : speechOptions.engine === "reverb" ? reverbLanguages
         : undefined
       let language = speechOptions.language
@@ -253,12 +254,24 @@ export default function Settings() {
         (language === undefined ||
           !engineLanguages.some((l) => l.code === language))
       ) {
-        const deviceLanguage = deviceLangCodes.find((code) =>
-          engineLanguages.some((l) => l.code === tagToCode(code)),
-        )
+        const currentKokoroVoice =
+          speechOptions.engine === "kokoro" ?
+            kokoroVoices.find((v) => v.identifier === speechOptions.voice)
+          : undefined
+        const deviceCandidates = locales
+          .map((l) => l.languageTag)
+          .filter((tag): tag is string => Boolean(tag))
+          .flatMap((tag) => [tag.toLowerCase(), tagToCode(tag).toLowerCase()])
+        const deviceLanguage = deviceCandidates
+          .map((candidate) =>
+            engineLanguages.find((l) => l.code.toLowerCase() === candidate),
+          )
+          .find((l) => l !== undefined)
         language =
-          (deviceLanguage ? tagToCode(deviceLanguage) : undefined) ??
+          currentKokoroVoice?.language ??
+          deviceLanguage?.code ??
           engineLanguages.find((l) => l.code === "en")?.code ??
+          engineLanguages.find((l) => l.code === "en-US")?.code ??
           engineLanguages[0]?.code ??
           "en"
         setSpeechOptions({ language })
@@ -317,8 +330,7 @@ export default function Settings() {
             })}
           />
           {speechOptions.engine !== "device" && <TtsStatus />}
-          {(speechOptions.engine === "supertonic" ||
-            speechOptions.engine === "reverb") && (
+          {speechOptions.engine !== "device" && (
             <SettingsItem
               title="Language"
               description="Language of the text to speak"
@@ -327,6 +339,7 @@ export default function Settings() {
               setValue={(language) => setSpeechOptions({ language })}
               items={(speechOptions.engine === "supertonic" ?
                 supertonicLanguages
+              : speechOptions.engine === "kokoro" ? kokoroLanguages
               : reverbLanguages
               ).map(({ code, name }) => ({ label: name, value: code }))}
             />

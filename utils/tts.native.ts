@@ -12,6 +12,7 @@ import {
 } from "react-native-executorch"
 import { SpeechEngine, SpeechOptions } from "../stores/prefs"
 import {
+  getKokoroLanguageKey,
   getKokoroVoice,
   getReverbVoice,
   getSupertonicVoice,
@@ -62,8 +63,9 @@ type TtsConfig =
 const getModelConfig = (options: SpeechOptions): TtsConfig => {
   switch (options.engine) {
     case "kokoro": {
-      const voice = getKokoroVoice(options.voice)
-      return kokoroModels[voice.kokoroLanguage ?? "EN_US"]
+      const language =
+        options.language ?? getKokoroVoice(options.voice).language
+      return kokoroModels[getKokoroLanguageKey(language)]
     }
     case "reverb":
       return reverbModel
@@ -147,7 +149,7 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
       (text: string, rate: number): AsyncGenerator<TtsChunk> => {
         const { speed, playbackRate } = splitRate(engine, rate)
         if (engine === "kokoro") {
-          const voice = getKokoroVoice(options.voice)
+          const voice = getKokoroVoice(options.voice, options.language)
           return withPlaybackRate(
             rawSynthesize(text, { voice: voice.identifier, speed }),
             playbackRate,
