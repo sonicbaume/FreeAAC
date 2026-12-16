@@ -363,11 +363,52 @@ const voicePreviewPhrases: Record<string, string> = {
   zh: "这就是我的声音",
 }
 
-export const getVoicePreviewText = (language?: string) => {
-  if (!language) return voicePreviewPhrases.en
-  const code = language.toLowerCase().split(/[-_]/)[0]
-  return voicePreviewPhrases[code] ?? voicePreviewPhrases.en
+const ratePreviewPhrases: Record<string, string> = {
+  ar: "هذه هي سرعة كلامي",
+  bg: "Ето колко бързо говоря",
+  cs: "Takhle rychle mluvím",
+  da: "Sådan her hurtigt taler jeg",
+  de: "So schnell spreche ich",
+  el: "Έτσι γρήγορα μιλάω",
+  en: "This is how fast I talk",
+  es: "Así de rápido hablo",
+  et: "Nii kiiresti ma räägin",
+  fi: "Näin nopeasti puhun",
+  fr: "C'est à cette vitesse que je parle",
+  hi: "यह मेरे बोलने की गति है",
+  hr: "Ovako brzo govorim",
+  hu: "Ilyen gyorsan beszélek",
+  id: "Ini adalah kecepatan bicara saya",
+  it: "Parlo a questa velocità",
+  ja: "この速さで話します",
+  ko: "이 정도 속도로 말합니다",
+  lt: "Taip greitai aš kalbu",
+  lv: "Tik ātri es runāju",
+  nl: "Zo snel praat ik",
+  pl: "Tak szybko mówię",
+  pt: "Falo a esta velocidade",
+  ro: "Vorbesc atât de repede",
+  ru: "Вот как быстро я говорю",
+  sk: "Takto rýchlo hovorím",
+  sl: "Tako hitro govorim",
+  sv: "Så här snabbt pratar jag",
+  tr: "Bu kadar hızlı konuşuyorum",
+  uk: "Ось як швидко я говорю",
+  vi: "Tôi nói nhanh như thế này",
+  zh: "我说话的速度就是这样",
 }
+
+const lookupPhrase = (phrases: Record<string, string>, language?: string) => {
+  if (!language) return phrases.en
+  const code = language.toLowerCase().split(/[-_]/)[0]
+  return phrases[code] ?? phrases.en
+}
+
+export const getVoicePreviewText = (language?: string) =>
+  lookupPhrase(voicePreviewPhrases, language)
+
+export const getRatePreviewText = (language?: string) =>
+  lookupPhrase(ratePreviewPhrases, language)
 
 export const defaultKokoroVoice = kokoroVoices[0]
 export const defaultSupertonicVoice = supertonicVoices[0]

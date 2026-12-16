@@ -81,6 +81,7 @@ import {
   useTheme,
 } from "../utils/theme"
 import {
+  getRatePreviewText,
   getVoicePreviewText,
   kokoroVoices,
   reverbLanguages,
@@ -225,12 +226,16 @@ export default function Settings() {
     },
   })
 
+  const selectedLanguage = () => {
+    const voiceObject = voices.find((v) => v.value === speechOptions.voice)
+    return voiceObject?.langTag || speechOptions.language
+  }
   const introduceVoice = (voice: string | undefined) => {
     const voiceObject = voices.find((v) => v.value === voice)
     const language = voiceObject?.langTag || speechOptions.language
     speak(getVoicePreviewText(language), { voice: voiceObject?.value })
   }
-  const introduceRate = () => speak("This is how fast I talk")
+  const introduceRate = () => speak(getRatePreviewText(selectedLanguage()))
   const introducePitch = () => speak("This is the pitch of my voice")
 
   useEffect(() => {
