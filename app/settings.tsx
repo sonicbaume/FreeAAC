@@ -81,6 +81,7 @@ import {
   useTheme,
 } from "../utils/theme"
 import {
+  getVoicePreviewText,
   kokoroVoices,
   reverbLanguages,
   reverbVoices,
@@ -226,14 +227,8 @@ export default function Settings() {
 
   const introduceVoice = (voice: string | undefined) => {
     const voiceObject = voices.find((v) => v.value === voice)
-    const name = voiceObject?.label.replace(/\(.*\)/, "")
-    if (name) {
-      const phrase =
-        speechOptions.engine === "supertonic" ?
-          "Hi there! This is my voice"
-        : `Hi there! My name is ${name}`
-      speak(phrase, { voice: voiceObject?.value })
-    }
+    const language = voiceObject?.langTag || speechOptions.language
+    speak(getVoicePreviewText(language), { voice: voiceObject?.value })
   }
   const introduceRate = () => speak("This is how fast I talk")
   const introducePitch = () => speak("This is the pitch of my voice")

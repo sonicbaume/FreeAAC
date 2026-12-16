@@ -328,6 +328,47 @@ export const reverbLanguages: TtsLanguageOption[] = [
   { code: "pt", name: "Portuguese" },
 ]
 
+const voicePreviewPhrases: Record<string, string> = {
+  ar: "هذا هو صوتي",
+  bg: "Това е звукът на гласа ми",
+  cs: "Toto je zvuk mého hlasu",
+  da: "Dette er lyden af min stemme",
+  de: "Das ist der Klang meiner Stimme",
+  el: "Αυτός είναι ο ήχος της φωνής μου",
+  en: "This is the sound of my voice",
+  es: "Este es el sonido de mi voz",
+  et: "See on minu hääle heli",
+  fi: "Tämä on ääneni sointi",
+  fr: "C'est le son de ma voix",
+  hi: "यह मेरी आवाज़ की ध्वनि है",
+  hr: "Ovo je zvuk mog glasa",
+  hu: "Ez a hangom hangzása",
+  id: "Ini adalah bunyi suara saya",
+  it: "Questo è il suono della mia voce",
+  ja: "これが私の声の響きです",
+  ko: "이것이 제 목소리의 울림입니다",
+  lt: "Tai mano balso garsas",
+  lv: "Šī ir manas balss skaņa",
+  nl: "Dit is het geluid van mijn stem",
+  pl: "To jest dźwięk mojego głosu",
+  pt: "Este é o som da minha voz",
+  ro: "Acesta este sunetul vocii mele",
+  ru: "Это звук моего голоса",
+  sk: "Toto je zvuk môjho hlasu",
+  sl: "To je zvok mojega glasu",
+  sv: "Det här är ljudet av min röst",
+  tr: "Bu benim sesimin tonu",
+  uk: "Це звук мого голосу",
+  vi: "Đây là âm thanh giọng nói của tôi",
+  zh: "这就是我的声音",
+}
+
+export const getVoicePreviewText = (language?: string) => {
+  if (!language) return voicePreviewPhrases.en
+  const code = language.toLowerCase().split(/[-_]/)[0]
+  return voicePreviewPhrases[code] ?? voicePreviewPhrases.en
+}
+
 export const defaultKokoroVoice = kokoroVoices[0]
 export const defaultSupertonicVoice = supertonicVoices[0]
 export const defaultReverbVoice = reverbVoices.find(
