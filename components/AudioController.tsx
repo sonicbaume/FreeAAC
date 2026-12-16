@@ -1,6 +1,6 @@
 import * as Speech from "expo-speech"
 import { SpeechOptions } from "expo-speech"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { Platform } from "react-native"
 import {
   AudioBuffer,
@@ -39,7 +39,6 @@ const createAudioBufferFromVector = (
 }
 
 export default function AudioController() {
-  const [isPlaying, setIsPlaying] = useState(false)
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<AudioBufferSourceNode>(null)
   const onNextResolveRef = useRef<(() => void) | null>(null)
@@ -80,6 +79,7 @@ export default function AudioController() {
       if (!text) return
 
       if (speechOptions.engine === "device") {
+        cancelPlayback()
         Speech.stop()
         if (text === "I") text = "i" // avoid "capital I" output
         // `language` is the neural model language, not a device voice option.
@@ -91,21 +91,21 @@ export default function AudioController() {
         return
       }
 
-      if (!model?.isReady || !model.synthesize || isPlaying) return
+      if (!model?.isReady || !model.synthesize) return
       const audioContext = audioContextRef.current
       if (!audioContext) return
+
+      // Stop whatever is currently playing/synthesizing so the new text starts
+      // immediately.
+      cancelPlayback()
       const runId = ++runIdRef.current
       activeStopRef.current = model.synthesizeStop
-      setIsPlaying(true)
 
       try {
         if (audioContext.state === "suspended") {
           await audioContext.resume()
         }
-        if (runIdRef.current !== runId) {
-          setIsPlaying(false)
-          return
-        }
+        if (runIdRef.current !== runId) return
 
         const onNext = async (chunk: TtsChunk) => {
           return new Promise<void>((resolve) => {
@@ -143,22 +143,20 @@ export default function AudioController() {
           await onNext(chunk)
           if (runIdRef.current !== runId) break
         }
+      } catch (e) {
+        if (runIdRef.current === runId) {
+          handleError(e)
+        }
+      } finally {
         if (runIdRef.current === runId) {
           activeStopRef.current = undefined
           if (audioContextRef.current === audioContext) {
             await audioContext.suspend()
           }
         }
-        setIsPlaying(false)
-      } catch (e) {
-        if (runIdRef.current === runId) {
-          activeStopRef.current = undefined
-          handleError(e)
-        }
-        setIsPlaying(false)
       }
     },
-    [speechOptions, model, isPlaying],
+    [speechOptions, model, cancelPlayback],
   )
 
   useEffect(() => setSpeak(speak), [setSpeak, speak])
