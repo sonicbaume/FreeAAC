@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware"
 import {
   BackButton,
   defaultBackButton,
+  defaultImageMaxLength,
   defaultTileSpacing,
 } from "../utils/consts"
 import { zustandStorage } from "./middleware"
@@ -13,6 +14,9 @@ export type ButtonViewOption = (typeof buttonViewOptions)[number]
 
 export const speechEngines = ["device", "kokoro"]
 export type SpeechEngine = (typeof speechEngines)[number]
+
+export const imageFormats = ["webp", "jpeg", "png"] as const
+export type ImageFormat = (typeof imageFormats)[number]
 
 export interface SpeechOptions extends ExpoSpeechOptions {
   pitch: number
@@ -40,6 +44,9 @@ interface PrefsState {
   preventExit: PreventExitOption
   defaultBoardId: string | undefined
   vocaliseLinkButtons: boolean
+  resizeImages: boolean
+  imageFormat: ImageFormat
+  imageMaxLength: number
   actions: {
     togglePlayOnPress: () => void
     setMessageWindowLocation: (location: "top" | "bottom") => void
@@ -57,6 +64,9 @@ interface PrefsState {
     importPrefs: (prefs: unknown) => void
     setPreventExit: (value: PreventExitOption) => void
     toggleVocaliseLinkButtons: () => void
+    toggleResizeImages: () => void
+    setImageFormat: (format: ImageFormat) => void
+    setImageMaxLength: (maxLength: number) => void
   }
 }
 
@@ -83,6 +93,9 @@ export const usePrefsStore = create<PrefsState>()(
       preventExit: undefined,
       defaultBoardId: undefined,
       vocaliseLinkButtons: false,
+      resizeImages: true,
+      imageFormat: "webp",
+      imageMaxLength: defaultImageMaxLength,
       actions: {
         togglePlayOnPress: () => set({ playOnPress: !get().playOnPress }),
         setMessageWindowLocation: (location: "top" | "bottom") =>
@@ -109,6 +122,9 @@ export const usePrefsStore = create<PrefsState>()(
           set({ preventExit }),
         toggleVocaliseLinkButtons: () =>
           set({ vocaliseLinkButtons: !get().vocaliseLinkButtons }),
+        toggleResizeImages: () => set({ resizeImages: !get().resizeImages }),
+        setImageFormat: (imageFormat: ImageFormat) => set({ imageFormat }),
+        setImageMaxLength: (imageMaxLength: number) => set({ imageMaxLength }),
       },
     }),
     {
@@ -141,4 +157,7 @@ export const useDefaultBoardId = () => usePrefsStore((s) => s.defaultBoardId)
 export const usePreventExit = () => usePrefsStore((s) => s.preventExit)
 export const useVocaliseLinkButtons = () =>
   usePrefsStore((s) => s.vocaliseLinkButtons)
+export const useResizeImages = () => usePrefsStore((s) => s.resizeImages)
+export const useImageFormat = () => usePrefsStore((s) => s.imageFormat)
+export const useImageMaxLength = () => usePrefsStore((s) => s.imageMaxLength)
 export const usePrefsActions = () => usePrefsStore((s) => s.actions)

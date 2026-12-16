@@ -8,6 +8,7 @@ import {
   Bug,
   Hand,
   History,
+  Image as ImageIcon,
   Info,
   Lightbulb,
   LucideIcon,
@@ -32,6 +33,8 @@ import { useHistory, usePagesetActions, useShouldLog } from "../stores/boards"
 import {
   ButtonViewOption,
   buttonViewOptions,
+  ImageFormat,
+  imageFormats,
   PreventExitOption,
   SpeechEngine,
   speechEngines,
@@ -41,11 +44,14 @@ import {
   useClearMessageOnPlay,
   useDebounceTime,
   useGoHomeOnPress,
+  useImageFormat,
+  useImageMaxLength,
   useLabelLocation,
   useMessageWindowLocation,
   usePlayOnPress,
   usePrefsActions,
   usePreventExit,
+  useResizeImages,
   useShowBackspace,
   useShowShareButton,
   useSpeechOptions,
@@ -57,6 +63,7 @@ import {
   BackButton,
   backButtonValues,
   debounceValues,
+  imageMaxLengthValues,
   korokoVoices,
   preventExitValues,
   speechPitchValues,
@@ -106,6 +113,11 @@ const buttonViewLabels: Record<ButtonViewOption, string> = {
   symbol: "Symbol only",
   text: "Text only",
 }
+const imageFormatLabels: Record<ImageFormat, string> = {
+  webp: "WebP",
+  jpeg: "JPEG",
+  png: "PNG",
+}
 const speechEngineLabels: Record<SpeechEngine, string> = {
   device: "🤖 System TTS",
   kokoro:
@@ -131,6 +143,9 @@ export default function Settings() {
   const preventExit = usePreventExit()
   const debounceTime = useDebounceTime()
   const backButton = useBackButton()
+  const resizeImages = useResizeImages()
+  const imageFormat = useImageFormat()
+  const imageMaxLength = useImageMaxLength()
   const locales = useLocales()
   const shouldLog = useShouldLog()
   const logHistory = useHistory()
@@ -151,6 +166,9 @@ export default function Settings() {
     setBackButton,
     importPrefs,
     toggleVocaliseLinkButtons,
+    toggleResizeImages,
+    setImageFormat,
+    setImageMaxLength,
   } = usePrefsActions()
   const { toggleShouldLog, deleteLogs } = usePagesetActions()
   const [voices, setVoices] = useState<
@@ -371,6 +389,38 @@ export default function Settings() {
               setDebounceTime(value ? parseFloat(value) : undefined)
             }
           />
+          <SettingsHeader title="Images" icon={ImageIcon} />
+          <SettingsItem
+            title="Resize images"
+            description="Resize imported or captured images"
+            type="toggle"
+            value={resizeImages}
+            setValue={toggleResizeImages}
+          />
+          {resizeImages && (
+            <>
+              <SettingsItem
+                title="Image format"
+                description="Format used when resizing images"
+                type="select"
+                value={imageFormat}
+                setValue={(val) => setImageFormat(val as ImageFormat)}
+                items={imageFormats.map((value) => {
+                  return { label: imageFormatLabels[value], value }
+                })}
+              />
+              <SettingsItem
+                title="Max length"
+                description="Longest side after resizing"
+                type="select"
+                items={imageMaxLengthValues}
+                value={imageMaxLength.toFixed(0)}
+                setValue={(value) =>
+                  value && setImageMaxLength(parseInt(value))
+                }
+              />
+            </>
+          )}
           <SettingsHeader title="Backup" icon={Save} />
           <SettingsItem
             title="Export preferences"

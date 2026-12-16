@@ -336,3 +336,10 @@ export const preventExitValues: { value: PreventExitOption; label: string }[] =
     },
     { value: "tap", label: `Tap ${preventExitTapCount} times` },
   ]
+
+export const defaultImageMaxLength = 512
+export const imageMaxLengthValues = [256, 512, 1024, 2048].map((value) => ({
+  value: value.toFixed(0),
+  label: value + "px",
+}))
+export const RESIZE_COMPRESS = 0.8
