@@ -163,6 +163,8 @@ const speechEngineLabels: Record<SpeechEngine, string> = {
     Platform.OS === "web" ? "✨ Supertonic (mobile only)" : "✨ Supertonic",
   kokoro: Platform.OS === "web" ? "✨ Kokoro (mobile only)" : "✨ Kokoro",
   reverb: Platform.OS === "web" ? "✨ Reverb (mobile only)" : "✨ Reverb",
+  cloned:
+    Platform.OS === "web" ? "🎙️ Cloned voice (mobile only)" : "🎙️ Cloned voice",
 }
 
 export default function Settings() {

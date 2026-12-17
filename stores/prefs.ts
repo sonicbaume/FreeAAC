@@ -17,6 +17,7 @@ export const speechEngines = [
   "supertonic",
   "kokoro",
   "reverb",
+  "cloned",
 ] as const
 export type SpeechEngine = (typeof speechEngines)[number]
 
