@@ -168,12 +168,10 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
     preventLoad: engine === "device",
   })
   const resource = tts.resource as unknown as TtsConfig | undefined
-  const isReady =
-    tts.isReady &&
-    configMatchesResource(config, resource) &&
-    (engine !== "cloned" || clonedVoice !== undefined)
+  const isReady = tts.isReady && configMatchesResource(config, resource)
+  const hasVoice = engine !== "cloned" || clonedVoice !== undefined
   const rawSynthesize =
-    isReady ?
+    isReady && hasVoice ?
       (tts.synthesize as unknown as RawSynthesize | undefined)
     : undefined
   const rawEncodeVoice =
@@ -233,8 +231,8 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
 
   const error =
     tts.error ??
-    (engine === "cloned" && !clonedVoice ?
-      new Error("No cloned voice selected")
+    (engine === "cloned" && options.voice && !clonedVoice ?
+      new Error("Cloned voice not found")
     : undefined)
 
   return {

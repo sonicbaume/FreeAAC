@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from "react"
 import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import Toast from "react-native-toast-message"
+import { useSpeak } from "../components/AudioProvider"
 import DialogConfirm from "../components/DialogConfirm"
 import GithubIcon from "../components/Icons/Github"
 import SettingsHeader from "../components/Settings/Header"
@@ -28,8 +29,6 @@ import LinkButton from "../components/Settings/LinkButton"
 import PreviewButton from "../components/Settings/PreviewButton"
 import TtsStatus from "../components/Settings/TtsStatus"
 import { Text } from "../components/Styled"
-import { useSpeak } from "../components/AudioProvider"
-import { useClonedVoices } from "../stores/voices"
 import { useHistory, usePagesetActions, useShouldLog } from "../stores/boards"
 import {
   ButtonViewOption,
@@ -59,6 +58,7 @@ import {
   useTileSpacing,
   useVocaliseLinkButtons,
 } from "../stores/prefs"
+import { useClonedVoices } from "../stores/voices"
 import {
   appName,
   BackButton,
@@ -81,7 +81,6 @@ import {
   PADDING,
   useTheme,
 } from "../utils/theme"
-import type { StoredVoice } from "../utils/voice"
 import {
   getRatePreviewText,
   getVoicePreviewText,
@@ -92,6 +91,7 @@ import {
   supertonicLanguages,
   supertonicVoices,
 } from "../utils/ttsModels"
+import type { StoredVoice } from "../utils/voice"
 
 const tagToCode = (langTag: string) => langTag.split(/[-_]+/)[0]
 const harmoniseTag = (langTag: string) => langTag.replace("_", "-")
@@ -372,51 +372,57 @@ export default function Settings() {
               ).map(({ code, name }) => ({ label: name, value: code }))}
             />
           )}
-          <SettingsItem
-            title="Voice"
-            description="The speaker's voice"
-            type="select"
-            value={speechOptions.voice}
-            setValue={(voice) => setSpeechOptions({ voice })}
-            items={voices}
-            rightButton={
-              <PreviewButton
-                onPress={() => introduceVoice(speechOptions.voice)}
-              />
-            }
-          />
           {speechOptions.engine === "cloned" && (
             <SettingsItem
               title="Clone a voice"
               description="Record a short sample to create your own voice"
               type="button"
-              label="Clone a voice"
+              label="Start"
               onPress={() => router.push("/clone-voice")}
             />
           )}
-          <SettingsItem
-            title="Rate"
-            description="The rate of the speaker's speech"
-            type="select"
-            items={speechRateValues}
-            value={speechOptions.rate.toFixed(1)}
-            setValue={(value) =>
-              value && setSpeechOptions({ rate: parseFloat(value) })
-            }
-            rightButton={<PreviewButton onPress={() => introduceRate()} />}
-          />
-          {speechOptions.engine === "device" && (
-            <SettingsItem
-              title="Pitch"
-              description="Pitch of the speaker's voice"
-              type="select"
-              items={speechPitchValues}
-              value={speechOptions.pitch.toFixed(1)}
-              setValue={(value) =>
-                value && setSpeechOptions({ pitch: parseFloat(value) })
-              }
-              rightButton={<PreviewButton onPress={() => introducePitch()} />}
-            />
+          {voices.length > 0 && (
+            <>
+              <SettingsItem
+                title="Voice"
+                description="The speaker's voice"
+                type="select"
+                value={speechOptions.voice}
+                setValue={(voice) => setSpeechOptions({ voice })}
+                items={voices}
+                rightButton={
+                  <PreviewButton
+                    onPress={() => introduceVoice(speechOptions.voice)}
+                  />
+                }
+              />
+              <SettingsItem
+                title="Rate"
+                description="The rate of the speaker's speech"
+                type="select"
+                items={speechRateValues}
+                value={speechOptions.rate.toFixed(1)}
+                setValue={(value) =>
+                  value && setSpeechOptions({ rate: parseFloat(value) })
+                }
+                rightButton={<PreviewButton onPress={() => introduceRate()} />}
+              />
+              {speechOptions.engine === "device" && (
+                <SettingsItem
+                  title="Pitch"
+                  description="Pitch of the speaker's voice"
+                  type="select"
+                  items={speechPitchValues}
+                  value={speechOptions.pitch.toFixed(1)}
+                  setValue={(value) =>
+                    value && setSpeechOptions({ pitch: parseFloat(value) })
+                  }
+                  rightButton={
+                    <PreviewButton onPress={() => introducePitch()} />
+                  }
+                />
+              )}
+            </>
           )}
           <SettingsItem
             title="Speak on press"

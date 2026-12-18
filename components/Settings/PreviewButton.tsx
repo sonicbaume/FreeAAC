@@ -15,8 +15,9 @@ export default function PreviewButton({
   const speechOptions = useSpeechOptions()
   const ttsStatus = useTtsStatus()
   const canPreview =
-    (speechOptions.engine !== "device" && ttsStatus.isReady) ||
-    speechOptions.engine === "device"
+    speechOptions.engine === "device" ||
+    (ttsStatus.isReady &&
+      (speechOptions.engine !== "cloned" || speechOptions.voice !== undefined))
 
   const Icon = icon
   return (
