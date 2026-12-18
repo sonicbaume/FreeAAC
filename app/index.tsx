@@ -1,22 +1,24 @@
 import BoardList from "@/components/Board/BoardList"
-import { Link, useRouter } from "expo-router"
+import { Link, useFocusEffect, useRouter } from "expo-router"
 import {
   FilePlusCorner,
   MessageCircle,
   PackageOpen,
   SquareArrowRightEnter,
 } from "lucide-react-native"
-import { useEffect, useState, useTransition } from "react"
+import { useCallback, useState, useTransition } from "react"
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Animated, {
+  cancelAnimation,
   configureReanimatedLogger,
   interpolate,
   ReanimatedLogLevel,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withTiming,
 } from "react-native-reanimated"
 import { Button, Text } from "../components/Styled"
@@ -46,12 +48,20 @@ export default function Index() {
   const { addBoard } = usePagesetActions()
   const [loading, startLoading] = useTransition()
   const [labelWidth, setLabelWidth] = useState(72)
-  const fabExpanded = useSharedValue(1)
+  const fabExpanded = useSharedValue(0)
   const expandedWidth = ICON_SIZE.lg + GAP.md + labelWidth + PADDING.xl * 2
 
-  useEffect(() => {
-    fabExpanded.value = withDelay(3000, withTiming(0, { duration: 400 }))
-  }, [fabExpanded])
+  useFocusEffect(
+    useCallback(() => {
+      fabExpanded.set(
+        withSequence(
+          withTiming(1, { duration: 400 }),
+          withDelay(3000, withTiming(0, { duration: 400 })),
+        ),
+      )
+      return () => cancelAnimation(fabExpanded)
+    }, [fabExpanded]),
+  )
 
   const fabAnimatedStyle = useAnimatedStyle(
     () => ({
