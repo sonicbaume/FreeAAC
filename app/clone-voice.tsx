@@ -9,6 +9,7 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native"
 import Toast from "react-native-toast-message"
@@ -16,7 +17,7 @@ import { useEncodeVoice, useTtsStatus } from "../components/AudioProvider"
 import { Button, Text } from "../components/Styled"
 import { useVoiceRecorder } from "../components/VoiceClone/useVoiceRecorder"
 import { usePrefsActions, useSpeechOptions } from "../stores/prefs"
-import { useClonedVoices, useVoiceActions } from "../stores/voices"
+import { useVoiceActions } from "../stores/voices"
 import {
   FONT_SIZE,
   GAP,
@@ -40,7 +41,6 @@ export default function CloneVoice() {
   const router = useRouter()
   const speechOptions = useSpeechOptions()
   const { setSpeechOptions } = usePrefsActions()
-  const clonedVoices = useClonedVoices()
   const { addVoice } = useVoiceActions()
   const encodeVoice = useEncodeVoice()
   const ttsStatus = useTtsStatus()
@@ -56,9 +56,7 @@ export default function CloneVoice() {
     () => scripts[0]?.id ?? CUSTOM_SCRIPT_ID,
   )
   const [customScript, setCustomScript] = useState("")
-  const [voiceName, setVoiceName] = useState(
-    () => `My voice ${clonedVoices.length + 1}`,
-  )
+  const [voiceName, setVoiceName] = useState("")
   const [stage, setStage] = useState<"setup" | "encoding">("setup")
   const [isEncoding, setIsEncoding] = useState(false)
   const [encodeError, setEncodeError] = useState<string>()
@@ -77,6 +75,11 @@ export default function CloneVoice() {
       (getVoiceCloneScript(activeScriptId)?.text ?? "")
     )
   const scriptError = validateScriptText(scriptText)
+  const { width: windowWidth } = useWindowDimensions()
+  const carouselWidth = Math.min(windowWidth, MAX_WIDTH)
+  const cardWidth = Math.min(300, carouselWidth - 48)
+  const sidePadding = Math.max(0, (carouselWidth - cardWidth) / 2)
+  const snapInterval = cardWidth + GAP.lg
 
   const clearRecordingIfAny = useCallback(() => {
     if (recorder.recordedAudio) recorder.clearRecording()
@@ -96,7 +99,7 @@ export default function CloneVoice() {
   }
 
   const handleUseRecording = () => {
-    if (!recorder.recordedAudio || scriptError) return
+    if (!recorder.recordedAudio || scriptError || !voiceName.trim()) return
     recorder.stopPreview()
     setEncodeError(undefined)
     encodeStartedRef.current = false
@@ -125,7 +128,7 @@ export default function CloneVoice() {
         const encoded = await encodeVoice(audio, transcript, recordingLanguage)
         const stored = serializeVoice(encoded, {
           id: nanoid(),
-          name: voiceName.trim() || `My voice ${clonedVoices.length + 1}`,
+          name: voiceName.trim(),
           createdAt: Date.now(),
         })
         addVoice(stored)
@@ -150,7 +153,6 @@ export default function CloneVoice() {
     scriptText,
     language,
     voiceName,
-    clonedVoices.length,
     addVoice,
     setSpeechOptions,
     router,
@@ -216,7 +218,13 @@ export default function CloneVoice() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.carouselContent}
+          decelerationRate="fast"
+          snapToInterval={snapInterval}
+          style={styles.carousel}
+          contentContainerStyle={[
+            styles.carouselContent,
+            { paddingHorizontal: sidePadding },
+          ]}
         >
           {scripts.map((script) => {
             const selected = activeScriptId === script.id
@@ -227,6 +235,7 @@ export default function CloneVoice() {
                 style={[
                   styles.scriptCard,
                   {
+                    width: cardWidth,
                     backgroundColor: theme.surfaceContainer,
                     borderColor: selected ? theme.primary : "transparent",
                   },
@@ -242,6 +251,7 @@ export default function CloneVoice() {
             style={[
               styles.scriptCard,
               {
+                width: cardWidth,
                 backgroundColor: theme.surfaceContainer,
                 borderColor:
                   activeScriptId === CUSTOM_SCRIPT_ID ?
@@ -271,8 +281,8 @@ export default function CloneVoice() {
           </Pressable>
         </ScrollView>
         <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
-          Read the script exactly as written. Your recording must match it word
-          for word.
+          Select a script, or write your own, then record yourself reading it
+          exactly as written.
         </Text>
         {scriptError && (
           <Text style={{ color: theme.error }}>{scriptError}</Text>
@@ -281,7 +291,23 @@ export default function CloneVoice() {
         {recorder.error && (
           <Text style={{ color: theme.error }}>{recorder.error}</Text>
         )}
-        {recorder.isRecording ?
+        {recorder.isStarting ?
+          <View
+            style={[
+              styles.recordCard,
+              { backgroundColor: theme.surfaceContainer },
+            ]}
+          >
+            <Button
+              variant="ghost"
+              accessibilityLabel="Starting recording"
+              disabled
+              style={[styles.roundButton, { backgroundColor: theme.error }]}
+            >
+              <ActivityIndicator size="small" color={theme.onError} />
+            </Button>
+          </View>
+        : recorder.isRecording ?
           <View
             style={[
               styles.recordCard,
@@ -333,15 +359,21 @@ export default function CloneVoice() {
               <Button
                 variant="secondary"
                 accessibilityLabel={
-                  recorder.isPreviewing ? "Stop preview" : "Play recording"
+                  recorder.isPreviewLoading ? "Loading preview"
+                  : recorder.isPreviewing ?
+                    "Stop preview"
+                  : "Play recording"
                 }
+                disabled={recorder.isPreviewLoading}
                 onPress={() => {
                   if (recorder.isPreviewing) recorder.stopPreview()
                   else void recorder.playRecording()
                 }}
                 style={styles.roundButton}
               >
-                {recorder.isPreviewing ?
+                {recorder.isPreviewLoading ?
+                  <ActivityIndicator size="small" color={theme.onSecondary} />
+                : recorder.isPreviewing ?
                   <Square size={ICON_SIZE.lg} color={theme.onSecondary} />
                 : <Play size={ICON_SIZE.lg} color={theme.onSecondary} />}
               </Button>
@@ -376,10 +408,10 @@ export default function CloneVoice() {
             />
             <Button
               variant="primary"
-              disabled={Boolean(scriptError)}
+              disabled={Boolean(scriptError) || !voiceName.trim()}
               onPress={handleUseRecording}
             >
-              <Text style={{ color: theme.onPrimary }}>Use recording</Text>
+              <Text style={{ color: theme.onPrimary }}>Save voice</Text>
             </Button>
           </View>
         : <View
@@ -389,7 +421,7 @@ export default function CloneVoice() {
             ]}
           >
             <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
-              Record 5–15 seconds of clear speech (1–20 seconds maximum).
+              Record 5–15 seconds of clear speech
             </Text>
             <Button
               variant="ghost"
@@ -416,12 +448,13 @@ const styles = StyleSheet.create({
     paddingBottom: 200,
     gap: GAP.xl,
   },
+  carousel: {
+    marginHorizontal: -PADDING.xl,
+  },
   carouselContent: {
     gap: GAP.lg,
-    paddingRight: PADDING.xl,
   },
   scriptCard: {
-    width: 300,
     minHeight: 210,
     borderRadius: RADIUS.lg,
     borderWidth: 2,
@@ -448,6 +481,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.sm,
   },
   input: {
+    alignSelf: "stretch",
     borderRadius: RADIUS.md,
     padding: PADDING.lg,
     borderWidth: 1,

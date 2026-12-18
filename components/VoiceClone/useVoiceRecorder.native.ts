@@ -37,11 +37,13 @@ const restorePlaybackSession = () => {
 }
 
 export const useVoiceRecorder = (): VoiceRecorder => {
+  const [isStarting, setIsStarting] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [duration, setDuration] = useState(0)
   const [recordedAudio, setRecordedAudio] = useState<Float32Array>()
   const [recordedDuration, setRecordedDuration] = useState(0)
   const [isPreviewing, setIsPreviewing] = useState(false)
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false)
   const [permission, setPermission] = useState<RecorderPermission>("unknown")
   const [error, setError] = useState<string>()
 
@@ -49,16 +51,20 @@ export const useVoiceRecorder = (): VoiceRecorder => {
   const chunksRef = useRef<Float32Array[]>([])
   const totalFramesRef = useRef(0)
   const isRecordingRef = useRef(false)
+  const startingRef = useRef(false)
+  const previewRunRef = useRef(0)
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<AudioBufferSourceNode | null>(null)
 
   const stopPreview = useCallback(() => {
+    previewRunRef.current += 1
     try {
       sourceRef.current?.stop()
     } catch {
       // Source may already have ended.
     }
     sourceRef.current = null
+    setIsPreviewLoading(false)
     setIsPreviewing(false)
     const context = audioContextRef.current
     if (context && context.state === "running") {
@@ -69,6 +75,8 @@ export const useVoiceRecorder = (): VoiceRecorder => {
   const playRecording = useCallback(async () => {
     if (!recordedAudio || recordedAudio.length === 0) return
     stopPreview()
+    const runId = ++previewRunRef.current
+    setIsPreviewLoading(true)
     let context = audioContextRef.current
     if (!context) {
       context = new AudioContext({ sampleRate: REVERB_SAMPLE_RATE })
@@ -79,6 +87,7 @@ export const useVoiceRecorder = (): VoiceRecorder => {
       if (activeContext.state === "suspended") {
         await activeContext.resume()
       }
+      if (previewRunRef.current !== runId) return
       const buffer = activeContext.createBuffer(
         1,
         recordedAudio.length,
@@ -94,11 +103,15 @@ export const useVoiceRecorder = (): VoiceRecorder => {
         void activeContext.suspend()
       }
       sourceRef.current = source
+      setIsPreviewLoading(false)
       setIsPreviewing(true)
       source.start()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      setIsPreviewing(false)
+      if (previewRunRef.current === runId) {
+        setError(e instanceof Error ? e.message : String(e))
+        setIsPreviewLoading(false)
+        setIsPreviewing(false)
+      }
     }
   }, [recordedAudio, stopPreview])
 
@@ -138,7 +151,9 @@ export const useVoiceRecorder = (): VoiceRecorder => {
   }, [])
 
   const startRecording = useCallback(async () => {
-    if (isRecordingRef.current) return
+    if (isRecordingRef.current || startingRef.current) return
+    startingRef.current = true
+    setIsStarting(true)
     setError(undefined)
     stopPreview()
     setRecordedAudio(undefined)
@@ -151,6 +166,8 @@ export const useVoiceRecorder = (): VoiceRecorder => {
       }
       setPermission(status === "Granted" ? "granted" : "denied")
       if (status !== "Granted") {
+        startingRef.current = false
+        setIsStarting(false)
         setError("Microphone permission is required to record your voice")
         return
       }
@@ -180,23 +197,32 @@ export const useVoiceRecorder = (): VoiceRecorder => {
         },
       )
       if (callbackResult.status === "error") {
+        startingRef.current = false
+        setIsStarting(false)
         setError(callbackResult.message)
         recorderRef.current = null
+        restorePlaybackSession()
         return
       }
       isRecordingRef.current = true
-      setIsRecording(true)
       const startResult = await recorder.start()
+      startingRef.current = false
       if (startResult.status === "error") {
         isRecordingRef.current = false
+        setIsStarting(false)
         setIsRecording(false)
         setError(startResult.message)
         recorder.clearOnAudioReady()
         recorderRef.current = null
         restorePlaybackSession()
+        return
       }
+      setIsStarting(false)
+      setIsRecording(true)
     } catch (e) {
+      startingRef.current = false
       isRecordingRef.current = false
+      setIsStarting(false)
       setIsRecording(false)
       restorePlaybackSession()
       setError(e instanceof Error ? e.message : String(e))
@@ -234,11 +260,13 @@ export const useVoiceRecorder = (): VoiceRecorder => {
   }, [])
 
   return {
+    isStarting,
     isRecording,
     duration,
     recordedAudio,
     recordedDuration,
     isPreviewing,
+    isPreviewLoading,
     permission,
     error,
     startRecording,
