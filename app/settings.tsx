@@ -2,7 +2,7 @@ import * as Application from "expo-application"
 import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
 import { useLocales } from "expo-localization"
-import { Link } from "expo-router"
+import { Link, useRouter } from "expo-router"
 import { getAvailableVoicesAsync } from "expo-speech"
 import {
   Bug,
@@ -29,6 +29,7 @@ import PreviewButton from "../components/Settings/PreviewButton"
 import TtsStatus from "../components/Settings/TtsStatus"
 import { Text } from "../components/Styled"
 import { useSpeak } from "../components/AudioProvider"
+import { useClonedVoices } from "../stores/voices"
 import { useHistory, usePagesetActions, useShouldLog } from "../stores/boards"
 import {
   ButtonViewOption,
@@ -80,6 +81,7 @@ import {
   PADDING,
   useTheme,
 } from "../utils/theme"
+import type { StoredVoice } from "../utils/voice"
 import {
   getRatePreviewText,
   getVoicePreviewText,
@@ -98,7 +100,16 @@ export const getVoiceOptions = async (
   engine: SpeechEngine,
   deviceLangCodes: string[],
   language?: string,
+  clonedVoices: StoredVoice[] = [],
 ) => {
+  if (engine === "cloned") {
+    return clonedVoices.map((voice) => ({
+      value: voice.id,
+      label: voice.name,
+      langTag: voice.language,
+    }))
+  }
+
   const voices = (
     engine === "device" ? await getAvailableVoicesAsync()
     : engine === "kokoro" ? kokoroVoices
@@ -218,6 +229,8 @@ export default function Settings() {
     { value: string; label: string; langTag: string }[]
   >([])
   const speak = useSpeak()
+  const router = useRouter()
+  const clonedVoices = useClonedVoices()
 
   const styles = StyleSheet.create({
     container: {
@@ -248,7 +261,10 @@ export default function Settings() {
       const engineLanguages =
         speechOptions.engine === "supertonic" ? supertonicLanguages
         : speechOptions.engine === "kokoro" ? kokoroLanguages
-        : speechOptions.engine === "reverb" ? reverbLanguages
+        : (
+          speechOptions.engine === "reverb" || speechOptions.engine === "cloned"
+        ) ?
+          reverbLanguages
         : undefined
       let language = speechOptions.language
       if (
@@ -260,6 +276,10 @@ export default function Settings() {
           speechOptions.engine === "kokoro" ?
             kokoroVoices.find((v) => v.identifier === speechOptions.voice)
           : undefined
+        const currentClonedVoice =
+          speechOptions.engine === "cloned" ?
+            clonedVoices.find((voice) => voice.id === speechOptions.voice)
+          : undefined
         const deviceCandidates = locales
           .map((l) => l.languageTag)
           .filter((tag): tag is string => Boolean(tag))
@@ -270,6 +290,7 @@ export default function Settings() {
           )
           .find((l) => l !== undefined)
         language =
+          currentClonedVoice?.language ??
           currentKokoroVoice?.language ??
           deviceLanguage?.code ??
           engineLanguages.find((l) => l.code === "en")?.code ??
@@ -282,6 +303,7 @@ export default function Settings() {
         speechOptions.engine,
         deviceLangCodes,
         language,
+        clonedVoices,
       )
       setVoices(voiceOptions)
 
@@ -289,7 +311,10 @@ export default function Settings() {
         speechOptions.voice === undefined ||
         voiceOptions.find((v) => v.value === speechOptions.voice) === undefined
       ) {
-        setSpeechOptions({ voice: voiceOptions[0]?.value })
+        const nextVoice = voiceOptions[0]?.value
+        if (nextVoice !== speechOptions.voice) {
+          setSpeechOptions({ voice: nextVoice })
+        }
       }
     })()
   }, [
@@ -298,6 +323,7 @@ export default function Settings() {
     speechOptions.engine,
     speechOptions.voice,
     speechOptions.language,
+    clonedVoices,
   ])
 
   const handleImportPrefs = async () => {
@@ -359,6 +385,15 @@ export default function Settings() {
               />
             }
           />
+          {speechOptions.engine === "cloned" && (
+            <SettingsItem
+              title="Clone a voice"
+              description="Record a short sample to create your own voice"
+              type="button"
+              label="Clone a voice"
+              onPress={() => router.push("/clone-voice")}
+            />
+          )}
           <SettingsItem
             title="Rate"
             description="The rate of the speaker's speech"
