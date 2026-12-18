@@ -1,6 +1,6 @@
-import { Link, useFocusEffect } from "expo-router"
+import { Link } from "expo-router"
 import { MessageCircle } from "lucide-react-native"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Animated, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import {
@@ -21,26 +21,24 @@ export default function FeedbackFab() {
   const [progress] = useState(() => new Animated.Value(0))
   const expandedWidth = ICON_SIZE.lg + GAP.md + labelWidth + PADDING.xl * 2
 
-  useFocusEffect(
-    useCallback(() => {
-      progress.stopAnimation()
-      progress.setValue(0)
-      Animated.sequence([
-        Animated.timing(progress, {
-          toValue: 1,
-          duration: 400,
-          useNativeDriver: false,
-        }),
-        Animated.delay(3000),
-        Animated.timing(progress, {
-          toValue: 0,
-          duration: 400,
-          useNativeDriver: false,
-        }),
-      ]).start()
-      return () => progress.stopAnimation()
-    }, [progress]),
-  )
+  useEffect(() => {
+    progress.stopAnimation()
+    progress.setValue(0)
+    Animated.sequence([
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: false,
+      }),
+      Animated.delay(3000),
+      Animated.timing(progress, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: false,
+      }),
+    ]).start()
+    return () => progress.stopAnimation()
+  }, [progress])
 
   const handleHoverIn = useCallback(() => {
     progress.stopAnimation()

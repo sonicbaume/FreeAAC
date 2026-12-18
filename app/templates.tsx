@@ -1,6 +1,5 @@
 import { ScrollView, StyleSheet, View } from "react-native"
 import BoardCard from "../components/Board/BoardCard"
-import FeedbackFab from "../components/FeedbackFab"
 import { templates } from "../utils/consts"
 import { GAP, MAX_WIDTH, PADDING } from "../utils/theme"
 
@@ -14,7 +13,6 @@ export default function Templates() {
           ))}
         </View>
       </ScrollView>
-      <FeedbackFab />
     </View>
   )
 }

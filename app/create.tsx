@@ -1,7 +1,6 @@
 import { handleError } from "@/utils/error"
 import { useRouter } from "expo-router"
 import { ScrollView, StyleSheet, View } from "react-native"
-import FeedbackFab from "../components/FeedbackFab"
 import PageAdd from "../components/Page/PageAdd"
 import { usePagesetActions } from "../stores/boards"
 import { generateNewBoard } from "../utils/boards"
@@ -35,7 +34,6 @@ export default function Create() {
           <PageAdd onPress={createBoard} defaultName="New board" />
         </View>
       </ScrollView>
-      <FeedbackFab />
     </View>
   )
 }

@@ -12,7 +12,6 @@ import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
 } from "react-native-reanimated"
-import FeedbackFab from "../components/FeedbackFab"
 import { Button, Text } from "../components/Styled"
 import { usePagesetActions } from "../stores/boards"
 import { handleError } from "../utils/error"
@@ -91,7 +90,6 @@ export default function Index() {
           </View>
         )}
       </View>
-      <FeedbackFab />
     </View>
   )
 }

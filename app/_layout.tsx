@@ -3,7 +3,7 @@ import { TrueSheetProvider } from "@lodev09/react-native-true-sheet"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
-import { Stack, useFocusEffect, useRouter } from "expo-router"
+import { Stack, useFocusEffect, usePathname, useRouter } from "expo-router"
 import Head from "expo-router/head"
 import { useState } from "react"
 import { Platform, StyleSheet, View } from "react-native"
@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import Toast from "react-native-toast-message"
 import AudioController from "../components/AudioController"
+import FeedbackFab from "../components/FeedbackFab"
 import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
 import { useDefaultBoardId } from "../stores/prefs"
@@ -28,6 +29,11 @@ export default function RootLayout() {
   const themeId = useColorScheme()
   const theme = themes[themeId]
   const router = useRouter()
+  const pathname = usePathname()
+  const normalisedPath = pathname.replace(/\/+$/, "") || "/"
+  const showFeedbackFab = ["/", "/settings", "/templates", "/create"].includes(
+    normalisedPath,
+  )
   const defaultBoardId = useDefaultBoardId()
   const [firstLaunch, setFirstLaunch] = useState(true)
   const boards = useBoards()
@@ -157,6 +163,7 @@ export default function RootLayout() {
                     }}
                   />
                 </Stack>
+                {showFeedbackFab && <FeedbackFab />}
               </GestureHandlerRootView>
             </TrueSheetProvider>
           </SafeAreaProvider>
