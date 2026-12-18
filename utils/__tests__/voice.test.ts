@@ -138,7 +138,6 @@ describe("voiceCloneScripts", () => {
     const ids = voiceCloneScripts.map((script) => script.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const script of voiceCloneScripts) {
-      expect(script.title.trim().length).toBeGreaterThan(0)
       expect(script.text.trim().length).toBeGreaterThan(0)
       expect(script.text.length).toBeLessThanOrEqual(MAX_SCRIPT_CHARS)
     }

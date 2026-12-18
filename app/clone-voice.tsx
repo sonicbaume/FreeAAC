@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router"
-import { Mic, Play, RotateCcw, Square } from "lucide-react-native"
+import { Mic, Play, RotateCcw, Shield, Square } from "lucide-react-native"
 import { nanoid } from "nanoid/non-secure"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -256,7 +256,6 @@ export default function CloneVoice() {
                   },
                 ]}
               >
-                <Text style={styles.scriptTitle}>{script.title}</Text>
                 <Text style={styles.scriptText}>{script.text}</Text>
               </View>
             )
@@ -305,6 +304,13 @@ export default function CloneVoice() {
           Select a script, or write your own, then record yourself reading it
           exactly as written.
         </Text>
+        <View style={styles.privacyRow}>
+          <Shield size={ICON_SIZE.sm} color={theme.onSurfaceVariant} />
+          <Text style={[styles.privacyText, { color: theme.onSurfaceVariant }]}>
+            Your recording and cloned voice stay on this device and are never
+            sent to any server.
+          </Text>
+        </View>
         {scriptError && (
           <Text style={{ color: theme.error }}>{scriptError}</Text>
         )}
@@ -499,6 +505,15 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   hint: {
+    fontSize: FONT_SIZE.sm,
+  },
+  privacyRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: GAP.md,
+  },
+  privacyText: {
+    flex: 1,
     fontSize: FONT_SIZE.sm,
   },
   input: {
