@@ -62,6 +62,7 @@ import {
   BackButton,
   backButtonValues,
   debounceValues,
+  feedbackUrl,
   imageMaxLengthValues,
   preventExitValues,
   speechPitchValues,
@@ -580,7 +581,7 @@ export default function Settings() {
               icon={GithubIcon as LucideIcon}
             />
             <LinkButton
-              href="https://support.free-aac.org/"
+              href={feedbackUrl}
               title="Feedback & support"
               icon={LifeBuoy}
             />

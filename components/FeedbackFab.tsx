@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react-native"
 import { useCallback, useEffect, useState } from "react"
 import { Animated, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { feedbackUrl } from "../utils/consts"
 import {
   FONT_SIZE,
   FONT_WEIGHT,
@@ -97,7 +98,7 @@ export default function FeedbackFab() {
           { width: fabWidth },
         ]}
       >
-        <Link href="https://support.free-aac.org/" asChild>
+        <Link href={feedbackUrl} asChild>
           <Pressable
             accessibilityLabel="Give feedback"
             onHoverIn={handleHoverIn}
