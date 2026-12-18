@@ -1,16 +1,24 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
-import { ChevronsUpDown } from "lucide-react-native"
+import { ChevronsUpDown, Trash2 } from "lucide-react-native"
 import { ReactNode, useRef } from "react"
 import { Pressable, ScrollView, StyleSheet, View } from "react-native"
-import { GAP, ICON_SIZE, PADDING, RADIUS, useTheme } from "../utils/theme"
+import {
+  FONT_SIZE,
+  GAP,
+  ICON_SIZE,
+  PADDING,
+  RADIUS,
+  useTheme,
+} from "../utils/theme"
 import SheetItem from "./SheetItem"
-import { Text } from "./Styled"
+import { Button, Text } from "./Styled"
 
 type Item = {
   value: string | undefined
   label: string
   icon?: ReactNode
   iconColor?: string
+  onDelete?: () => void
 }
 
 export default function SheetPicker({
@@ -59,17 +67,53 @@ export default function SheetPicker({
         scrollable={shouldScroll}
       >
         <ScrollView nestedScrollEnabled>
-          {items.map((item, i) => (
-            <SheetItem
-              key={i}
-              label={item.label}
-              icon={item.icon}
-              onPress={() => {
-                onChange(item)
-                ref.current?.dismiss()
-              }}
-            />
-          ))}
+          {items.map((item, i) =>
+            item.onDelete ?
+              <View key={i} style={styles.itemRow}>
+                <Button
+                  variant="ghost"
+                  onPress={() => {
+                    onChange(item)
+                    ref.current?.dismiss()
+                  }}
+                  style={{
+                    flex: 1,
+                    justifyContent: "flex-start",
+                    gap: GAP.xl,
+                    padding: PADDING.xl,
+                  }}
+                >
+                  {item.icon}
+                  <Text
+                    style={{
+                      fontSize: FONT_SIZE.xl,
+                      color: theme.onSurface,
+                    }}
+                  >
+                    {item.label}
+                  </Text>
+                </Button>
+                <Button
+                  variant="ghost"
+                  accessibilityLabel={`Delete ${item.label}`}
+                  onPress={() => {
+                    ref.current?.dismiss()
+                    item.onDelete?.()
+                  }}
+                >
+                  <Trash2 size={ICON_SIZE.md} color={theme.error} />
+                </Button>
+              </View>
+            : <SheetItem
+                key={i}
+                label={item.label}
+                icon={item.icon}
+                onPress={() => {
+                  onChange(item)
+                  ref.current?.dismiss()
+                }}
+              />,
+          )}
         </ScrollView>
       </TrueSheet>
     </>
@@ -77,6 +121,10 @@ export default function SheetPicker({
 }
 
 const styles = StyleSheet.create({
+  itemRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   selector: {
     display: "flex",
     justifyContent: "space-between",

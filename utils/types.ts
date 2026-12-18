@@ -1,4 +1,5 @@
 import { AACButton, AACPage, AACTree } from "@willwade/aac-processors/browser"
+import type { EncodedVoice } from "./voice"
 
 export type TtsChunk = {
   audio: Float32Array
@@ -6,6 +7,12 @@ export type TtsChunk = {
   /** Playback rate to apply after synthesis (for speeds outside the model's range). */
   playbackRate?: number
 }
+
+export type EncodeVoice = (
+  audio: Float32Array,
+  transcript: string,
+  language: string,
+) => Promise<EncodedVoice>
 
 export interface ExecuTorchTtsModel {
   error: Error | undefined
@@ -16,6 +23,7 @@ export interface ExecuTorchTtsModel {
   sampleRate?: number
   synthesize?: (text: string, speed: number) => AsyncGenerator<TtsChunk>
   synthesizeStop?: () => void
+  encodeVoice?: EncodeVoice
 }
 
 type DataOnly<T> = Pick<

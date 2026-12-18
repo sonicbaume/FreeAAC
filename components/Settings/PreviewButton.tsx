@@ -1,4 +1,4 @@
-import { useTtsStatus } from "@/stores/audio"
+import { useTtsStatus } from "@/components/AudioProvider"
 import { useSpeechOptions } from "@/stores/prefs"
 import { ICON_SIZE, useTheme } from "@/utils/theme"
 import { LucideIcon, Volume2 } from "lucide-react-native"
@@ -15,8 +15,9 @@ export default function PreviewButton({
   const speechOptions = useSpeechOptions()
   const ttsStatus = useTtsStatus()
   const canPreview =
-    (speechOptions.engine !== "device" && ttsStatus.isReady) ||
-    speechOptions.engine === "device"
+    speechOptions.engine === "device" ||
+    (ttsStatus.isReady &&
+      (speechOptions.engine !== "cloned" || speechOptions.voice !== undefined))
 
   const Icon = icon
   return (

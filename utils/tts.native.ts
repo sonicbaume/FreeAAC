@@ -10,7 +10,9 @@ import {
   type ReverbTtsModel,
   type SupertonicTtsModel,
 } from "react-native-executorch"
+import { useMemo } from "react"
 import { SpeechEngine, SpeechOptions } from "../stores/prefs"
+import { useVoicesStore } from "../stores/voices"
 import {
   getKokoroLanguageKey,
   getKokoroVoice,
@@ -20,9 +22,15 @@ import {
   supertonicLanguages,
 } from "./ttsModels"
 import { ExecuTorchTtsModel, TtsChunk } from "./types"
+import { deserializeVoice, type EncodedVoice } from "./voice"
 
 type SupertonicLanguage = (typeof speech.SUPERTONIC_SUPPORTED_LANGUAGES)[number]
 type RawSynthesize = (text: string, options: object) => AsyncGenerator<TtsChunk>
+type RawEncodeVoice = (
+  audio: Float32Array,
+  transcript: string,
+  language: string,
+) => Promise<EncodedVoice>
 
 // DEFAULT picks the Core ML export on iOS devices and XNNPACK elsewhere.
 type KokoroModelGroup = {
@@ -36,15 +44,21 @@ const kokoroModels = models.textToSpeech.KOKORO as unknown as Record<
 const supertonicModel: SupertonicTtsModel<string> =
   models.textToSpeech.SUPERTONIC.DEFAULT
 
-// Reverb only needs the codec encoder for voice cloning (encodeVoice), which
-// the app doesn't use. Dropping it avoids downloading an extra 135-176 MB.
+// Preset-only Reverb omits the codec encoder to avoid downloading an extra
+// 135-176 MB; the cloned engine includes it because encodeVoice needs it.
 const reverbDefault = models.textToSpeech.REVERB.DEFAULT
-const reverbModel: ReverbTtsModel<string> = {
+const reverbPresetModel: ReverbTtsModel<string> = {
   name: reverbDefault.name,
   modelPaths: {
     backbone: reverbDefault.modelPaths.backbone,
     codecDecoder: reverbDefault.modelPaths.codecDecoder,
   },
+  tokenizerPath: reverbDefault.tokenizerPath,
+  voices: reverbDefault.voices,
+}
+const reverbCloneModel: ReverbTtsModel<string> = {
+  name: reverbDefault.name,
+  modelPaths: reverbDefault.modelPaths,
   tokenizerPath: reverbDefault.tokenizerPath,
   voices: reverbDefault.voices,
 }
@@ -66,7 +80,9 @@ const getModelConfig = (options: SpeechOptions): TtsConfig => {
       )
     }
     case "reverb":
-      return reverbModel
+      return reverbPresetModel
+    case "cloned":
+      return reverbCloneModel
     case "supertonic":
     default:
       return supertonicModel
@@ -86,6 +102,14 @@ const configMatchesResource = (
       config.phonemizer.lang === resource.phonemizer.lang &&
       Object.keys(config.voices).join(",") ===
         Object.keys(resource.voices).join(",")
+    )
+  }
+  if (config.name === "reverb" && resource.name === "reverb") {
+    return (
+      Object.keys(config.modelPaths).sort().join(",") ===
+        Object.keys(resource.modelPaths).sort().join(",") &&
+      Object.keys(config.voices ?? {}).join(",") ===
+        Object.keys(resource.voices ?? {}).join(",")
     )
   }
   return true
@@ -127,14 +151,32 @@ const withPlaybackRate = (
 export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
   const engine = options.engine
   const config = getModelConfig(options)
+  const storedVoice = useVoicesStore((state) =>
+    engine === "cloned" ?
+      state.voices.find((voice) => voice.id === options.voice)
+    : undefined,
+  )
+  const clonedVoice = useMemo(() => {
+    if (!storedVoice) return undefined
+    try {
+      return deserializeVoice(storedVoice)
+    } catch {
+      return undefined
+    }
+  }, [storedVoice])
   const tts = useTextToSpeech(config as unknown as KokoroTtsModel<string>, {
     preventLoad: engine === "device",
   })
   const resource = tts.resource as unknown as TtsConfig | undefined
   const isReady = tts.isReady && configMatchesResource(config, resource)
+  const hasVoice = engine !== "cloned" || clonedVoice !== undefined
   const rawSynthesize =
-    isReady ?
+    isReady && hasVoice ?
       (tts.synthesize as unknown as RawSynthesize | undefined)
+    : undefined
+  const rawEncodeVoice =
+    isReady && engine === "cloned" ?
+      (tts as unknown as { encodeVoice?: RawEncodeVoice }).encodeVoice
     : undefined
 
   const supertonicLanguage =
@@ -153,11 +195,15 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
             playbackRate,
           )
         }
-        if (engine === "reverb") {
-          const voice = getReverbVoice(options.voice, reverbLanguage)
+        if (engine === "reverb" || engine === "cloned") {
+          const voice =
+            engine === "cloned" ? clonedVoice : (
+              getReverbVoice(options.voice, reverbLanguage).identifier
+            )
+          if (!voice) throw new Error("No cloned voice selected")
           return withPlaybackRate(
             rawSynthesize(text, {
-              voice: voice.identifier,
+              voice,
               language: reverbLanguage as ReverbLanguage,
               speed,
               // Trimming 0.2s off the end cuts into the last word at faster rates.
@@ -180,15 +226,22 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
 
   const sampleRate =
     engine === "supertonic" ? SUPERTONIC_SAMPLE_RATE
-    : engine === "reverb" ? REVERB_SAMPLE_RATE
+    : engine === "reverb" || engine === "cloned" ? REVERB_SAMPLE_RATE
     : KOKORO_SAMPLE_RATE
 
+  const error =
+    tts.error ??
+    (engine === "cloned" && options.voice && !clonedVoice ?
+      new Error("Cloned voice not found")
+    : undefined)
+
   return {
-    error: tts.error,
+    error,
     isReady,
     downloadProgress: tts.downloadProgress / 100,
     sampleRate,
     synthesize,
     synthesizeStop: isReady ? tts.synthesizeStop : undefined,
+    encodeVoice: rawEncodeVoice,
   }
 }

@@ -11,7 +11,7 @@
       "bundleIdentifier": "org.freeaac",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSMicrophoneUsageDescription": "This app uses the microphone to let you record your own speech to use on buttons."
+        "NSMicrophoneUsageDescription": "This app uses the microphone to record your voice for speech output and to create your own cloned voice."
       }
     },
     "android": {
@@ -19,7 +19,8 @@
       "package": "org.freeaac",
       "permissions": [
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
