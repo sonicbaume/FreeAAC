@@ -98,10 +98,10 @@ export default function Index() {
         <Button
           variant="primary"
           accessibilityLabel="Give feedback"
-          style={[
+          style={StyleSheet.flatten([
             styles.fab,
             { bottom: insets.bottom + PADDING.xl, right: PADDING.xl },
-          ]}
+          ])}
         >
           <MessageCircle size={ICON_SIZE.lg} color={theme.onPrimary} />
         </Button>
