@@ -5,12 +5,11 @@ import { useLocales } from "expo-localization"
 import { Link, useRouter } from "expo-router"
 import { getAvailableVoicesAsync } from "expo-speech"
 import {
-  Bug,
   Hand,
   History,
   Image as ImageIcon,
   Info,
-  Lightbulb,
+  LifeBuoy,
   LucideIcon,
   Monitor,
   Save,
@@ -64,6 +63,7 @@ import {
   BackButton,
   backButtonValues,
   debounceValues,
+  feedbackUrl,
   imageMaxLengthValues,
   preventExitValues,
   speechPitchValues,
@@ -339,8 +339,8 @@ export default function Settings() {
   }
 
   return (
-    <>
-      <ScrollView style={{ backgroundColor: theme.background }}>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={{ backgroundColor: theme.background, flex: 1 }}>
         <View style={{ ...styles.container, paddingBottom: 200 }}>
           <SettingsHeader title="Speech" icon={Speech} />
           <SettingsItem
@@ -638,14 +638,9 @@ export default function Settings() {
               icon={GithubIcon as LucideIcon}
             />
             <LinkButton
-              href="https://github.com/sonicbaume/FreeAAC/issues/new?type=bug"
-              title="Report an issue"
-              icon={Bug}
-            />
-            <LinkButton
-              href="https://github.com/sonicbaume/FreeAAC/issues/new?type=feature"
-              title="Suggest a feature"
-              icon={Lightbulb}
+              href={feedbackUrl}
+              title="Feedback & support"
+              icon={LifeBuoy}
             />
             <LinkButton href="/privacy" title="Privacy policy" icon={Shield} />
             <Link
@@ -691,6 +686,6 @@ export default function Settings() {
           setVoiceToDelete(undefined)
         }}
       />
-    </>
+    </View>
   )
 }
