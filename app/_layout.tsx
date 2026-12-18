@@ -157,6 +157,15 @@ export default function RootLayout() {
                         headerTintColor: theme.onSurface,
                       }}
                     />
+                    <Stack.Screen
+                      name="clone-voice"
+                      options={{
+                        headerShown: true,
+                        headerTitle: "Clone voice",
+                        headerStyle: styles.header,
+                        headerTintColor: theme.onSurface,
+                      }}
+                    />
                   </Stack>
                 </AudioProvider>
               </GestureHandlerRootView>
