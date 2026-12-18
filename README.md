@@ -47,7 +47,7 @@ To achieve this, we plan to use:
 
 - ⭐️ Star this repository to improve its visibility.
 
-- 💬 [Offer feedback and suggestions](https://github.com/sonicbaume/FreeAAC/discussions) by up-voting, commenting on a discussion topic, or starting a discussion.
+- 💬 [Offer feedback and suggestions](https://support.free-aac.org/) by up-voting, commenting on a post, or creating a new post.
 
 - 💰 [Sponsor us](https://github.com/sponsors/sonicbaume) to financially support further development.
 
@@ -55,17 +55,17 @@ To achieve this, we plan to use:
 
 - 🧪 Test our [iOS](https://testflight.apple.com/join/rAEtsbD6), [Android](https://play.google.com/store/apps/details?id=org.freeaac), and [web](https://free-aac.org) apps, report problems and offer feedback.
 
-- 📝 [Request a feature](https://github.com/sonicbaume/FreeAAC/issues/new?type=feature) by writing a user story.
+- 📝 [Request a feature](https://support.free-aac.org/) by writing a user story.
 
-- 🐛 [Report a bug](https://github.com/sonicbaume/FreeAAC/issues/new?type=bug) so we're aware of any problems you're having.
+- 🐛 [Report a bug](https://support.free-aac.org/) so we're aware of any problems you're having.
 
-- 💬 [Contribute to our roadmap](https://github.com/orgs/sonicbaume/projects/4/views/1) by commenting on tasks.
+- 💬 [Contribute to our roadmap](https://support.free-aac.org/roadmap) by commenting on posts.
 
 ### Developers can:
 
-- 🗺 Build a feature [from our roadmap](https://github.com/orgs/sonicbaume/projects/4/views/1) that is ready to be picked up.
+- 🗺 Build a feature [from our roadmap](https://support.free-aac.org/roadmap) that is ready to be picked up.
 
-- 🔧 [Fix a bug that has been found](https://github.com/sonicbaume/FreeAAC/issues?q=is%3Aissue%20state%3Aopen%20type%3ABug) and submitting a Pull Request.
+- 🔧 [Fix a bug that has been found](https://support.free-aac.org/) and submit a Pull Request.
 
 - 🔍 Find and suggest libraries or models that could be used to improve or extend the app.
 
