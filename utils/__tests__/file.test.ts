@@ -313,8 +313,10 @@ describe("selectImage", () => {
     expect(image).toMatchObject({
       content_type: "image/jpeg",
       data_url: "data:image/jpeg;base64,QUJD",
+      height: 1024,
       path: "photo.jpg",
       url: "data:image/jpeg;base64,QUJD",
+      width: 2048,
     })
   })
 })

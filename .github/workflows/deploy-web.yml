@@ -15,6 +15,18 @@ jobs:
           path: ${{ runner.temp }}/freeaac-template-cache
           key: templates-${{ hashFiles('utils/consts.ts') }}
           restore-keys: templates-
+      - name: 🦀 Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 🦀 Cache OBF validator build
+        uses: actions/cache@v4
+        with:
+          path: tools/obf-validator/target
+          key: obf-validator-${{ hashFiles('tools/obf-validator/Cargo.lock', 'tools/obf-validator/Cargo.toml', 'tools/obf-validator/src/main.rs') }}
+
+      - name: 🦀 Build OBF validator
+        run: cargo build --release --manifest-path tools/obf-validator/Cargo.toml
+
       - name: Build static files
         id: build
         run: |
