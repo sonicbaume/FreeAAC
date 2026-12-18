@@ -45,8 +45,7 @@ export default function AudioController() {
   const runIdRef = useRef(0)
   const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
-  const { setSpeak, setTtsStatus, setStopSpeaking, setEncodeVoice } =
-    useAudioActions()
+  const { setSpeak, setTtsStatus, setEncodeVoice } = useAudioActions()
 
   const model = useTts(speechOptions)
   useEffect(() => {
@@ -68,16 +67,6 @@ export default function AudioController() {
     }
     sourceRef.current = null
   }, [])
-
-  const stopSpeaking = useCallback(() => {
-    Speech.stop()
-    cancelPlayback()
-  }, [cancelPlayback])
-
-  useEffect(
-    () => setStopSpeaking(stopSpeaking),
-    [setStopSpeaking, stopSpeaking],
-  )
 
   const encodeVoice = model?.encodeVoice
   useEffect(() => {
