@@ -124,29 +124,3 @@ export const concatFloat32 = (chunks: Float32Array[]): Float32Array => {
   }
   return out
 }
-
-/** Linear resampling to Reverb's 24 kHz mono PCM. */
-export const resampleMono = (
-  samples: Float32Array,
-  sourceSampleRate: number,
-  targetSampleRate: number = REVERB_SAMPLE_RATE,
-): Float32Array => {
-  if (
-    samples.length === 0 ||
-    sourceSampleRate === targetSampleRate ||
-    sourceSampleRate <= 0
-  ) {
-    return samples
-  }
-  const ratio = sourceSampleRate / targetSampleRate
-  const length = Math.max(1, Math.round(samples.length / ratio))
-  const out = new Float32Array(length)
-  for (let i = 0; i < length; i++) {
-    const position = i * ratio
-    const lower = Math.floor(position)
-    const upper = Math.min(lower + 1, samples.length - 1)
-    const fraction = position - lower
-    out[i] = samples[lower] * (1 - fraction) + samples[upper] * fraction
-  }
-  return out
-}

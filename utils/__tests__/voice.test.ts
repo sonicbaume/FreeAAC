@@ -2,7 +2,6 @@ import {
   deserializeVoice,
   isStoredVoice,
   isValidVoiceFrames,
-  resampleMono,
   serializeVoice,
   type EncodedVoice,
   type StoredVoice,
@@ -125,22 +124,6 @@ describe("voice frame helpers", () => {
     expect(isValidVoiceFrames(24)).toBe(false)
     expect(isValidVoiceFrames(501)).toBe(false)
     expect(isValidVoiceFrames(25.5)).toBe(false)
-  })
-})
-
-describe("resampleMono", () => {
-  it("returns input unchanged when already at target rate", () => {
-    const samples = new Float32Array([0.1, 0.2, 0.3])
-    expect(resampleMono(samples, 24000)).toBe(samples)
-  })
-
-  it("resamples 48 kHz to 24 kHz by halving the length", () => {
-    const samples = new Float32Array(480)
-    for (let i = 0; i < samples.length; i++) samples[i] = i / samples.length
-    const out = resampleMono(samples, 48000, 24000)
-    expect(out).toHaveLength(240)
-    expect(out[0]).toBeCloseTo(0)
-    expect(out[239]).toBeCloseTo((239 * 2) / 480, 2)
   })
 })
 
