@@ -23,16 +23,18 @@ export default function Create() {
   }
 
   return (
-    <ScrollView>
-      <View
-        style={{
-          ...styles.container,
-          paddingBottom: 200,
-        }}
-      >
-        <PageAdd onPress={createBoard} defaultName="New board" />
-      </View>
-    </ScrollView>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={{ flex: 1 }}>
+        <View
+          style={{
+            ...styles.container,
+            paddingBottom: 200,
+          }}
+        >
+          <PageAdd onPress={createBoard} defaultName="New board" />
+        </View>
+      </ScrollView>
+    </View>
   )
 }
 

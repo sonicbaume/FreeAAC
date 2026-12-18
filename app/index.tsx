@@ -51,41 +51,45 @@ export default function Index() {
   }
 
   return (
-    <View style={{ ...styles.container }}>
-      <ScrollView style={{ flexGrow: 0, minHeight: 80 }}>
-        <Text
-          style={{
-            fontSize: FONT_SIZE.md,
-            fontWeight: FONT_WEIGHT.semi,
-            paddingBottom: PADDING.xl,
-          }}
-        >
-          My boards
-        </Text>
-        <BoardList />
-        {loading && <ActivityIndicator size="large" color={theme.onSurface} />}
-      </ScrollView>
-      {!loading && (
-        <View style={{ gap: GAP.md }}>
-          <Button variant="outline" onPress={() => router.push("/templates")}>
-            <PackageOpen size={ICON_SIZE.md} color={theme.onSurface} />
-            <Text style={{ color: theme.onSurface }}>View templates</Text>
-          </Button>
-          <Link href="/create" asChild>
-            <Button variant="outline">
-              <FilePlusCorner size={ICON_SIZE.md} color={theme.onSurface} />
-              <Text>Create board</Text>
+    <View style={{ flex: 1 }}>
+      <View style={{ ...styles.container }}>
+        <ScrollView style={{ flexGrow: 0, minHeight: 80 }}>
+          <Text
+            style={{
+              fontSize: FONT_SIZE.md,
+              fontWeight: FONT_WEIGHT.semi,
+              paddingBottom: PADDING.xl,
+            }}
+          >
+            My boards
+          </Text>
+          <BoardList />
+          {loading && (
+            <ActivityIndicator size="large" color={theme.onSurface} />
+          )}
+        </ScrollView>
+        {!loading && (
+          <View style={{ gap: GAP.md }}>
+            <Button variant="outline" onPress={() => router.push("/templates")}>
+              <PackageOpen size={ICON_SIZE.md} color={theme.onSurface} />
+              <Text style={{ color: theme.onSurface }}>View templates</Text>
             </Button>
-          </Link>
-          <Button variant="outline" onPress={openFile}>
-            <SquareArrowRightEnter
-              size={ICON_SIZE.md}
-              color={theme.onSurface}
-            />
-            <Text>Import board</Text>
-          </Button>
-        </View>
-      )}
+            <Link href="/create" asChild>
+              <Button variant="outline">
+                <FilePlusCorner size={ICON_SIZE.md} color={theme.onSurface} />
+                <Text>Create board</Text>
+              </Button>
+            </Link>
+            <Button variant="outline" onPress={openFile}>
+              <SquareArrowRightEnter
+                size={ICON_SIZE.md}
+                color={theme.onSurface}
+              />
+              <Text>Import board</Text>
+            </Button>
+          </View>
+        )}
+      </View>
     </View>
   )
 }
