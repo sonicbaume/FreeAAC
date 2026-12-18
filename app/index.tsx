@@ -6,7 +6,7 @@ import {
   PackageOpen,
   SquareArrowRightEnter,
 } from "lucide-react-native"
-import { useEffect, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -45,21 +45,29 @@ export default function Index() {
   const insets = useSafeAreaInsets()
   const { addBoard } = usePagesetActions()
   const [loading, startLoading] = useTransition()
+  const [labelWidth, setLabelWidth] = useState(72)
   const fabExpanded = useSharedValue(1)
+  const expandedWidth = ICON_SIZE.lg + GAP.md + labelWidth + PADDING.xl * 2
 
   useEffect(() => {
     fabExpanded.value = withDelay(3000, withTiming(0, { duration: 400 }))
   }, [fabExpanded])
 
-  const fabAnimatedStyle = useAnimatedStyle(() => ({
-    width: interpolate(fabExpanded.value, [0, 1], [56, 144]),
-  }))
+  const fabAnimatedStyle = useAnimatedStyle(
+    () => ({
+      width: interpolate(fabExpanded.value, [0, 1], [56, expandedWidth]),
+    }),
+    [expandedWidth],
+  )
 
-  const fabLabelAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: fabExpanded.value,
-    width: interpolate(fabExpanded.value, [0, 1], [0, 72]),
-    marginLeft: interpolate(fabExpanded.value, [0, 1], [0, GAP.md]),
-  }))
+  const fabLabelAnimatedStyle = useAnimatedStyle(
+    () => ({
+      opacity: fabExpanded.value,
+      width: interpolate(fabExpanded.value, [0, 1], [0, labelWidth]),
+      marginLeft: interpolate(fabExpanded.value, [0, 1], [0, GAP.md]),
+    }),
+    [labelWidth],
+  )
 
   const openFile = async () => {
     try {
@@ -76,6 +84,19 @@ export default function Index() {
 
   return (
     <View style={{ flex: 1 }}>
+      <View pointerEvents="none" style={styles.measure}>
+        <Text
+          onLayout={(event) => {
+            const width = event.nativeEvent.layout.width
+            setLabelWidth((current) =>
+              Math.abs(current - width) > 0.5 ? width : current,
+            )
+          }}
+          style={{ fontSize: FONT_SIZE.md, fontWeight: FONT_WEIGHT.semi }}
+        >
+          Feedback
+        </Text>
+      </View>
       <View style={{ ...styles.container }}>
         <ScrollView style={{ flexGrow: 0, minHeight: 80 }}>
           <Text
@@ -180,5 +201,11 @@ const styles = StyleSheet.create({
   fabLabel: {
     overflow: "hidden",
     justifyContent: "center",
+  },
+  measure: {
+    position: "absolute",
+    opacity: 0,
+    top: 0,
+    left: 0,
   },
 })
