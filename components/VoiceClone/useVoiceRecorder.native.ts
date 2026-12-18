@@ -9,6 +9,7 @@ import {
   concatFloat32,
   MAX_VOICE_SECONDS,
   MIN_VOICE_SECONDS,
+  normalizeAudio,
   REVERB_SAMPLE_RATE,
 } from "../../utils/voice"
 import type { RecorderPermission, VoiceRecorder } from "./types"
@@ -145,9 +146,10 @@ export const useVoiceRecorder = (): VoiceRecorder => {
       audio.length > MAX_VOICE_SAMPLES ?
         audio.subarray(0, MAX_VOICE_SAMPLES)
       : audio
+    const normalized = normalizeAudio(trimmed)
     setError(undefined)
-    setRecordedAudio(trimmed)
-    setRecordedDuration(trimmed.length / REVERB_SAMPLE_RATE)
+    setRecordedAudio(normalized)
+    setRecordedDuration(normalized.length / REVERB_SAMPLE_RATE)
   }, [])
 
   const startRecording = useCallback(async () => {

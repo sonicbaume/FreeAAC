@@ -124,3 +124,27 @@ export const concatFloat32 = (chunks: Float32Array[]): Float32Array => {
   }
   return out
 }
+
+/**
+ * Peak-normalises mono audio so the loudest sample reaches targetPeak.
+ * Returns the input unchanged when it is empty or silent.
+ */
+export const normalizeAudio = (
+  samples: Float32Array,
+  targetPeak: number = 0.95,
+): Float32Array => {
+  if (samples.length === 0) return samples
+  let peak = 0
+  for (let i = 0; i < samples.length; i++) {
+    const value = Math.abs(samples[i])
+    if (value > peak) peak = value
+  }
+  if (peak === 0) return samples
+  const gain = targetPeak / peak
+  if (Math.abs(gain - 1) < 1e-6) return samples
+  const out = new Float32Array(samples.length)
+  for (let i = 0; i < samples.length; i++) {
+    out[i] = samples[i] * gain
+  }
+  return out
+}

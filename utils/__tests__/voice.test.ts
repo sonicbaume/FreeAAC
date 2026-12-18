@@ -2,6 +2,7 @@ import {
   deserializeVoice,
   isStoredVoice,
   isValidVoiceFrames,
+  normalizeAudio,
   serializeVoice,
   type EncodedVoice,
   type StoredVoice,
@@ -124,6 +125,30 @@ describe("voice frame helpers", () => {
     expect(isValidVoiceFrames(24)).toBe(false)
     expect(isValidVoiceFrames(501)).toBe(false)
     expect(isValidVoiceFrames(25.5)).toBe(false)
+  })
+})
+
+describe("normalizeAudio", () => {
+  it("scales audio so the peak reaches the target", () => {
+    const input = new Float32Array([0.1, -0.2, 0.4])
+    const out = normalizeAudio(input)
+    expect(Math.max(...Array.from(out, Math.abs))).toBeCloseTo(0.95)
+    expect(out[0]).toBeCloseTo(0.1 * (0.95 / 0.4))
+    expect(out[1]).toBeCloseTo(-0.2 * (0.95 / 0.4))
+  })
+
+  it("leaves silent or empty audio unchanged", () => {
+    const empty = new Float32Array([])
+    expect(normalizeAudio(empty)).toBe(empty)
+    const silent = new Float32Array([0, 0, 0])
+    expect(normalizeAudio(silent)).toBe(silent)
+  })
+
+  it("reduces gain if the peak exceeds the target", () => {
+    const input = new Float32Array([1, -0.5])
+    const out = normalizeAudio(input, 0.8)
+    expect(out[0]).toBeCloseTo(0.8)
+    expect(out[1]).toBeCloseTo(-0.4)
   })
 })
 
