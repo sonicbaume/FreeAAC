@@ -120,7 +120,7 @@ export default function Index() {
       <View pointerEvents="none" style={styles.measure}>
         <Text
           onLayout={(event) => {
-            const width = event.nativeEvent.layout.width
+            const width = Math.ceil(event.nativeEvent.layout.width) + 4
             setLabelWidth((current) =>
               Math.abs(current - width) > 0.5 ? width : current,
             )
