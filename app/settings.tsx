@@ -58,7 +58,7 @@ import {
   useTileSpacing,
   useVocaliseLinkButtons,
 } from "../stores/prefs"
-import { useClonedVoices } from "../stores/voices"
+import { useClonedVoices, useVoiceActions } from "../stores/voices"
 import {
   appName,
   BackButton,
@@ -231,6 +231,8 @@ export default function Settings() {
   const speak = useSpeak()
   const router = useRouter()
   const clonedVoices = useClonedVoices()
+  const { removeVoice } = useVoiceActions()
+  const [voiceToDelete, setVoiceToDelete] = useState<StoredVoice>()
 
   const styles = StyleSheet.create({
     container: {
@@ -389,7 +391,19 @@ export default function Settings() {
                 type="select"
                 value={speechOptions.voice}
                 setValue={(voice) => setSpeechOptions({ voice })}
-                items={voices}
+                items={
+                  speechOptions.engine === "cloned" ?
+                    voices.map((voice) => ({
+                      ...voice,
+                      onDelete: () => {
+                        const stored = clonedVoices.find(
+                          (clonedVoice) => clonedVoice.id === voice.value,
+                        )
+                        if (stored) setVoiceToDelete(stored)
+                      },
+                    }))
+                  : voices
+                }
                 rightButton={
                   <PreviewButton
                     onPress={() => introduceVoice(speechOptions.voice)}
@@ -659,6 +673,22 @@ export default function Settings() {
         onConfirm={() => {
           deleteLogs()
           setShowDeleteLogsDialog(false)
+        }}
+      />
+      <DialogConfirm
+        message={`Are you sure you want to delete "${voiceToDelete?.name ?? ""}"?`}
+        visible={voiceToDelete !== undefined}
+        onCancel={() => setVoiceToDelete(undefined)}
+        onConfirm={() => {
+          if (!voiceToDelete) return
+          const remaining = clonedVoices.filter(
+            (voice) => voice.id !== voiceToDelete.id,
+          )
+          removeVoice(voiceToDelete.id)
+          if (speechOptions.voice === voiceToDelete.id) {
+            setSpeechOptions({ voice: remaining[0]?.id })
+          }
+          setVoiceToDelete(undefined)
         }}
       />
     </>

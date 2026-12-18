@@ -1,11 +1,11 @@
-import { useLocales } from "expo-localization"
 import { useRouter } from "expo-router"
-import { Trash2 } from "lucide-react-native"
+import { Mic, Play, RotateCcw, Square } from "lucide-react-native"
 import { nanoid } from "nanoid/non-secure"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -13,8 +13,6 @@ import {
 } from "react-native"
 import Toast from "react-native-toast-message"
 import { useEncodeVoice, useTtsStatus } from "../components/AudioProvider"
-import DialogConfirm from "../components/DialogConfirm"
-import SettingsItem from "../components/Settings/Item"
 import { Button, Text } from "../components/Styled"
 import { useVoiceRecorder } from "../components/VoiceClone/useVoiceRecorder"
 import { usePrefsActions, useSpeechOptions } from "../stores/prefs"
@@ -37,44 +35,25 @@ import {
   validateScriptText,
 } from "../utils/voiceCloneScripts"
 
-const resolveInitialLanguage = (
-  locales: ReturnType<typeof useLocales>,
-  preferred?: string,
-) => {
-  const codes = reverbLanguages.map((language) => language.code)
-  if (preferred && codes.includes(preferred)) return preferred
-  for (const locale of locales) {
-    const tag = locale.languageTag?.toLowerCase()
-    if (!tag) continue
-    const match = codes.find(
-      (code) =>
-        tag === code.toLowerCase() || tag.startsWith(`${code.toLowerCase()}-`),
-    )
-    if (match) return match
-  }
-  return "en"
-}
-
 export default function CloneVoice() {
   const theme = useTheme()
   const router = useRouter()
-  const locales = useLocales()
   const speechOptions = useSpeechOptions()
   const { setSpeechOptions } = usePrefsActions()
   const clonedVoices = useClonedVoices()
-  const { addVoice, removeVoice } = useVoiceActions()
+  const { addVoice } = useVoiceActions()
   const encodeVoice = useEncodeVoice()
   const ttsStatus = useTtsStatus()
   const recorder = useVoiceRecorder()
 
-  const [language, setLanguage] = useState(() =>
-    resolveInitialLanguage(locales, speechOptions.language),
-  )
+  const language =
+    reverbLanguages.find(
+      (languageOption) => languageOption.code === speechOptions.language,
+    )?.code ?? "en"
+  const scripts = useMemo(() => getVoiceCloneScripts(language), [language])
+
   const [selectedScriptId, setSelectedScriptId] = useState(
-    () =>
-      getVoiceCloneScripts(
-        resolveInitialLanguage(locales, speechOptions.language),
-      )[0]?.id ?? CUSTOM_SCRIPT_ID,
+    () => scripts[0]?.id ?? CUSTOM_SCRIPT_ID,
   )
   const [customScript, setCustomScript] = useState("")
   const [voiceName, setVoiceName] = useState(
@@ -84,29 +63,24 @@ export default function CloneVoice() {
   const [isEncoding, setIsEncoding] = useState(false)
   const [encodeError, setEncodeError] = useState<string>()
   const [encodeAttempt, setEncodeAttempt] = useState(0)
-  const [voiceToDelete, setVoiceToDelete] =
-    useState<(typeof clonedVoices)[number]>()
   const encodeStartedRef = useRef(false)
 
-  const scripts = useMemo(() => getVoiceCloneScripts(language), [language])
+  const activeScriptId =
+    (
+      selectedScriptId === CUSTOM_SCRIPT_ID ||
+      scripts.some((script) => script.id === selectedScriptId)
+    ) ?
+      selectedScriptId
+    : (scripts[0]?.id ?? CUSTOM_SCRIPT_ID)
   const scriptText =
-    selectedScriptId === CUSTOM_SCRIPT_ID ? customScript : (
-      (getVoiceCloneScript(selectedScriptId)?.text ?? "")
+    activeScriptId === CUSTOM_SCRIPT_ID ? customScript : (
+      (getVoiceCloneScript(activeScriptId)?.text ?? "")
     )
   const scriptError = validateScriptText(scriptText)
-  const wordCount =
-    scriptText.trim().length > 0 ? scriptText.trim().split(/\s+/).length : 0
 
   const clearRecordingIfAny = useCallback(() => {
     if (recorder.recordedAudio) recorder.clearRecording()
   }, [recorder])
-
-  const handleLanguageChange = (next: string | undefined) => {
-    if (!next || next === language || recorder.isRecording) return
-    setLanguage(next)
-    setSelectedScriptId(getVoiceCloneScripts(next)[0]?.id ?? CUSTOM_SCRIPT_ID)
-    clearRecordingIfAny()
-  }
 
   const handleScriptChange = (id: string | undefined) => {
     if (!id || recorder.isRecording) return
@@ -117,6 +91,7 @@ export default function CloneVoice() {
   const handleCustomScriptChange = (text: string) => {
     if (recorder.isRecording) return
     setCustomScript(text)
+    setSelectedScriptId(CUSTOM_SCRIPT_ID)
     clearRecordingIfAny()
   }
 
@@ -132,18 +107,6 @@ export default function CloneVoice() {
     encodeStartedRef.current = false
     setEncodeError(undefined)
     setEncodeAttempt((attempt) => attempt + 1)
-  }
-
-  const handleDeleteVoice = () => {
-    if (!voiceToDelete) return
-    const remaining = clonedVoices.filter(
-      (voice) => voice.id !== voiceToDelete.id,
-    )
-    removeVoice(voiceToDelete.id)
-    if (speechOptions.voice === voiceToDelete.id) {
-      setSpeechOptions({ voice: remaining[0]?.id })
-    }
-    setVoiceToDelete(undefined)
   }
 
   useEffect(() => {
@@ -209,7 +172,6 @@ export default function CloneVoice() {
     return (
       <ScrollView style={{ backgroundColor: theme.background }}>
         <View style={styles.container}>
-          <Text style={styles.sectionTitle}>Creating your voice</Text>
           {encodeError ?
             <View style={styles.centerBox}>
               <Text style={{ color: theme.error }}>{encodeError}</Text>
@@ -251,69 +213,71 @@ export default function CloneVoice() {
   return (
     <ScrollView style={{ backgroundColor: theme.background }}>
       <View style={styles.container}>
-        <Text style={styles.sectionTitle}>1. Choose a script</Text>
-        <SettingsItem
-          title="Language"
-          description="Language of the script and recording"
-          type="select"
-          value={language}
-          setValue={handleLanguageChange}
-          items={reverbLanguages.map(({ code, name }) => ({
-            label: name,
-            value: code,
-          }))}
-        />
-        <SettingsItem
-          title="Script"
-          description="Choose something to read aloud"
-          type="select"
-          value={selectedScriptId}
-          setValue={handleScriptChange}
-          items={[
-            ...scripts.map((script) => ({
-              label: script.title,
-              value: script.id,
-            })),
-            { label: "Custom script", value: CUSTOM_SCRIPT_ID },
-          ]}
-        />
-        {selectedScriptId === CUSTOM_SCRIPT_ID && (
-          <TextInput
-            value={customScript}
-            onChangeText={handleCustomScriptChange}
-            placeholder="Type the text you will read aloud..."
-            placeholderTextColor={theme.outline}
-            multiline
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.carouselContent}
+        >
+          {scripts.map((script) => {
+            const selected = activeScriptId === script.id
+            return (
+              <Pressable
+                key={script.id}
+                onPress={() => handleScriptChange(script.id)}
+                style={[
+                  styles.scriptCard,
+                  {
+                    backgroundColor: theme.surfaceContainer,
+                    borderColor: selected ? theme.primary : "transparent",
+                  },
+                ]}
+              >
+                <Text style={styles.scriptTitle}>{script.title}</Text>
+                <Text style={styles.scriptText}>{script.text}</Text>
+              </Pressable>
+            )
+          })}
+          <Pressable
+            onPress={() => handleScriptChange(CUSTOM_SCRIPT_ID)}
             style={[
-              styles.input,
-              styles.multilineInput,
+              styles.scriptCard,
               {
                 backgroundColor: theme.surfaceContainer,
-                color: theme.onSurface,
-                borderColor: theme.outline,
+                borderColor:
+                  activeScriptId === CUSTOM_SCRIPT_ID ?
+                    theme.primary
+                  : "transparent",
               },
             ]}
-          />
-        )}
-        <View
-          style={[
-            styles.scriptCard,
-            { backgroundColor: theme.surfaceContainer },
-          ]}
-        >
-          <Text style={styles.scriptText}>
-            {scriptText || "Choose a script or enter custom text to read."}
-          </Text>
-        </View>
+          >
+            <Text style={styles.scriptTitle}>Custom script</Text>
+            <TextInput
+              value={customScript}
+              onChangeText={handleCustomScriptChange}
+              onFocus={() => handleScriptChange(CUSTOM_SCRIPT_ID)}
+              editable={!recorder.isRecording}
+              placeholder="Type the text you will read aloud..."
+              placeholderTextColor={theme.outline}
+              multiline
+              style={[
+                styles.customInput,
+                {
+                  backgroundColor: theme.surface,
+                  color: theme.onSurface,
+                  borderColor: theme.outline,
+                },
+              ]}
+            />
+          </Pressable>
+        </ScrollView>
         <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
           Read the script exactly as written. Your recording must match it word
-          for word. {wordCount} word{wordCount === 1 ? "" : "s"}.
+          for word.
         </Text>
         {scriptError && (
           <Text style={{ color: theme.error }}>{scriptError}</Text>
         )}
 
-        <Text style={styles.sectionTitle}>2. Record your voice</Text>
         {recorder.error && (
           <Text style={{ color: theme.error }}>{recorder.error}</Text>
         )}
@@ -347,10 +311,12 @@ export default function CloneVoice() {
               />
             </View>
             <Button
-              variant="destructive"
+              variant="ghost"
+              accessibilityLabel="Stop recording"
               onPress={() => void recorder.stopRecording()}
+              style={[styles.roundButton, { backgroundColor: theme.error }]}
             >
-              <Text style={{ color: theme.onError }}>Stop recording</Text>
+              <Square size={ICON_SIZE.lg} color={theme.onError} />
             </Button>
           </View>
         : recorder.recordedAudio ?
@@ -363,26 +329,32 @@ export default function CloneVoice() {
             <Text style={styles.timer}>
               Recorded {recorder.recordedDuration.toFixed(1)} s
             </Text>
-            <View style={styles.row}>
+            <View style={styles.iconRow}>
               <Button
                 variant="secondary"
+                accessibilityLabel={
+                  recorder.isPreviewing ? "Stop preview" : "Play recording"
+                }
                 onPress={() => {
                   if (recorder.isPreviewing) recorder.stopPreview()
                   else void recorder.playRecording()
                 }}
+                style={styles.roundButton}
               >
-                <Text>
-                  {recorder.isPreviewing ? "Stop preview" : "Play recording"}
-                </Text>
+                {recorder.isPreviewing ?
+                  <Square size={ICON_SIZE.lg} color={theme.onSecondary} />
+                : <Play size={ICON_SIZE.lg} color={theme.onSecondary} />}
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
+                accessibilityLabel="Record again"
                 onPress={() => {
                   recorder.clearRecording()
                   void recorder.startRecording()
                 }}
+                style={styles.roundButton}
               >
-                <Text>Record again</Text>
+                <RotateCcw size={ICON_SIZE.lg} color={theme.onSecondary} />
               </Button>
             </View>
             <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
@@ -420,54 +392,16 @@ export default function CloneVoice() {
               Record 5–15 seconds of clear speech (1–20 seconds maximum).
             </Text>
             <Button
-              variant="primary"
+              variant="ghost"
+              accessibilityLabel="Start recording"
               disabled={Boolean(scriptError)}
               onPress={() => void recorder.startRecording()}
+              style={[styles.roundButton, { backgroundColor: theme.error }]}
             >
-              <Text style={{ color: theme.onPrimary }}>Start recording</Text>
+              <Mic size={ICON_SIZE.xl} color={theme.onError} />
             </Button>
           </View>
         }
-
-        {clonedVoices.length > 0 && (
-          <>
-            <Text style={styles.sectionTitle}>Saved voices</Text>
-            {clonedVoices.map((voice) => (
-              <View
-                key={voice.id}
-                style={[
-                  styles.voiceRow,
-                  { backgroundColor: theme.surfaceContainer },
-                ]}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: FONT_SIZE.md }}>{voice.name}</Text>
-                  <Text
-                    style={{
-                      fontSize: FONT_SIZE.sm,
-                      color: theme.onSurfaceVariant,
-                    }}
-                  >
-                    {reverbLanguages.find(
-                      (languageOption) =>
-                        languageOption.code === voice.language,
-                    )?.name ?? voice.language}
-                  </Text>
-                </View>
-                <Button variant="ghost" onPress={() => setVoiceToDelete(voice)}>
-                  <Trash2 size={ICON_SIZE.md} color={theme.error} />
-                </Button>
-              </View>
-            ))}
-          </>
-        )}
-
-        <DialogConfirm
-          visible={voiceToDelete !== undefined}
-          message={`Delete "${voiceToDelete?.name ?? ""}"?`}
-          onCancel={() => setVoiceToDelete(undefined)}
-          onConfirm={handleDeleteVoice}
-        />
       </View>
     </ScrollView>
   )
@@ -482,17 +416,33 @@ const styles = StyleSheet.create({
     paddingBottom: 200,
     gap: GAP.xl,
   },
-  sectionTitle: {
-    fontSize: FONT_SIZE.xxl,
-    fontWeight: "600",
+  carouselContent: {
+    gap: GAP.lg,
+    paddingRight: PADDING.xl,
   },
   scriptCard: {
+    width: 300,
+    minHeight: 210,
     borderRadius: RADIUS.lg,
+    borderWidth: 2,
     padding: PADDING.xl,
+    gap: GAP.md,
+  },
+  scriptTitle: {
+    fontSize: FONT_SIZE.md,
+    fontWeight: "600",
   },
   scriptText: {
-    fontSize: FONT_SIZE.lg,
-    lineHeight: FONT_SIZE.lg * 1.5,
+    fontSize: FONT_SIZE.md,
+    lineHeight: FONT_SIZE.md * 1.5,
+  },
+  customInput: {
+    flex: 1,
+    minHeight: 140,
+    borderRadius: RADIUS.md,
+    padding: PADDING.lg,
+    borderWidth: 1,
+    textAlignVertical: "top",
   },
   hint: {
     fontSize: FONT_SIZE.sm,
@@ -502,14 +452,11 @@ const styles = StyleSheet.create({
     padding: PADDING.lg,
     borderWidth: 1,
   },
-  multilineInput: {
-    minHeight: 120,
-    textAlignVertical: "top",
-  },
   recordCard: {
     borderRadius: RADIUS.lg,
     padding: PADDING.xl,
     gap: GAP.lg,
+    alignItems: "center",
   },
   timer: {
     fontSize: FONT_SIZE.lg,
@@ -519,25 +466,28 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: RADIUS.round,
     overflow: "hidden",
+    alignSelf: "stretch",
   },
   progressFill: {
     height: "100%",
     borderRadius: RADIUS.round,
   },
-  row: {
+  roundButton: {
+    width: 72,
+    height: 72,
+    borderRadius: RADIUS.round,
+    padding: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconRow: {
     flexDirection: "row",
-    gap: GAP.lg,
+    justifyContent: "center",
+    gap: GAP.xl,
   },
   centerBox: {
     alignItems: "center",
     gap: GAP.lg,
     paddingVertical: PADDING.xxl,
-  },
-  voiceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: GAP.md,
-    borderRadius: RADIUS.md,
-    padding: PADDING.lg,
   },
 })

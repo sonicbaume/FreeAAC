@@ -1,6 +1,6 @@
 import { Button, Text } from "@/components/Styled"
 import { FONT_SIZE, FONT_WEIGHT, GAP, PADDING, useTheme } from "@/utils/theme"
-import { JSX } from "react"
+import { JSX, ReactNode } from "react"
 import { StyleSheet, Switch, View } from "react-native"
 import SheetPicker from "../SheetPicker"
 
@@ -24,6 +24,8 @@ interface SettingsItemSelect extends SettingItemBase {
   items: {
     label: string
     value: string | undefined
+    icon?: ReactNode
+    onDelete?: () => void
   }[]
 }
 
