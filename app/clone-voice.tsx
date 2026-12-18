@@ -1,5 +1,12 @@
 import { useRouter } from "expo-router"
-import { Mic, Play, RotateCcw, Shield, Square } from "lucide-react-native"
+import {
+  Info,
+  Mic,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Square,
+} from "lucide-react-native"
 import { nanoid } from "nanoid/non-secure"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -300,12 +307,15 @@ export default function CloneVoice() {
             />
           </View>
         </ScrollView>
-        <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
-          Select a script, or write your own, then record yourself reading it
-          exactly as written.
-        </Text>
-        <View style={styles.privacyRow}>
-          <Shield size={ICON_SIZE.sm} color={theme.onSurfaceVariant} />
+        <View style={styles.infoRow}>
+          <Info size={ICON_SIZE.md} color={theme.onSurfaceVariant} />
+          <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
+            Select a script, or write your own, then record yourself reading it
+            exactly as written.
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <ShieldCheck size={ICON_SIZE.md} color={theme.onSurfaceVariant} />
           <Text style={[styles.privacyText, { color: theme.onSurfaceVariant }]}>
             Your recording and cloned voice stay on this device and are never
             sent to any server.
@@ -507,10 +517,11 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: FONT_SIZE.sm,
   },
-  privacyRow: {
+  infoRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: GAP.md,
+    paddingHorizontal: PADDING.lg,
   },
   privacyText: {
     flex: 1,
