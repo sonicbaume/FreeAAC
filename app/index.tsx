@@ -7,19 +7,18 @@ import {
   SquareArrowRightEnter,
 } from "lucide-react-native"
 import { useCallback, useState, useTransition } from "react"
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native"
+import {
+  ActivityIndicator,
+  Animated,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import Animated, {
-  cancelAnimation,
+import {
   configureReanimatedLogger,
-  interpolate,
   ReanimatedLogLevel,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withTiming,
 } from "react-native-reanimated"
 import { Button, Text } from "../components/Styled"
 import { usePagesetActions } from "../stores/boards"
@@ -48,36 +47,60 @@ export default function Index() {
   const { addBoard } = usePagesetActions()
   const [loading, startLoading] = useTransition()
   const [labelWidth, setLabelWidth] = useState(72)
-  const fabExpanded = useSharedValue(0)
+  const [progress] = useState(() => new Animated.Value(0))
   const expandedWidth = ICON_SIZE.lg + GAP.md + labelWidth + PADDING.xl * 2
 
   useFocusEffect(
     useCallback(() => {
-      fabExpanded.set(
-        withSequence(
-          withTiming(1, { duration: 400 }),
-          withDelay(3000, withTiming(0, { duration: 400 })),
-        ),
-      )
-      return () => cancelAnimation(fabExpanded)
-    }, [fabExpanded]),
+      progress.stopAnimation()
+      progress.setValue(0)
+      Animated.sequence([
+        Animated.timing(progress, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: false,
+        }),
+        Animated.delay(3000),
+        Animated.timing(progress, {
+          toValue: 0,
+          duration: 400,
+          useNativeDriver: false,
+        }),
+      ]).start()
+      return () => progress.stopAnimation()
+    }, [progress]),
   )
 
-  const fabAnimatedStyle = useAnimatedStyle(
-    () => ({
-      width: interpolate(fabExpanded.value, [0, 1], [56, expandedWidth]),
-    }),
-    [expandedWidth],
-  )
+  const handleHoverIn = useCallback(() => {
+    progress.stopAnimation()
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 200,
+      useNativeDriver: false,
+    }).start()
+  }, [progress])
 
-  const fabLabelAnimatedStyle = useAnimatedStyle(
-    () => ({
-      opacity: fabExpanded.value,
-      width: interpolate(fabExpanded.value, [0, 1], [0, labelWidth]),
-      marginLeft: interpolate(fabExpanded.value, [0, 1], [0, GAP.md]),
-    }),
-    [labelWidth],
-  )
+  const handleHoverOut = useCallback(() => {
+    progress.stopAnimation()
+    Animated.timing(progress, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: false,
+    }).start()
+  }, [progress])
+
+  const fabWidth = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [56, expandedWidth],
+  })
+  const labelWidthStyle = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, labelWidth],
+  })
+  const labelMarginLeft = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, GAP.md],
+  })
 
   const openFile = async () => {
     try {
@@ -153,16 +176,27 @@ export default function Index() {
             right: PADDING.xl,
             backgroundColor: theme.primary,
           },
-          fabAnimatedStyle,
+          { width: fabWidth },
         ]}
       >
         <Link href="https://support.free-aac.org/" asChild>
           <Pressable
             accessibilityLabel="Give feedback"
+            onHoverIn={handleHoverIn}
+            onHoverOut={handleHoverOut}
             style={styles.fabPressable}
           >
             <MessageCircle size={ICON_SIZE.lg} color={theme.onPrimary} />
-            <Animated.View style={[styles.fabLabel, fabLabelAnimatedStyle]}>
+            <Animated.View
+              style={[
+                styles.fabLabel,
+                {
+                  opacity: progress,
+                  width: labelWidthStyle,
+                  marginLeft: labelMarginLeft,
+                },
+              ]}
+            >
               <Text
                 numberOfLines={1}
                 style={{
