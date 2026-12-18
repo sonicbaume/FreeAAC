@@ -6,13 +6,18 @@ import {
   PackageOpen,
   SquareArrowRightEnter,
 } from "lucide-react-native"
-import { useTransition } from "react"
-import { ActivityIndicator, StyleSheet, View } from "react-native"
+import { useEffect, useTransition } from "react"
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import {
+import Animated, {
   configureReanimatedLogger,
+  interpolate,
   ReanimatedLogLevel,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
 } from "react-native-reanimated"
 import { Button, Text } from "../components/Styled"
 import { usePagesetActions } from "../stores/boards"
@@ -40,6 +45,21 @@ export default function Index() {
   const insets = useSafeAreaInsets()
   const { addBoard } = usePagesetActions()
   const [loading, startLoading] = useTransition()
+  const fabExpanded = useSharedValue(1)
+
+  useEffect(() => {
+    fabExpanded.value = withDelay(3000, withTiming(0, { duration: 400 }))
+  }, [fabExpanded])
+
+  const fabAnimatedStyle = useAnimatedStyle(() => ({
+    width: interpolate(fabExpanded.value, [0, 1], [56, 144]),
+  }))
+
+  const fabLabelAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: fabExpanded.value,
+    width: interpolate(fabExpanded.value, [0, 1], [0, 72]),
+    marginLeft: interpolate(fabExpanded.value, [0, 1], [0, GAP.md]),
+  }))
 
   const openFile = async () => {
     try {
@@ -94,18 +114,38 @@ export default function Index() {
           </View>
         )}
       </View>
-      <Link href="https://support.free-aac.org/" asChild>
-        <Button
-          variant="primary"
-          accessibilityLabel="Give feedback"
-          style={StyleSheet.flatten([
-            styles.fab,
-            { bottom: insets.bottom + PADDING.xl, right: PADDING.xl },
-          ])}
-        >
-          <MessageCircle size={ICON_SIZE.lg} color={theme.onPrimary} />
-        </Button>
-      </Link>
+      <Animated.View
+        style={[
+          styles.fab,
+          {
+            bottom: insets.bottom + PADDING.xl,
+            right: PADDING.xl,
+            backgroundColor: theme.primary,
+          },
+          fabAnimatedStyle,
+        ]}
+      >
+        <Link href="https://support.free-aac.org/" asChild>
+          <Pressable
+            accessibilityLabel="Give feedback"
+            style={styles.fabPressable}
+          >
+            <MessageCircle size={ICON_SIZE.lg} color={theme.onPrimary} />
+            <Animated.View style={[styles.fabLabel, fabLabelAnimatedStyle]}>
+              <Text
+                numberOfLines={1}
+                style={{
+                  color: theme.onPrimary,
+                  fontSize: FONT_SIZE.md,
+                  fontWeight: FONT_WEIGHT.semi,
+                }}
+              >
+                Feedback
+              </Text>
+            </Animated.View>
+          </Pressable>
+        </Link>
+      </Animated.View>
     </View>
   )
 }
@@ -122,13 +162,23 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: "absolute",
-    width: 56,
     height: 56,
     borderRadius: RADIUS.round,
-    padding: 0,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 10,
     elevation: 4,
+  },
+  fabPressable: {
+    width: "100%",
+    height: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fabLabel: {
+    overflow: "hidden",
+    justifyContent: "center",
   },
 })
