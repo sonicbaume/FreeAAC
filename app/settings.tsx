@@ -20,6 +20,7 @@ import { useEffect, useState } from "react"
 import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import Toast from "react-native-toast-message"
 import DialogConfirm from "../components/DialogConfirm"
+import FeedbackFab from "../components/FeedbackFab"
 import GithubIcon from "../components/Icons/Github"
 import SettingsHeader from "../components/Settings/Header"
 import SettingsItem from "../components/Settings/Item"
@@ -308,8 +309,8 @@ export default function Settings() {
   }
 
   return (
-    <>
-      <ScrollView style={{ backgroundColor: theme.background }}>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={{ backgroundColor: theme.background, flex: 1 }}>
         <View style={{ ...styles.container, paddingBottom: 200 }}>
           <SettingsHeader title="Speech" icon={Speech} />
           <SettingsItem
@@ -603,6 +604,7 @@ export default function Settings() {
           </View>
         </View>
       </ScrollView>
+      <FeedbackFab />
       <DialogConfirm
         message="Are you sure you want to delete your entire log history?"
         visible={showDeleteLogsDialog}
@@ -612,6 +614,6 @@ export default function Settings() {
           setShowDeleteLogsDialog(false)
         }}
       />
-    </>
+    </View>
   )
 }

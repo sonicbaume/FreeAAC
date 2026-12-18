@@ -1,17 +1,21 @@
 import { ScrollView, StyleSheet, View } from "react-native"
 import BoardCard from "../components/Board/BoardCard"
+import FeedbackFab from "../components/FeedbackFab"
 import { templates } from "../utils/consts"
 import { GAP, MAX_WIDTH, PADDING } from "../utils/theme"
 
 export default function Templates() {
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.list}>
-        {templates.map((template, i) => (
-          <BoardCard key={i} board={template} />
-        ))}
-      </View>
-    </ScrollView>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.container}>
+        <View style={styles.list}>
+          {templates.map((template, i) => (
+            <BoardCard key={i} board={template} />
+          ))}
+        </View>
+      </ScrollView>
+      <FeedbackFab />
+    </View>
   )
 }
 
