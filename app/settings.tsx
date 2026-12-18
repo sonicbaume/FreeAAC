@@ -5,12 +5,11 @@ import { useLocales } from "expo-localization"
 import { Link } from "expo-router"
 import { getAvailableVoicesAsync } from "expo-speech"
 import {
-  Bug,
   Hand,
   History,
   Image as ImageIcon,
   Info,
-  Lightbulb,
+  LifeBuoy,
   LucideIcon,
   Monitor,
   Save,
@@ -581,14 +580,9 @@ export default function Settings() {
               icon={GithubIcon as LucideIcon}
             />
             <LinkButton
-              href="https://github.com/sonicbaume/FreeAAC/issues/new?type=bug"
-              title="Report an issue"
-              icon={Bug}
-            />
-            <LinkButton
-              href="https://github.com/sonicbaume/FreeAAC/issues/new?type=feature"
-              title="Suggest a feature"
-              icon={Lightbulb}
+              href="https://support.free-aac.org/"
+              title="Feedback & support"
+              icon={LifeBuoy}
             />
             <LinkButton href="/privacy" title="Privacy policy" icon={Shield} />
             <Link
