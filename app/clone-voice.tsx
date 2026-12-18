@@ -5,12 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   useWindowDimensions,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native"
 import Toast from "react-native-toast-message"
 import { useEncodeVoice, useTtsStatus } from "../components/AudioProvider"
@@ -62,6 +63,7 @@ export default function CloneVoice() {
   const [encodeError, setEncodeError] = useState<string>()
   const [encodeAttempt, setEncodeAttempt] = useState(0)
   const encodeStartedRef = useRef(false)
+  const carouselRef = useRef<ScrollView>(null)
 
   const activeScriptId =
     (
@@ -89,6 +91,15 @@ export default function CloneVoice() {
     if (!id || recorder.isRecording) return
     setSelectedScriptId(id)
     clearRecordingIfAny()
+  }
+
+  const handleCarouselScroll = (
+    event: NativeSyntheticEvent<NativeScrollEvent>,
+  ) => {
+    const index = Math.round(event.nativeEvent.contentOffset.x / snapInterval)
+    const clamped = Math.max(0, Math.min(scripts.length, index))
+    const id = clamped < scripts.length ? scripts[clamped].id : CUSTOM_SCRIPT_ID
+    if (id !== activeScriptId) handleScriptChange(id)
   }
 
   const handleCustomScriptChange = (text: string) => {
@@ -216,10 +227,15 @@ export default function CloneVoice() {
     <ScrollView style={{ backgroundColor: theme.background }}>
       <View style={styles.container}>
         <ScrollView
+          ref={carouselRef}
           horizontal
+          scrollEnabled={!recorder.isRecording}
           showsHorizontalScrollIndicator={false}
           decelerationRate="fast"
           snapToInterval={snapInterval}
+          scrollEventThrottle={16}
+          onScroll={handleCarouselScroll}
+          onMomentumScrollEnd={handleCarouselScroll}
           style={styles.carousel}
           contentContainerStyle={[
             styles.carouselContent,
@@ -229,9 +245,8 @@ export default function CloneVoice() {
           {scripts.map((script) => {
             const selected = activeScriptId === script.id
             return (
-              <Pressable
+              <View
                 key={script.id}
-                onPress={() => handleScriptChange(script.id)}
                 style={[
                   styles.scriptCard,
                   {
@@ -243,11 +258,10 @@ export default function CloneVoice() {
               >
                 <Text style={styles.scriptTitle}>{script.title}</Text>
                 <Text style={styles.scriptText}>{script.text}</Text>
-              </Pressable>
+              </View>
             )
           })}
-          <Pressable
-            onPress={() => handleScriptChange(CUSTOM_SCRIPT_ID)}
+          <View
             style={[
               styles.scriptCard,
               {
@@ -264,7 +278,14 @@ export default function CloneVoice() {
             <TextInput
               value={customScript}
               onChangeText={handleCustomScriptChange}
-              onFocus={() => handleScriptChange(CUSTOM_SCRIPT_ID)}
+              onFocus={() => {
+                if (!recorder.isRecording) {
+                  carouselRef.current?.scrollTo({
+                    x: scripts.length * snapInterval,
+                    animated: true,
+                  })
+                }
+              }}
               editable={!recorder.isRecording}
               placeholder="Type the text you will read aloud..."
               placeholderTextColor={theme.outline}
@@ -278,7 +299,7 @@ export default function CloneVoice() {
                 },
               ]}
             />
-          </Pressable>
+          </View>
         </ScrollView>
         <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
           Select a script, or write your own, then record yourself reading it
