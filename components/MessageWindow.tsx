@@ -18,7 +18,7 @@ import {
 import { useRef, useState } from "react"
 import { Platform, ScrollView, View } from "react-native"
 import Toast from "react-native-toast-message"
-import { useSpeak } from "../stores/audio"
+import { useSpeak } from "./AudioProvider"
 import {
   useEditMode,
   useMessageButtons,

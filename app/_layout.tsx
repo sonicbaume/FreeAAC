@@ -10,7 +10,7 @@ import { Platform, StyleSheet, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import Toast from "react-native-toast-message"
-import AudioController from "../components/AudioController"
+import { AudioProvider } from "../components/AudioProvider"
 import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
 import { useDefaultBoardId } from "../stores/prefs"
@@ -83,86 +83,87 @@ export default function RootLayout() {
           <SafeAreaProvider>
             <TrueSheetProvider>
               <GestureHandlerRootView>
-                <Stack
-                  screenOptions={{
-                    contentStyle: { backgroundColor: theme.surface },
-                    headerShown: false,
-                    animation: "simple_push",
-                    headerBackButtonDisplayMode: "minimal",
-                  }}
-                >
-                  <Stack.Screen
-                    name="index"
-                    options={{
-                      headerShown: true,
-                      headerStyle: styles.header,
-                      headerTintColor: theme.onSurface,
-                      headerTitle: "FreeAAC",
-                      headerLeft: () => (
-                        <View style={styles.headerLeft}>
-                          <Image
-                            source={assets?.at(0)}
-                            style={{
-                              width: ICON_SIZE.xl,
-                              height: ICON_SIZE.xl,
-                            }}
-                          />
-                        </View>
-                      ),
-                      headerRight: () => (
-                        <View style={styles.headerRight}>
-                          <SettingsButton />
-                        </View>
-                      ),
+                <AudioProvider>
+                  <Stack
+                    screenOptions={{
+                      contentStyle: { backgroundColor: theme.surface },
+                      headerShown: false,
+                      animation: "simple_push",
+                      headerBackButtonDisplayMode: "minimal",
                     }}
-                  />
-                  <Stack.Screen
-                    name="[boardId]/[pageId]/index"
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="settings"
-                    options={{
-                      headerShown: true,
-                      headerTitle: "Settings",
-                      headerStyle: styles.header,
-                      headerTintColor: theme.onSurface,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="templates"
-                    options={{
-                      headerShown: true,
-                      headerTitle: "Templates",
-                      headerStyle: styles.header,
-                      headerTintColor: theme.onSurface,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="privacy"
-                    options={{
-                      headerShown: true,
-                      headerTitle: "Privacy policy",
-                      headerStyle: styles.header,
-                      headerTintColor: theme.onSurface,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="create"
-                    options={{
-                      headerShown: true,
-                      headerTitle: "Create board",
-                      headerStyle: styles.header,
-                      headerTintColor: theme.onSurface,
-                    }}
-                  />
-                </Stack>
+                  >
+                    <Stack.Screen
+                      name="index"
+                      options={{
+                        headerShown: true,
+                        headerStyle: styles.header,
+                        headerTintColor: theme.onSurface,
+                        headerTitle: "FreeAAC",
+                        headerLeft: () => (
+                          <View style={styles.headerLeft}>
+                            <Image
+                              source={assets?.at(0)}
+                              style={{
+                                width: ICON_SIZE.xl,
+                                height: ICON_SIZE.xl,
+                              }}
+                            />
+                          </View>
+                        ),
+                        headerRight: () => (
+                          <View style={styles.headerRight}>
+                            <SettingsButton />
+                          </View>
+                        ),
+                      }}
+                    />
+                    <Stack.Screen
+                      name="[boardId]/[pageId]/index"
+                      options={{ headerShown: false }}
+                    />
+                    <Stack.Screen
+                      name="settings"
+                      options={{
+                        headerShown: true,
+                        headerTitle: "Settings",
+                        headerStyle: styles.header,
+                        headerTintColor: theme.onSurface,
+                      }}
+                    />
+                    <Stack.Screen
+                      name="templates"
+                      options={{
+                        headerShown: true,
+                        headerTitle: "Templates",
+                        headerStyle: styles.header,
+                        headerTintColor: theme.onSurface,
+                      }}
+                    />
+                    <Stack.Screen
+                      name="privacy"
+                      options={{
+                        headerShown: true,
+                        headerTitle: "Privacy policy",
+                        headerStyle: styles.header,
+                        headerTintColor: theme.onSurface,
+                      }}
+                    />
+                    <Stack.Screen
+                      name="create"
+                      options={{
+                        headerShown: true,
+                        headerTitle: "Create board",
+                        headerStyle: styles.header,
+                        headerTintColor: theme.onSurface,
+                      }}
+                    />
+                  </Stack>
+                </AudioProvider>
               </GestureHandlerRootView>
             </TrueSheetProvider>
           </SafeAreaProvider>
         </ThemeContext>
       </QueryClientProvider>
-      <AudioController />
       <Toast position="bottom" />
       <InstallServiceWorker />
     </Head.Provider>

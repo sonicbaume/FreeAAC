@@ -1,4 +1,4 @@
-import { useTtsStatus } from "@/stores/audio"
+import { useTtsStatus } from "@/components/AudioProvider"
 import { useSpeechOptions } from "@/stores/prefs"
 import { ICON_SIZE, useTheme } from "@/utils/theme"
 import { LucideIcon, Volume2 } from "lucide-react-native"

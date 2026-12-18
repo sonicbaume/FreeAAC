@@ -28,7 +28,7 @@ import LinkButton from "../components/Settings/LinkButton"
 import PreviewButton from "../components/Settings/PreviewButton"
 import TtsStatus from "../components/Settings/TtsStatus"
 import { Text } from "../components/Styled"
-import { useSpeak } from "../stores/audio"
+import { useSpeak } from "../components/AudioProvider"
 import { useHistory, usePagesetActions, useShouldLog } from "../stores/boards"
 import {
   ButtonViewOption,

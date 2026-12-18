@@ -13,7 +13,7 @@ import { useLocalSearchParams } from "expo-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { LayoutChangeEvent, LayoutRectangle, View } from "react-native"
 import { EditTile } from "../../app/[boardId]"
-import { useSpeak } from "../../stores/audio"
+import { useSpeak } from "../AudioProvider"
 import { useBoards, useEditMode, usePagesetActions } from "../../stores/boards"
 import {
   useGoHomeOnPress,

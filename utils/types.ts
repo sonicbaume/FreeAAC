@@ -8,6 +8,12 @@ export type TtsChunk = {
   playbackRate?: number
 }
 
+export type EncodeVoice = (
+  audio: Float32Array,
+  transcript: string,
+  language: string,
+) => Promise<EncodedVoice>
+
 export interface ExecuTorchTtsModel {
   error: Error | undefined
   isReady: boolean
@@ -17,11 +23,7 @@ export interface ExecuTorchTtsModel {
   sampleRate?: number
   synthesize?: (text: string, speed: number) => AsyncGenerator<TtsChunk>
   synthesizeStop?: () => void
-  encodeVoice?: (
-    audio: Float32Array,
-    transcript: string,
-    language: string,
-  ) => Promise<EncodedVoice>
+  encodeVoice?: EncodeVoice
 }
 
 type DataOnly<T> = Pick<

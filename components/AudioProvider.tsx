@@ -1,6 +1,14 @@
 import * as Speech from "expo-speech"
 import { SpeechOptions } from "expo-speech"
-import { useCallback, useEffect, useRef } from "react"
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react"
 import { Platform } from "react-native"
 import {
   AudioBuffer,
@@ -8,11 +16,10 @@ import {
   AudioContext,
   AudioManager,
 } from "react-native-audio-api"
-import { useAudioActions } from "../stores/audio"
 import { useSpeechOptions } from "../stores/prefs"
 import { handleError } from "../utils/error"
 import { useTts } from "../utils/tts"
-import { TtsChunk } from "../utils/types"
+import { EncodeVoice, TtsChunk } from "../utils/types"
 
 /**
  * Converts an audio vector (Float32Array) to an AudioBuffer for playback
@@ -38,21 +45,28 @@ const createAudioBufferFromVector = (
   return audioBuffer
 }
 
-export default function AudioController() {
+export interface TtsStatus {
+  isReady: boolean
+  downloadProgress: number
+}
+
+interface AudioContextValue {
+  speak: (text: string, options?: Partial<SpeechOptions>) => Promise<void>
+  ttsStatus: TtsStatus
+  encodeVoice: EncodeVoice | undefined
+}
+
+const AudioPlaybackContext = createContext<AudioContextValue | null>(null)
+
+export function AudioProvider({ children }: { children: ReactNode }) {
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<AudioBufferSourceNode>(null)
   const onNextResolveRef = useRef<(() => void) | null>(null)
   const runIdRef = useRef(0)
   const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
-  const { setSpeak, setTtsStatus, setEncodeVoice } = useAudioActions()
 
   const model = useTts(speechOptions)
-  useEffect(() => {
-    if (!model) return
-    const { isReady, downloadProgress } = model
-    setTtsStatus({ isReady, downloadProgress })
-  }, [model, setTtsStatus])
 
   const cancelPlayback = useCallback(() => {
     runIdRef.current += 1
@@ -67,12 +81,6 @@ export default function AudioController() {
     }
     sourceRef.current = null
   }, [])
-
-  const encodeVoice = model?.encodeVoice
-  useEffect(() => {
-    setEncodeVoice(encodeVoice)
-    return () => setEncodeVoice(undefined)
-  }, [encodeVoice, setEncodeVoice])
 
   const modelReady = model?.isReady ?? false
   useEffect(() => {
@@ -165,7 +173,20 @@ export default function AudioController() {
     [speechOptions, model, cancelPlayback],
   )
 
-  useEffect(() => setSpeak(speak), [setSpeak, speak])
+  const ttsStatus = useMemo<TtsStatus>(
+    () => ({
+      isReady: model?.isReady ?? false,
+      downloadProgress: model?.downloadProgress ?? 0,
+    }),
+    [model?.isReady, model?.downloadProgress],
+  )
+
+  const encodeVoice = model?.encodeVoice
+
+  const value = useMemo<AudioContextValue>(
+    () => ({ speak, ttsStatus, encodeVoice }),
+    [speak, ttsStatus, encodeVoice],
+  )
 
   const sampleRate = model?.sampleRate ?? 24000
 
@@ -197,5 +218,21 @@ export default function AudioController() {
     }
   }, [sampleRate, cancelPlayback])
 
-  return null
+  return (
+    <AudioPlaybackContext.Provider value={value}>
+      {children}
+    </AudioPlaybackContext.Provider>
+  )
 }
+
+const useAudio = () => {
+  const context = useContext(AudioPlaybackContext)
+  if (!context) {
+    throw new Error("useAudio must be used within an AudioProvider")
+  }
+  return context
+}
+
+export const useSpeak = () => useAudio().speak
+export const useTtsStatus = () => useAudio().ttsStatus
+export const useEncodeVoice = () => useAudio().encodeVoice
