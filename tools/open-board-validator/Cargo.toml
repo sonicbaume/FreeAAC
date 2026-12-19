@@ -1,9 +1,10 @@
 [package]
-name = "obf-validator"
+name = "open-board-validator"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
 open_board_format = "=0.2.0"
+open_board_logging = "=0.1.0"
 serde_json = "1.0"

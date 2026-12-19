@@ -1,8 +1,6 @@
 import { AACSemanticIntent } from "@willwade/aac-processors/browser"
-import { spawnSync } from "child_process"
-import * as fs from "fs"
-import * as os from "os"
 import * as path from "path"
+import { expectValid, validateFiles } from "../../test/validator"
 import { generateNewBoard, generateNewButton, generateNewPage } from "../boards"
 import { exportBoard, saveBoard, saveBoardPage } from "../file"
 import * as io from "../io"
@@ -84,76 +82,6 @@ const mockIo = io as unknown as {
   __files: Map<string, Uint8Array>
   __exportedFiles: Map<string, Uint8Array>
   __reset: () => void
-}
-
-const VALIDATOR_DIR = path.resolve(__dirname, "../../tools/obf-validator")
-const VALIDATOR_BIN = path.join(VALIDATOR_DIR, "target/release/obf-validator")
-
-const ensureValidator = () => {
-  if (fs.existsSync(VALIDATOR_BIN)) return
-  const homeCargo = path.join(os.homedir(), ".cargo/bin/cargo")
-  const cargo =
-    process.env.CARGO ?? (fs.existsSync(homeCargo) ? homeCargo : "cargo")
-  const result = spawnSync(
-    cargo,
-    [
-      "build",
-      "--release",
-      "--quiet",
-      "--manifest-path",
-      path.join(VALIDATOR_DIR, "Cargo.toml"),
-    ],
-    { encoding: "utf-8" },
-  )
-  if (result.status !== 0) {
-    throw new Error(
-      `Failed to build OBF validator with ${cargo}: ${result.error ?? result.stderr}`,
-    )
-  }
-}
-
-type ValidationIssue = {
-  severity: "error" | "warning"
-  path: string
-  message: string
-}
-
-type ValidationReport = {
-  path: string
-  valid: boolean
-  error?: string
-  issues: ValidationIssue[]
-}
-
-const validateFiles = (entries: [string, Uint8Array][]) => {
-  ensureValidator()
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "freeaac-obf-"))
-  try {
-    const paths = entries.map(([name, data]) => {
-      const filePath = path.join(dir, name)
-      fs.writeFileSync(filePath, data)
-      return filePath
-    })
-    const result = spawnSync(VALIDATOR_BIN, paths, { encoding: "utf-8" })
-    if (result.status !== 0) {
-      throw new Error(
-        `OBF validator failed (${result.status}): ${result.error ?? result.stderr}`,
-      )
-    }
-    return JSON.parse(result.stdout) as ValidationReport[]
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
-  }
-}
-
-const expectValid = (report: ValidationReport) => {
-  const errors = report.issues.filter((issue) => issue.severity === "error")
-  expect({ path: report.path, error: report.error, errors }).toEqual({
-    path: report.path,
-    error: undefined,
-    errors: [],
-  })
-  expect(report.valid).toBe(true)
 }
 
 const hideWindow = async <T>(fn: () => Promise<T>): Promise<T> => {

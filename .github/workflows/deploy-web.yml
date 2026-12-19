@@ -18,14 +18,14 @@ jobs:
       - name: 🦀 Setup Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: 🦀 Cache OBF validator build
+      - name: 🦀 Cache open board validator build
         uses: actions/cache@v4
         with:
-          path: tools/obf-validator/target
-          key: obf-validator-${{ hashFiles('tools/obf-validator/Cargo.lock', 'tools/obf-validator/Cargo.toml', 'tools/obf-validator/src/main.rs') }}
+          path: tools/open-board-validator/target
+          key: open-board-validator-${{ hashFiles('tools/open-board-validator/Cargo.lock', 'tools/open-board-validator/Cargo.toml', 'tools/open-board-validator/src/main.rs') }}
 
-      - name: 🦀 Build OBF validator
-        run: cargo build --release --manifest-path tools/obf-validator/Cargo.toml
+      - name: 🦀 Build open board validator
+        run: cargo build --release --manifest-path tools/open-board-validator/Cargo.toml
 
       - name: Build static files
         id: build
