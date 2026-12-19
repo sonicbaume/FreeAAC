@@ -1,4 +1,3 @@
-import en from "../locales/en/common.json"
 import i18n from "./i18n"
 
 export type VoiceCloneScript = {
@@ -10,13 +9,23 @@ export type VoiceCloneScript = {
 export const CUSTOM_SCRIPT_ID = "custom"
 export const MAX_SCRIPT_CHARS = 500
 
-export const voiceCloneScripts: VoiceCloneScript[] = en.voiceCloneScripts
+const CLONE_SCRIPTS_NS = "clone-scripts"
+
+const loadVoiceCloneScripts = (): VoiceCloneScript[] => {
+  const scripts = i18n.t("scripts", {
+    ns: CLONE_SCRIPTS_NS,
+    returnObjects: true,
+  })
+  return Array.isArray(scripts) ? (scripts as VoiceCloneScript[]) : []
+}
+
+export const voiceCloneScripts: VoiceCloneScript[] = loadVoiceCloneScripts()
 
 export const getVoiceCloneScripts = (language: string) =>
-  voiceCloneScripts.filter((script) => script.language === language)
+  loadVoiceCloneScripts().filter((script) => script.language === language)
 
 export const getVoiceCloneScript = (id: string) =>
-  voiceCloneScripts.find((script) => script.id === id)
+  loadVoiceCloneScripts().find((script) => script.id === id)
 
 export const validateScriptText = (text: string): string | undefined => {
   const trimmed = text.trim()

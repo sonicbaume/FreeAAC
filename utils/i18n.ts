@@ -1,6 +1,7 @@
 import { getLocales } from "expo-localization"
 import { createInstance } from "i18next"
 import { initReactI18next } from "react-i18next"
+import enCloneScripts from "../locales/en/clone-scripts.json"
 import en from "../locales/en/common.json"
 import { usePrefsStore } from "../stores/prefs"
 
@@ -37,13 +38,16 @@ const i18n = createInstance()
 
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { common: en },
+    en: {
+      common: en,
+      "clone-scripts": enCloneScripts,
+    },
   },
   lng: initialLanguage,
   fallbackLng: fallbackLanguage,
   initAsync: false,
   defaultNS: "common",
-  ns: ["common"],
+  ns: ["common", "clone-scripts"],
   interpolation: { escapeValue: false },
   returnNull: false,
 })
