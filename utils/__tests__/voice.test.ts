@@ -12,6 +12,7 @@ import {
   getVoiceCloneScripts,
   MAX_SCRIPT_CHARS,
   validateScriptText,
+  voiceCloneScriptLanguages,
   voiceCloneScripts,
 } from "../voiceCloneScripts"
 
@@ -154,9 +155,12 @@ describe("normalizeAudio", () => {
 
 describe("voiceCloneScripts", () => {
   it("covers all 7 Reverb languages", () => {
-    expect(new Set(voiceCloneScripts.map((script) => script.language))).toEqual(
+    expect(new Set(voiceCloneScriptLanguages)).toEqual(
       new Set(["de", "en", "es", "fr", "it", "pl", "pt"]),
     )
+    for (const language of voiceCloneScriptLanguages) {
+      expect(getVoiceCloneScripts(language).length).toBeGreaterThan(0)
+    }
   })
 
   it("has unique ids and non-empty scripts within the character limit", () => {
@@ -170,10 +174,10 @@ describe("voiceCloneScripts", () => {
 
   it("filters scripts by language and looks up by id", () => {
     expect(getVoiceCloneScripts("en").length).toBeGreaterThanOrEqual(2)
-    expect(getVoiceCloneScripts("de").every((s) => s.language === "de")).toBe(
-      true,
-    )
-    expect(getVoiceCloneScript("en-1")?.language).toBe("en")
+    expect(
+      getVoiceCloneScripts("de").every((s) => s.id.startsWith("de-")),
+    ).toBe(true)
+    expect(getVoiceCloneScript("en-1")?.text).toBeTruthy()
     expect(getVoiceCloneScript("missing")).toBeUndefined()
   })
 
