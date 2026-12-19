@@ -1,5 +1,6 @@
 import { getLocales } from "expo-localization"
 import { SpeechOptions as ExpoSpeechOptions } from "expo-speech"
+import { Platform } from "react-native"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import {
@@ -135,7 +136,15 @@ export const usePrefsStore = create<PrefsState>()(
         setDefaultBoardId: (defaultBoardId: string | undefined) =>
           set({ defaultBoardId }),
         importPrefs: (prefs: unknown) => {
-          const nextPrefs = prefs as Partial<Omit<PrefsState, "actions">>
+          const nextPrefs = {
+            ...(prefs as Partial<Omit<PrefsState, "actions">>),
+          }
+          if (Platform.OS === "web" && nextPrefs.speechOptions) {
+            nextPrefs.speechOptions = {
+              ...nextPrefs.speechOptions,
+              engine: "device",
+            }
+          }
           set(nextPrefs)
           if ("language" in nextPrefs) applyLanguage(nextPrefs.language)
         },

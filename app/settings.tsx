@@ -19,7 +19,7 @@ import {
 } from "lucide-react-native"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Platform, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
 import Toast from "react-native-toast-message"
 import { useSpeak } from "../components/AudioProvider"
 import DialogConfirm from "../components/DialogConfirm"
@@ -255,12 +255,6 @@ export default function Settings() {
   }
   const introduceRate = () => speak(getRatePreviewText(selectedLanguage()))
   const introducePitch = () => speak(t("settings.pitch.preview"))
-
-  useEffect(() => {
-    if (Platform.OS === "web" && speechOptions.engine !== "device") {
-      setSpeechOptions({ engine: "device" })
-    }
-  }, [speechOptions.engine, setSpeechOptions])
 
   useEffect(() => {
     ;(async () => {
