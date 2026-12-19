@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { TextInput, View } from "react-native"
 import {
   colValues,
@@ -18,12 +19,13 @@ export default function PageAdd({
   defaultName: string
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const [rows, setRows] = useState(defaultRowValue)
   const [cols, setCols] = useState(defaultColValue)
   const [name, setName] = useState(defaultName)
   return (
     <>
-      <Text>Name</Text>
+      <Text>{t("pages.name")}</Text>
       <TextInput
         value={name}
         onChangeText={setName}
@@ -37,7 +39,7 @@ export default function PageAdd({
       />
       <View style={{ display: "flex", flexDirection: "row", gap: GAP.lg }}>
         <View style={{ flex: 1, gap: GAP.md }}>
-          <Text>Rows</Text>
+          <Text>{t("pages.rows")}</Text>
           <SheetPicker
             items={rowValues}
             value={rows}
@@ -45,7 +47,7 @@ export default function PageAdd({
           />
         </View>
         <View style={{ flex: 1, gap: GAP.md }}>
-          <Text>Cols</Text>
+          <Text>{t("pages.cols")}</Text>
           <SheetPicker
             items={colValues}
             value={cols}
@@ -58,7 +60,7 @@ export default function PageAdd({
         onPress={() => onPress(name, parseInt(rows), parseInt(cols))}
         style={{ marginTop: GAP.lg }}
       >
-        <Text style={{ color: theme.onPrimary }}>Create</Text>
+        <Text style={{ color: theme.onPrimary }}>{t("common.create")}</Text>
       </Button>
     </>
   )

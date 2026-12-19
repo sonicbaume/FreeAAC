@@ -8111,6 +8111,7 @@ __metadata:
     expo-system-ui: "npm:~57.0.4"
     expo-web-browser: "npm:~57.0.3"
     globals: "npm:^17.4.0"
+    i18next: "npm:^27.2.15"
     jest: "npm:^29.7.0"
     jest-expo: "npm:~57.0.3"
     jiti: "npm:^2.6.1"
@@ -8119,6 +8120,7 @@ __metadata:
     prettier: "npm:3.8.1"
     react: "npm:19.2.3"
     react-dom: "npm:19.2.3"
+    react-i18next: "npm:^18.0.3"
     react-native: "npm:0.86.3"
     react-native-audio-api: "npm:^1.0.2"
     react-native-blob-util: "npm:^0.25.3"
@@ -8667,6 +8669,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"html-parse-stringify@npm:^4.0.1":
+  version: 4.0.1
+  resolution: "html-parse-stringify@npm:4.0.1"
+  checksum: 10c0/8d7267acbc8b70a50096176e28ba491af89fb31613b6a062bce4b8201b2703fd652bedfbe0db6efe90145379c89524a3319b1b58b8c96a72779b0f49e4c2c180
+  languageName: node
+  linkType: hard
+
 "http-errors@npm:~2.0.1":
   version: 2.0.1
   resolution: "http-errors@npm:2.0.1"
@@ -8715,6 +8724,18 @@ __metadata:
   version: 2.1.0
   resolution: "human-signals@npm:2.1.0"
   checksum: 10c0/695edb3edfcfe9c8b52a76926cd31b36978782062c0ed9b1192b36bebc75c4c87c82e178dfcb0ed0fc27ca59d434198aac0bd0be18f5781ded775604db22304a
+  languageName: node
+  linkType: hard
+
+"i18next@npm:^27.2.15":
+  version: 27.2.15
+  resolution: "i18next@npm:27.2.15"
+  peerDependencies:
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/07ec909db84b1d38efab0e8f7f744c0f128b2d74830dc03bb9670ac4985802451b1c65cefd9dd40b58ddfdb0e1e2fffe39e3049f279a84ac72a34b57a52c5397
   languageName: node
   linkType: hard
 
@@ -12234,6 +12255,25 @@ __metadata:
   peerDependencies:
     react: ">=17.0.0"
   checksum: 10c0/8f51257c261bfefff86f618e958683536248f708019632d309ee5ebdd52f25d3c130660d06fb6f0f4fdef79f00f8ec7177233a872c2321f7d46b7e77ccc522a1
+  languageName: node
+  linkType: hard
+
+"react-i18next@npm:^18.0.3":
+  version: 18.0.3
+  resolution: "react-i18next@npm:18.0.3"
+  dependencies:
+    html-parse-stringify: "npm:^4.0.1"
+  peerDependencies:
+    "@types/react": "*"
+    i18next: ">= 27.0.1"
+    react: ">= 18.0.0"
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10c0/69814ea0554b1aff2ef4fb105e965d9e81cfec069394bd0925004f0efbb746e498eb65988a741f9fff628ab0a9ca0c39969607837ed4370d640a51a84c34ce93
   languageName: node
   linkType: hard
 

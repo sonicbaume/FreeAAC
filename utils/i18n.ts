@@ -1,0 +1,51 @@
+import { getLocales } from "expo-localization"
+import { createInstance } from "i18next"
+import { initReactI18next } from "react-i18next"
+import en from "../locales/en/common.json"
+import { usePrefsStore } from "../stores/prefs"
+
+export const supportedLanguages = [{ code: "en", label: "English" }] as const
+
+export type LanguageCode = (typeof supportedLanguages)[number]["code"]
+
+export const fallbackLanguage: LanguageCode = "en"
+
+export const getDeviceLanguage = (): string => {
+  const locales = getLocales()
+  for (const locale of locales) {
+    const candidates = [locale.languageTag, locale.languageCode].filter(
+      (candidate): candidate is string => Boolean(candidate),
+    )
+    for (const candidate of candidates) {
+      const normalized = candidate.toLowerCase()
+      const match = supportedLanguages.find(
+        (language) =>
+          normalized === language.code ||
+          normalized.startsWith(`${language.code}-`) ||
+          normalized.startsWith(`${language.code}_`),
+      )
+      if (match) return match.code
+    }
+  }
+  return fallbackLanguage
+}
+
+const initialLanguage =
+  usePrefsStore.getState().language ?? getDeviceLanguage()
+
+const i18n = createInstance()
+
+void i18n.use(initReactI18next).init({
+  resources: {
+    en: { common: en },
+  },
+  lng: initialLanguage,
+  fallbackLng: fallbackLanguage,
+  initAsync: false,
+  defaultNS: "common",
+  ns: ["common"],
+  interpolation: { escapeValue: false },
+  returnNull: false,
+})
+
+export default i18n

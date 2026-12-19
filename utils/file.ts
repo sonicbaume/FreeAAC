@@ -20,6 +20,7 @@ import { nanoid } from "nanoid/non-secure"
 import { PageItem } from "../stores/boards"
 import { ImageFormat, usePrefsStore } from "../stores/prefs"
 import { preloadTreeImages } from "./cache"
+import i18n from "./i18n"
 import { appName, RESIZE_COMPRESS } from "./consts"
 import {
   getFileFromDocument,
@@ -123,7 +124,7 @@ export const getFileType = (ext: string): { mimeType: string; UTI: string } => {
     case "plist":
       return { mimeType: "application/x-plist", UTI: "com.apple.property-list" }
     default:
-      throw new Error(`Unknown file extension: ${ext}`)
+      throw new Error(i18n.t("errors.unknownFileExtension", { ext }))
   }
 }
 
@@ -141,13 +142,14 @@ const processImportedBoard = async (
   await saveBoard(id, tree)
 
   const manifest = await loadManifest(id)
-  if (!manifest.root) throw new Error("No root page in manifest")
-  const name = tree.metadata?.name ?? "Untitled board"
+  if (!manifest.root) throw new Error(i18n.t("errors.noRootPageInManifest"))
+  const name = tree.metadata?.name ?? i18n.t("boards.untitledBoard")
   const rootPageTree = await loadPage(id, manifest.root)
   const rootPage = rootPageTree.id
 
   const pages = Object.entries<BoardPage>(tree.pages).map(([id, page]) => {
-    if (!manifest.paths?.boards) throw new Error("No boards in manifest")
+    if (!manifest.paths?.boards)
+      throw new Error(i18n.t("errors.couldNotFindBoardsInManifest"))
     return {
       id,
       name: page.name,
@@ -247,7 +249,7 @@ export const selectImage = async (
   const { resizeImages, imageFormat, imageMaxLength } = usePrefsStore.getState()
 
   if (!resizeImages) {
-    if (!file.base64) throw new Error("Could not read file data")
+    if (!file.base64) throw new Error(i18n.t("errors.couldNotReadFileData"))
     const data = `data:${file.mimeType};base64,` + file.base64
     return {
       content_type: file.mimeType,
@@ -277,7 +279,7 @@ export const selectImage = async (
     compress: RESIZE_COMPRESS,
     format: format.saveFormat,
   })
-  if (!imageResult.base64) throw new Error("Could not read image data")
+  if (!imageResult.base64) throw new Error(i18n.t("errors.couldNotReadFileData"))
 
   const data = `data:${format.mimeType};base64,` + imageResult.base64
   return {
@@ -293,10 +295,10 @@ export const selectImage = async (
 export const loadManifest = async (id: string): Promise<ObfManifest> => {
   const data = await fileAdapter.readTextFromInput(`${id}/manifest.json`)
   const manifest = JSON.parse(data) as ObfManifest
-  if (!manifest.root) throw new Error("Could not find root in manifest")
-  if (!manifest.paths) throw new Error("Could not find paths in manifest")
+  if (!manifest.root) throw new Error(i18n.t("errors.couldNotFindRootInManifest"))
+  if (!manifest.paths) throw new Error(i18n.t("errors.couldNotFindPathsInManifest"))
   if (!manifest.paths.boards)
-    throw new Error("Could not find boards in manifest")
+    throw new Error(i18n.t("errors.couldNotFindBoardsInManifest"))
   return manifest
 }
 
@@ -307,9 +309,9 @@ export const saveManifest = async (id: string, manifest: ObfManifest) => {
 export const saveRootPageId = async (boardId: string, pageId: string) => {
   const manifest = await loadManifest(boardId)
   if (!manifest.paths?.boards)
-    throw new Error("Could not load manifest - no boards listed")
+    throw new Error(i18n.t("errors.couldNotLoadManifestNoBoards"))
   if (!manifest.paths?.boards[pageId])
-    throw new Error("Could not find page in manifest")
+    throw new Error(i18n.t("errors.couldNotFindPageInManifest"))
   manifest.root = pageId
   await saveManifest(boardId, manifest)
 }
@@ -324,7 +326,7 @@ export const loadPage = async (
   const processor = new ObfProcessor({ fileAdapter })
   const tree = await processor.loadIntoTree(`${boardId}/${path}`)
   const id = pageId ?? tree.rootId
-  if (!id) throw new Error("No root page found")
+  if (!id) throw new Error(i18n.t("errors.noRootPageFound"))
   cachedPages[`${boardId}/${pageId}`] = tree.pages[id]
   return tree.pages[id]
 }

@@ -3,6 +3,7 @@ import { Directory, File, Paths } from "expo-file-system"
 import { shareAsync } from "expo-sharing"
 import { nanoid } from "nanoid/non-secure"
 import { getFileExt, getFileType } from "./file"
+import i18n from "./i18n"
 
 export const pathExists = async (path: string): Promise<boolean> => {
   return Paths.info(Paths.join(Paths.document, path)).exists
@@ -49,7 +50,7 @@ export const mkTempDir = async (prefix: string): Promise<string> => {
 
 export const getFileFromDocument = (asset: DocumentPickerAsset): File => {
   const file = new File(asset.uri)
-  if (!file) throw new Error("Could not read file")
+  if (!file) throw new Error(i18n.t("errors.couldNotReadFile"))
   return file
 }
 

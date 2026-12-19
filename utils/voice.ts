@@ -1,3 +1,5 @@
+import i18n from "./i18n"
+
 export const REVERB_SAMPLE_RATE = 24000
 export const REVERB_FRAME_RATE = 25
 export const REVERB_CODEBOOKS = 8
@@ -77,19 +79,20 @@ export const serializeVoice = (
     voice.codes.length === 0 ||
     voice.codes.length % REVERB_CODEBOOKS !== 0
   ) {
-    throw new Error("Invalid encoded voice codes")
+    throw new Error(i18n.t("errors.invalidEncodedVoiceCodes"))
   }
-  if (!voice.transcript.trim()) throw new Error("Voice transcript is empty")
-  if (!voice.language) throw new Error("Voice language is empty")
+  if (!voice.transcript.trim())
+    throw new Error(i18n.t("errors.voiceTranscriptEmpty"))
+  if (!voice.language) throw new Error(i18n.t("errors.voiceLanguageEmpty"))
   const stored: StoredVoice = {
     id: meta.id,
-    name: meta.name.trim() || "My voice",
+    name: meta.name.trim() || i18n.t("cloneVoice.voiceNamePlaceholder"),
     language: voice.language,
     transcript: voice.transcript,
     codes: Array.from(voice.codes, (code) => {
       const value = Number(code)
       if (!Number.isSafeInteger(value) || value < 0) {
-        throw new Error("Voice codes must be non-negative safe integers")
+        throw new Error(i18n.t("errors.voiceCodesNonNegative"))
       }
       return value
     }),
@@ -98,12 +101,14 @@ export const serializeVoice = (
     : { speechFrames: voice.speechFrames }),
     createdAt: meta.createdAt,
   }
-  if (!isStoredVoice(stored)) throw new Error("Invalid stored voice")
+  if (!isStoredVoice(stored))
+    throw new Error(i18n.t("errors.invalidStoredVoice"))
   return stored
 }
 
 export const deserializeVoice = (voice: StoredVoice): EncodedVoice => {
-  if (!isStoredVoice(voice)) throw new Error("Invalid stored voice")
+  if (!isStoredVoice(voice))
+    throw new Error(i18n.t("errors.invalidStoredVoice"))
   return {
     codes: BigInt64Array.from(voice.codes.map((code) => BigInt(code))),
     transcript: voice.transcript,

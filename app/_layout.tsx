@@ -5,7 +5,8 @@ import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
 import { Stack, useFocusEffect, usePathname, useRouter } from "expo-router"
 import Head from "expo-router/head"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
@@ -14,9 +15,9 @@ import { AudioProvider } from "../components/AudioProvider"
 import FeedbackFab from "../components/FeedbackFab"
 import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
-import { useDefaultBoardId } from "../stores/prefs"
+import { useDefaultBoardId, useLanguage } from "../stores/prefs"
 import { useColorScheme } from "../utils/colorScheme"
-import { appDescription, appName } from "../utils/consts"
+import i18n, { getDeviceLanguage } from "../utils/i18n"
 import { ICON_SIZE, ThemeContext, themes } from "../utils/theme"
 
 export const unstable_settings = {
@@ -24,6 +25,7 @@ export const unstable_settings = {
 }
 
 export default function RootLayout() {
+  const { t } = useTranslation()
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
   const queryClient = new QueryClient()
   const themeId = useColorScheme()
@@ -35,8 +37,14 @@ export default function RootLayout() {
     normalisedPath,
   )
   const defaultBoardId = useDefaultBoardId()
+  const language = useLanguage()
   const [firstLaunch, setFirstLaunch] = useState(true)
   const boards = useBoards()
+
+  useEffect(() => {
+    const nextLanguage = language ?? getDeviceLanguage()
+    if (i18n.language !== nextLanguage) void i18n.changeLanguage(nextLanguage)
+  }, [language])
 
   useFocusEffect(() => {
     const boardExists = boards.some((board) => board.id === defaultBoardId)
@@ -79,8 +87,8 @@ export default function RootLayout() {
     <Head.Provider>
       {Platform.OS === "web" && (
         <Head>
-          <title>{appName}</title>
-          <meta name="description" content={appDescription} />
+          <title>{t("app.name")}</title>
+          <meta name="description" content={t("app.description")} />
           <link rel="manifest" href="/manifest.json" />
         </Head>
       )}
@@ -104,7 +112,7 @@ export default function RootLayout() {
                         headerShown: true,
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
-                        headerTitle: "FreeAAC",
+                        headerTitle: t("app.name"),
                         headerLeft: () => (
                           <View style={styles.headerLeft}>
                             <Image
@@ -131,7 +139,7 @@ export default function RootLayout() {
                       name="settings"
                       options={{
                         headerShown: true,
-                        headerTitle: "Settings",
+                        headerTitle: t("titles.settings"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -140,7 +148,7 @@ export default function RootLayout() {
                       name="templates"
                       options={{
                         headerShown: true,
-                        headerTitle: "Templates",
+                        headerTitle: t("titles.templates"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -149,7 +157,7 @@ export default function RootLayout() {
                       name="privacy"
                       options={{
                         headerShown: true,
-                        headerTitle: "Privacy policy",
+                        headerTitle: t("titles.privacy"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -158,7 +166,7 @@ export default function RootLayout() {
                       name="create"
                       options={{
                         headerShown: true,
-                        headerTitle: "Create board",
+                        headerTitle: t("titles.createBoard"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -167,7 +175,7 @@ export default function RootLayout() {
                       name="clone-voice"
                       options={{
                         headerShown: true,
-                        headerTitle: "Clone voice",
+                        headerTitle: t("titles.cloneVoice"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}

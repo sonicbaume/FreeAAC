@@ -17,6 +17,7 @@ import {
   AudioManager,
 } from "react-native-audio-api"
 import { useSpeechOptions } from "../stores/prefs"
+import i18n from "../utils/i18n"
 import { handleError } from "../utils/error"
 import { useTts } from "../utils/tts"
 import { EncodeVoice, TtsChunk } from "../utils/types"
@@ -228,7 +229,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 const useAudio = () => {
   const context = useContext(AudioPlaybackContext)
   if (!context) {
-    throw new Error("useAudio must be used within an AudioProvider")
+    throw new Error(i18n.t("errors.useAudioOutsideProvider"))
   }
   return context
 }

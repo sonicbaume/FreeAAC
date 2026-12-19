@@ -1,4 +1,5 @@
 import { nanoid } from "nanoid/non-secure"
+import i18n from "./i18n"
 import { TileImage } from "./types"
 
 const symbolApiUrls: Record<SymbolApi, string> = {
@@ -46,7 +47,7 @@ export const searchSymbols = async (text: string): Promise<TileImage[]> => {
       "&limit=50" +
       "&expand=picto.symbolset",
   )
-  if (!response.ok) throw new Error("Failed to fetch symbols")
+  if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
   const data = (await response.json()) as GlobalSymbolsResponse[]
   return data.map((item) => {
     return {

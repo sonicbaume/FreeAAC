@@ -11,6 +11,7 @@ import {
 import { AACButton, AACSemanticIntent } from "@willwade/aac-processors/browser"
 import { useLocalSearchParams } from "expo-router"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { LayoutChangeEvent, LayoutRectangle, View } from "react-native"
 import { EditTile } from "../../app/[boardId]"
 import { useSpeak } from "../AudioProvider"
@@ -64,6 +65,7 @@ export default function Page({
   navigateToPage: (pageId: string) => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const editSheet = useRef<TrueSheet>(null)
   const { boardId, pageId } = useLocalSearchParams()
   const boards = useBoards()
@@ -159,7 +161,7 @@ export default function Page({
         )
         if (!targetPage) {
           console.error("Could not find page ID", targetPage)
-          return handleError("Could not find page ID")
+          return handleError(t("errors.couldNotFindPageId"))
         }
         if (vocaliseLinkButtons)
           speak(button.semanticAction.text ?? button.message)
@@ -180,6 +182,7 @@ export default function Page({
       logButtonPress,
       board?.pages,
       vocaliseLinkButtons,
+      t,
     ],
   )
 

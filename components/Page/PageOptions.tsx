@@ -10,6 +10,7 @@ import {
   Settings,
 } from "lucide-react-native"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
 import { usePagesetActions } from "../../stores/boards"
 import { usePlayOnPress } from "../../stores/prefs"
@@ -28,6 +29,7 @@ export default function PageOptions({
   openPageNav: () => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const { boardId, pageId } = useLocalSearchParams()
   const [showCustomWordDialog, setShowCustomWordDialog] = useState(false)
   const { push } = useRouter()
@@ -72,7 +74,7 @@ export default function PageOptions({
         style={{ padding: PADDING.xl }}
       >
         <SheetItem
-          label="Type word"
+          label={t("pageOptions.typeWord")}
           icon={<Keyboard size={ICON_SIZE.lg} color={theme.onSurface} />}
           onPress={() => {
             if (!pageId) return console.error("Could not find pageId")
@@ -82,7 +84,7 @@ export default function PageOptions({
         />
         {copyMessage && (
           <SheetItem
-            label="Copy to clipboard"
+            label={t("pageOptions.copyToClipboard")}
             icon={<Copy size={ICON_SIZE.lg} color={theme.onSurface} />}
             onPress={() => {
               copyMessage()
@@ -91,7 +93,7 @@ export default function PageOptions({
           />
         )}
         <SheetItem
-          label="Jump to page"
+          label={t("pageOptions.jumpToPage")}
           icon={<Forward size={ICON_SIZE.lg} color={theme.onSurface} />}
           onPress={() => {
             openPageNav()
@@ -100,13 +102,13 @@ export default function PageOptions({
         />
         {Platform.OS === "web" && (
           <SheetItem
-            label="Full screen"
+            label={t("pageOptions.fullScreen")}
             icon={<Fullscreen size={ICON_SIZE.lg} color={theme.onSurface} />}
             onPress={requestFullscreen}
           />
         )}
         <SheetItem
-          label="Edit board"
+          label={t("pageOptions.editBoard")}
           icon={<Pencil size={ICON_SIZE.lg} color={theme.onSurface} />}
           onPress={() => {
             toggleEditMode()
@@ -114,7 +116,7 @@ export default function PageOptions({
           }}
         />
         <SheetItem
-          label="Settings"
+          label={t("pageOptions.settings")}
           icon={<Settings size={ICON_SIZE.lg} color={theme.onSurface} />}
           onPress={() => {
             ref.current?.dismiss()
@@ -126,8 +128,8 @@ export default function PageOptions({
         visible={showCustomWordDialog}
         onCancel={() => setShowCustomWordDialog(false)}
         onConfirm={addCustomWord}
-        message="Please type the word to add"
-        confirmLabel="Add"
+        message={t("pageOptions.typeWordPrompt")}
+        confirmLabel={t("common.add")}
       />
     </>
   )

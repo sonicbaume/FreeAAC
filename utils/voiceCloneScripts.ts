@@ -1,3 +1,5 @@
+import i18n from "./i18n"
+
 export type VoiceCloneScript = {
   id: string
   language: string
@@ -58,9 +60,9 @@ export const getVoiceCloneScript = (id: string) =>
 
 export const validateScriptText = (text: string): string | undefined => {
   const trimmed = text.trim()
-  if (!trimmed) return "Enter or choose a script to read"
+  if (!trimmed) return i18n.t("cloneVoice.scriptEmpty")
   if (trimmed.length > MAX_SCRIPT_CHARS) {
-    return "Script is too long for a 20 second recording"
+    return i18n.t("cloneVoice.scriptTooLong")
   }
   return undefined
 }

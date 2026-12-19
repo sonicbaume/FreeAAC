@@ -18,6 +18,8 @@ import {
   reverbVoiceMetadata,
   supertonicLanguageLabels,
   supertonicVoiceName,
+  translateLanguageName,
+  translateVoiceName,
   type TtsLanguageOption,
   type TtsVoiceOption,
 } from "./ttsLabels"
@@ -59,7 +61,10 @@ const kokoroLanguageEntries = Object.entries(kokoroGroups).map(
 export const kokoroLanguages: TtsLanguageOption[] = kokoroLanguageEntries.map(
   ({ code }) => ({
     code,
-    name: kokoroLanguageLabels[code] ?? formatLanguageName(code),
+    name: translateLanguageName(
+      code,
+      kokoroLanguageLabels[code] ?? formatLanguageName(code),
+    ),
   }),
 )
 
@@ -67,8 +72,10 @@ export const kokoroVoices: TtsVoiceOption[] = kokoroLanguageEntries.flatMap(
   ({ key, code, voices }) =>
     voices.map((identifier) => ({
       identifier,
-      name:
+      name: translateVoiceName(
+        identifier,
         kokoroVoiceMetadata[identifier]?.name ?? formatVoiceName(identifier),
+      ),
       language: code,
       kokoroLanguage: key,
     })),
@@ -83,7 +90,10 @@ export const supertonicVoices: TtsVoiceOption[] =
 export const supertonicLanguages: TtsLanguageOption[] =
   speech.SUPERTONIC_SUPPORTED_LANGUAGES.map((code) => ({
     code,
-    name: supertonicLanguageLabels[code] ?? formatLanguageName(code),
+    name: translateLanguageName(
+      code,
+      supertonicLanguageLabels[code] ?? formatLanguageName(code),
+    ),
   }))
 
 const reverbLanguageCodes = REVERB_LANGUAGES as readonly string[]
@@ -91,7 +101,10 @@ const reverbLanguageCodes = REVERB_LANGUAGES as readonly string[]
 export const reverbVoices: TtsVoiceOption[] = REVERB_DEFAULT_VOICE_NAMES.map(
   (identifier) => ({
     identifier,
-    name: reverbVoiceMetadata[identifier]?.name ?? formatVoiceName(identifier),
+    name: translateVoiceName(
+      identifier,
+      reverbVoiceMetadata[identifier]?.name ?? formatVoiceName(identifier),
+    ),
     language:
       reverbLanguageCodes.find((code) => identifier.startsWith(`${code}_`)) ??
       reverbVoiceMetadata[identifier]?.language,
@@ -101,7 +114,10 @@ export const reverbVoices: TtsVoiceOption[] = REVERB_DEFAULT_VOICE_NAMES.map(
 export const reverbLanguages: TtsLanguageOption[] = REVERB_LANGUAGES.map(
   (code) => ({
     code,
-    name: reverbLanguageLabels[code] ?? formatLanguageName(code),
+    name: translateLanguageName(
+      code,
+      reverbLanguageLabels[code] ?? formatLanguageName(code),
+    ),
   }),
 )
 

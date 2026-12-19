@@ -1,6 +1,7 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { ChevronsUpDown, Trash2 } from "lucide-react-native"
 import { ReactNode, useRef } from "react"
+import { useTranslation } from "react-i18next"
 import { Pressable, ScrollView, StyleSheet, View } from "react-native"
 import {
   FONT_SIZE,
@@ -31,6 +32,7 @@ export default function SheetPicker({
   onChange: (item: Item) => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const ref = useRef<TrueSheet>(null)
   const shouldScroll = items.length > 10
   const item = items.find((i) => i.value === value)
@@ -54,7 +56,7 @@ export default function SheetPicker({
           <Text
             style={{ color: item?.value ? theme.onSurface : theme.outline }}
           >
-            {item?.label ?? "(none)"}
+            {item?.label ?? t("common.none")}
           </Text>
         </View>
         <ChevronsUpDown size={ICON_SIZE.md} color={theme.onSurface} />
@@ -95,7 +97,9 @@ export default function SheetPicker({
                 </Button>
                 <Button
                   variant="ghost"
-                  accessibilityLabel={`Delete ${item.label}`}
+                  accessibilityLabel={t("common.deleteItem", {
+                    item: item.label,
+                  })}
                   onPress={() => {
                     ref.current?.dismiss()
                     item.onDelete?.()

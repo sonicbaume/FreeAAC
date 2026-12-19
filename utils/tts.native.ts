@@ -12,6 +12,7 @@ import {
 } from "react-native-executorch"
 import { useMemo } from "react"
 import { SpeechEngine, SpeechOptions } from "../stores/prefs"
+import i18n from "./i18n"
 import { useVoicesStore } from "../stores/voices"
 import {
   getKokoroLanguageKey,
@@ -200,7 +201,7 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
             engine === "cloned" ? clonedVoice : (
               getReverbVoice(options.voice, reverbLanguage).identifier
             )
-          if (!voice) throw new Error("No cloned voice selected")
+          if (!voice) throw new Error(i18n.t("errors.noClonedVoiceSelected"))
           return withPlaybackRate(
             rawSynthesize(text, {
               voice,
@@ -232,7 +233,7 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
   const error =
     tts.error ??
     (engine === "cloned" && options.voice && !clonedVoice ?
-      new Error("Cloned voice not found")
+      new Error(i18n.t("errors.clonedVoiceNotFound"))
     : undefined)
 
   return {

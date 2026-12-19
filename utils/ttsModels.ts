@@ -9,6 +9,8 @@ import {
   reverbVoiceMetadata,
   supertonicLanguageLabels,
   supertonicVoiceName,
+  translateLanguageName,
+  translateVoiceName,
   type TtsLanguageOption,
   type TtsVoiceOption,
 } from "./ttsLabels"
@@ -31,14 +33,17 @@ export const kokoroVoices: TtsVoiceOption[] = Object.entries(
   kokoroVoiceMetadata,
 ).map(([identifier, { name, language }]) => ({
   identifier,
-  name,
+  name: translateVoiceName(identifier, name),
   language,
   kokoroLanguage: kokoroLanguageKeyFromCode(language),
 }))
 
 export const kokoroLanguages: TtsLanguageOption[] = Object.entries(
   kokoroLanguageLabels,
-).map(([code, name]) => ({ code, name }))
+).map(([code, name]) => ({
+  code,
+  name: translateLanguageName(code, name),
+}))
 
 export const supertonicVoices: TtsVoiceOption[] = [
   "F1",
@@ -55,19 +60,25 @@ export const supertonicVoices: TtsVoiceOption[] = [
 
 export const supertonicLanguages: TtsLanguageOption[] = Object.entries(
   supertonicLanguageLabels,
-).map(([code, name]) => ({ code, name }))
+).map(([code, name]) => ({
+  code,
+  name: translateLanguageName(code, name),
+}))
 
 export const reverbVoices: TtsVoiceOption[] = Object.entries(
   reverbVoiceMetadata,
 ).map(([identifier, { name, language }]) => ({
   identifier,
-  name,
+  name: translateVoiceName(identifier, name),
   language,
 }))
 
 export const reverbLanguages: TtsLanguageOption[] = Object.entries(
   reverbLanguageLabels,
-).map(([code, name]) => ({ code, name }))
+).map(([code, name]) => ({
+  code,
+  name: translateLanguageName(code, name),
+}))
 
 export const defaultKokoroVoice = kokoroVoices[0]
 export const defaultSupertonicVoice = supertonicVoices[0]

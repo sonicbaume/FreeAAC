@@ -1,3 +1,4 @@
+import { getLocales } from "expo-localization"
 import { SpeechOptions as ExpoSpeechOptions } from "expo-speech"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
@@ -35,6 +36,11 @@ export interface SpeechOptions extends ExpoSpeechOptions {
 export const preventExitOptions = [undefined, "hold", "tap"] as const
 export type PreventExitOption = (typeof preventExitOptions)[number]
 
+const getDeviceSpeechLanguage = () => {
+  const locale = getLocales()[0]
+  return locale?.languageTag ?? locale?.languageCode ?? "en-US"
+}
+
 interface PrefsState {
   playOnPress: boolean
   labelLocation: "top" | "bottom"
@@ -54,6 +60,7 @@ interface PrefsState {
   resizeImages: boolean
   imageFormat: ImageFormat
   imageMaxLength: number
+  language: string | undefined
   actions: {
     togglePlayOnPress: () => void
     setMessageWindowLocation: (location: "top" | "bottom") => void
@@ -74,6 +81,7 @@ interface PrefsState {
     toggleResizeImages: () => void
     setImageFormat: (format: ImageFormat) => void
     setImageMaxLength: (maxLength: number) => void
+    setLanguage: (language: string | undefined) => void
   }
 }
 
@@ -88,7 +96,7 @@ export const usePrefsStore = create<PrefsState>()(
         pitch: 1,
         rate: 1,
         voice: undefined,
-        language: undefined,
+        language: getDeviceSpeechLanguage(),
         engine: "device",
       },
       clearMessageOnPlay: false,
@@ -104,6 +112,7 @@ export const usePrefsStore = create<PrefsState>()(
       resizeImages: true,
       imageFormat: "webp",
       imageMaxLength: defaultImageMaxLength,
+      language: undefined,
       actions: {
         togglePlayOnPress: () => set({ playOnPress: !get().playOnPress }),
         setMessageWindowLocation: (location: "top" | "bottom") =>
@@ -133,6 +142,7 @@ export const usePrefsStore = create<PrefsState>()(
         toggleResizeImages: () => set({ resizeImages: !get().resizeImages }),
         setImageFormat: (imageFormat: ImageFormat) => set({ imageFormat }),
         setImageMaxLength: (imageMaxLength: number) => set({ imageMaxLength }),
+        setLanguage: (language: string | undefined) => set({ language }),
       },
     }),
     {
@@ -142,6 +152,22 @@ export const usePrefsStore = create<PrefsState>()(
         Object.fromEntries(
           Object.entries(state).filter(([key]) => !["actions"].includes(key)),
         ),
+      merge: (persisted, current) => {
+        const persistedState = (persisted ?? {}) as Partial<PrefsState>
+        const speechOptions = {
+          ...current.speechOptions,
+          ...persistedState.speechOptions,
+        }
+        if (!speechOptions.language) {
+          speechOptions.language = getDeviceSpeechLanguage()
+        }
+        return {
+          ...current,
+          ...persistedState,
+          speechOptions,
+          actions: current.actions,
+        }
+      },
     },
   ),
 )
@@ -168,4 +194,5 @@ export const useVocaliseLinkButtons = () =>
 export const useResizeImages = () => usePrefsStore((s) => s.resizeImages)
 export const useImageFormat = () => usePrefsStore((s) => s.imageFormat)
 export const useImageMaxLength = () => usePrefsStore((s) => s.imageMaxLength)
+export const useLanguage = () => usePrefsStore((s) => s.language)
 export const usePrefsActions = () => usePrefsStore((s) => s.actions)

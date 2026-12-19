@@ -19,6 +19,7 @@ import { BoardButton, BoardPage, TileImage } from "@/utils/types"
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ActivityIndicator } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
@@ -30,6 +31,7 @@ export type EditTile = {
 
 export default function PageRoute() {
   const theme = useTheme()
+  const { t } = useTranslation()
   const boards = useBoards()
   const debounceTime = useDebounceTime()
   const lastTimeRef = useRef(0)
@@ -68,20 +70,21 @@ export default function PageRoute() {
       if (rootPageState) return
       try {
         const manifest = await loadManifest(id)
-        if (!manifest.root) return handleError("No root in manifest")
+        if (!manifest.root) return handleError(t("errors.noRootInManifest"))
         updateBoard(id, { rootPage: manifest.root })
         setRootPageState(manifest.root)
       } catch (e) {
         handleError(e)
       }
     })()
-  }, [boards, id, rootPageState, updateBoard])
+  }, [boards, id, rootPageState, t, updateBoard])
 
   const savePage = async (page: BoardPage) => {
-    if (!currentPageId) return handleError("Could not save page - ID undefined")
+    if (!currentPageId)
+      return handleError(t("errors.couldNotSavePageIdUndefined"))
     setPage(page)
     const path = pages.find((p) => p.id === page.id)?.path
-    if (!path) return handleError("Could not save page - no path found")
+    if (!path) return handleError(t("errors.couldNotSavePageNoPath"))
     await saveBoardPage(id, currentPageId, page, path)
   }
 
@@ -91,7 +94,7 @@ export default function PageRoute() {
 
   const isPageDuplicate = (name: string) => {
     if (pages.find((p) => p.name.toLowerCase() === name.toLowerCase())) {
-      handleError("Page already exists - please choose a different name")
+      handleError(t("errors.pageAlreadyExists"))
       return true
     }
     return false
@@ -108,9 +111,10 @@ export default function PageRoute() {
 
   const deletePage = async () => {
     const path = pages.find((p) => p.id === currentPageId)?.path
-    if (!path) return handleError("Could not delete page - no path found")
+    if (!path) return handleError(t("errors.couldNotDeletePageNoPath"))
     const manifest = await loadManifest(boardId as string)
-    if (!manifest.paths?.boards) return handleError("Could not load manifest")
+    if (!manifest.paths?.boards)
+      return handleError(t("errors.couldNotLoadManifest"))
     delete manifest.paths.boards[currentPageId]
     saveManifest(boardId as string, manifest)
     updateBoard(boardId as string, {
@@ -155,7 +159,7 @@ export default function PageRoute() {
 
   const addPage = async (name: string, rows: number, cols: number) => {
     if (!currentPageId)
-      return handleError("Could not add page - current page not found")
+      return handleError(t("errors.couldNotAddPageCurrentPageNotFound"))
     if (isPageDuplicate(name)) return
     const page = generateNewPage(rows, cols, currentPageId, pages.length, name)
     const path = `${page.id}.obf`

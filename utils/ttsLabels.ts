@@ -1,3 +1,5 @@
+import i18n from "./i18n"
+
 export type KokoroLanguageKey = string
 
 export interface TtsVoiceOption {
@@ -137,10 +139,19 @@ export const formatVoiceName = (identifier: string) =>
 
 export const formatLanguageName = (code: string) => code.toUpperCase()
 
+export const translateLanguageName = (code: string, fallback: string) =>
+  i18n.t(`tts.languages.${code}`, { defaultValue: fallback })
+
+export const translateVoiceName = (identifier: string, fallback: string) =>
+  i18n.t(`tts.voices.${identifier}`, { defaultValue: fallback })
+
 export const supertonicVoiceName = (identifier: string) => {
   const match = /^([FM])(\d+)$/i.exec(identifier)
   if (!match) return formatVoiceName(identifier)
-  const gender = match[1].toUpperCase() === "F" ? "Female" : "Male"
+  const gender =
+    match[1].toUpperCase() === "F" ?
+      i18n.t("tts.voiceGender.female")
+    : i18n.t("tts.voiceGender.male")
   return `${gender} ${match[2]}`
 }
 
