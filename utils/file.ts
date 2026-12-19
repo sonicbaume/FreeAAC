@@ -252,9 +252,11 @@ export const selectImage = async (
     return {
       content_type: file.mimeType,
       data_url: data,
+      height: file.height,
       id,
       path: file.fileName ?? `${id}.jpg`,
       url: data,
+      width: file.width,
     }
   }
 

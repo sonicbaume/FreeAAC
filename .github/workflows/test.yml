@@ -1,0 +1,45 @@
+name: Test
+
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🏗 Setup repo
+        uses: actions/checkout@v6
+
+      - name: 🏗 Setup Node
+        uses: actions/setup-node@v6
+
+      - name: 📦 Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      - name: 📦 Cache downloaded test templates
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/freeaac-template-cache
+          key: templates-${{ hashFiles('utils/consts.ts') }}
+          restore-keys: templates-
+
+      - name: 🦀 Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 🦀 Cache open board validator build
+        uses: actions/cache@v4
+        with:
+          path: tools/open-board-validator/target
+          key: open-board-validator-${{ hashFiles('tools/open-board-validator/Cargo.lock', 'tools/open-board-validator/Cargo.toml', 'tools/open-board-validator/src/main.rs') }}
+          restore-keys: open-board-validator-
+
+      - name: 🦀 Build open board validator
+        run: cargo build --release --manifest-path tools/open-board-validator/Cargo.toml
+
+      - name: 🧹 Lint
+        run: yarn lint
+
+      - name: 🧪 Test
+        run: yarn test
