@@ -75,7 +75,7 @@ import {
 } from "../utils/consts"
 import { handleError } from "../utils/error"
 import { exportLogs, importPrefsFile } from "../utils/file"
-import i18n, { getDeviceLanguage, supportedLanguages } from "../utils/i18n"
+import { supportedLanguages } from "../utils/i18n"
 import { saveObjectAs } from "../utils/io"
 import {
   FONT_SIZE,
@@ -368,10 +368,7 @@ export default function Settings() {
             description={t("settings.language.description")}
             type="select"
             value={language}
-            setValue={(value) => {
-              setLanguage(value)
-              void i18n.changeLanguage(value ?? getDeviceLanguage())
-            }}
+            setValue={setLanguage}
             items={[
               { value: undefined, label: t("settings.language.system") },
               ...supportedLanguages.map(({ code, label }) => ({
@@ -584,10 +581,12 @@ export default function Settings() {
             title={t("settings.preventExit.title")}
             description={t("settings.preventExit.description")}
             type="select"
-            items={preventExitValues.map(({ value, labelKey, labelParams }) => ({
-              value,
-              label: labelParams ? t(labelKey, labelParams) : t(labelKey),
-            }))}
+            items={preventExitValues.map(
+              ({ value, labelKey, labelParams }) => ({
+                value,
+                label: labelParams ? t(labelKey, labelParams) : t(labelKey),
+              }),
+            )}
             value={preventExit}
             setValue={(value) => setPreventExit(value as PreventExitOption)}
           />

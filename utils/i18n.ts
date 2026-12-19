@@ -9,7 +9,6 @@ import frCloneScripts from "../locales/fr/clone-scripts.json"
 import itCloneScripts from "../locales/it/clone-scripts.json"
 import plCloneScripts from "../locales/pl/clone-scripts.json"
 import ptCloneScripts from "../locales/pt/clone-scripts.json"
-import { usePrefsStore } from "../stores/prefs"
 
 export const supportedLanguages = [{ code: "en", label: "English" }] as const
 
@@ -37,8 +36,7 @@ export const getDeviceLanguage = (): string => {
   return fallbackLanguage
 }
 
-const initialLanguage =
-  usePrefsStore.getState().language ?? getDeviceLanguage()
+const initialLanguage = getDeviceLanguage()
 
 const i18n = createInstance()
 
@@ -63,5 +61,10 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   returnNull: false,
 })
+
+export const applyLanguage = (language?: string) => {
+  const nextLanguage = language ?? getDeviceLanguage()
+  if (i18n.language !== nextLanguage) void i18n.changeLanguage(nextLanguage)
+}
 
 export default i18n

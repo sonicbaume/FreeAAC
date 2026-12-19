@@ -8,6 +8,7 @@ import {
   defaultImageMaxLength,
   defaultTileSpacing,
 } from "../utils/consts"
+import { applyLanguage } from "../utils/i18n"
 import { zustandStorage } from "./middleware"
 
 export const buttonViewOptions = ["both", "symbol", "text"] as const
@@ -133,8 +134,11 @@ export const usePrefsStore = create<PrefsState>()(
         setBackButton: (backButton: BackButton) => set({ backButton }),
         setDefaultBoardId: (defaultBoardId: string | undefined) =>
           set({ defaultBoardId }),
-        importPrefs: (prefs: unknown) =>
-          set(prefs as Partial<Omit<PrefsState, "actions">>),
+        importPrefs: (prefs: unknown) => {
+          const nextPrefs = prefs as Partial<Omit<PrefsState, "actions">>
+          set(nextPrefs)
+          if ("language" in nextPrefs) applyLanguage(nextPrefs.language)
+        },
         setPreventExit: (preventExit?: PreventExitOption) =>
           set({ preventExit }),
         toggleVocaliseLinkButtons: () =>
@@ -142,7 +146,10 @@ export const usePrefsStore = create<PrefsState>()(
         toggleResizeImages: () => set({ resizeImages: !get().resizeImages }),
         setImageFormat: (imageFormat: ImageFormat) => set({ imageFormat }),
         setImageMaxLength: (imageMaxLength: number) => set({ imageMaxLength }),
-        setLanguage: (language: string | undefined) => set({ language }),
+        setLanguage: (language: string | undefined) => {
+          set({ language })
+          applyLanguage(language)
+        },
       },
     }),
     {
@@ -171,6 +178,8 @@ export const usePrefsStore = create<PrefsState>()(
     },
   ),
 )
+
+applyLanguage(usePrefsStore.getState().language)
 
 export const useAllPrefs = () => usePrefsStore((s) => s)
 export const usePlayOnPress = () => usePrefsStore((s) => s.playOnPress)
