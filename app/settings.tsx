@@ -73,7 +73,6 @@ import {
   speechRateValues,
   tileSpacingValues,
 } from "../utils/consts"
-import { handleError } from "../utils/error"
 import { exportLogs, importPrefsFile } from "../utils/file"
 import { supportedLanguages } from "../utils/i18n"
 import { saveObjectAs } from "../utils/io"
@@ -88,14 +87,12 @@ import {
 import {
   getAvailableEngines,
   getEngineLanguages,
-} from "../utils/ttsEngines"
+  getModelVoices,
+} from "../utils/tts"
 import {
   getRatePreviewText,
   getVoicePreviewText,
-  kokoroVoices,
-  reverbVoices,
-  supertonicVoices,
-} from "../utils/ttsModels"
+} from "../utils/ttsLabels"
 import type { StoredVoice } from "../utils/voice"
 
 const tagToCode = (langTag: string) => langTag.split(/[-_]+/)[0]
@@ -117,10 +114,8 @@ export const getVoiceOptions = async (
 
   const voices = (
     engine === "device" ? await getAvailableVoicesAsync()
-    : engine === "kokoro" ? kokoroVoices
-    : engine === "supertonic" ? supertonicVoices
-    : engine === "reverb" ? reverbVoices
-    : []).map((v) => ({
+    : getModelVoices(engine)
+  ).map((v) => ({
     identifier: v.identifier,
     name: v.name,
     language: v.language ?? "",
@@ -179,22 +174,10 @@ export default function Settings() {
   }
   const speechEngineLabels: Record<SpeechEngine, string> = {
     device: t("settings.engine.device"),
-    supertonic:
-      Platform.OS === "web" ?
-        t("settings.engine.supertonicWeb")
-      : t("settings.engine.supertonic"),
-    kokoro:
-      Platform.OS === "web" ?
-        t("settings.engine.kokoroWeb")
-      : t("settings.engine.kokoro"),
-    reverb:
-      Platform.OS === "web" ?
-        t("settings.engine.reverbWeb")
-      : t("settings.engine.reverb"),
-    cloned:
-      Platform.OS === "web" ?
-        t("settings.engine.clonedWeb")
-      : t("settings.engine.cloned"),
+    supertonic: t("settings.engine.supertonic"),
+    kokoro: t("settings.engine.kokoro"),
+    reverb: t("settings.engine.reverb"),
+    cloned: t("settings.engine.cloned"),
   }
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
   const [showDeleteLogsDialog, setShowDeleteLogsDialog] = useState(false)
@@ -274,6 +257,12 @@ export default function Settings() {
   const introducePitch = () => speak(t("settings.pitch.preview"))
 
   useEffect(() => {
+    if (Platform.OS === "web" && speechOptions.engine !== "device") {
+      setSpeechOptions({ engine: "device" })
+    }
+  }, [speechOptions.engine, setSpeechOptions])
+
+  useEffect(() => {
     ;(async () => {
       const deviceLangCodes = [
         ...new Set(locales.map((l) => l.languageCode)),
@@ -287,7 +276,9 @@ export default function Settings() {
       ) {
         const currentKokoroVoice =
           speechOptions.engine === "kokoro" ?
-            kokoroVoices.find((v) => v.identifier === speechOptions.voice)
+            getModelVoices("kokoro").find(
+              (v) => v.identifier === speechOptions.voice,
+            )
           : undefined
         const currentClonedVoice =
           speechOptions.engine === "cloned" ?
@@ -378,9 +369,6 @@ export default function Settings() {
             type="select"
             value={speechOptions.engine}
             setValue={(engine) => {
-              if (engine !== "device" && Platform.OS === "web") {
-                return handleError(t("errors.unavailableOnPlatform"))
-              }
               if (engine === undefined) return
               setSpeechOptions({ engine: engine as SpeechEngine })
             }}

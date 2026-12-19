@@ -25,6 +25,12 @@ import {
 import { ExecuTorchTtsModel, TtsChunk } from "./types"
 import { deserializeVoice, type EncodedVoice } from "./voice"
 
+export {
+  getAvailableEngines,
+  getEngineLanguages,
+  getModelVoices,
+} from "./ttsModels"
+
 type SupertonicLanguage = (typeof speech.SUPERTONIC_SUPPORTED_LANGUAGES)[number]
 type RawSynthesize = (text: string, options: object) => AsyncGenerator<TtsChunk>
 type RawEncodeVoice = (

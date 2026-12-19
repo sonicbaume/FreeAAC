@@ -36,7 +36,6 @@ import {
   RADIUS,
   useTheme,
 } from "../utils/theme"
-import { reverbLanguages } from "../utils/ttsModels"
 import { MAX_VOICE_SECONDS, serializeVoice } from "../utils/voice"
 import {
   CUSTOM_SCRIPT_ID,
@@ -57,9 +56,10 @@ export default function CloneVoice() {
   const recorder = useVoiceRecorder()
 
   const language =
-    reverbLanguages.find(
-      (languageOption) => languageOption.code === speechOptions.language,
-    )?.code ?? "en"
+    speechOptions.language &&
+    getVoiceCloneScripts(speechOptions.language).length > 0 ?
+      speechOptions.language
+    : "en"
   const scripts = useMemo(() => getVoiceCloneScripts(language), [language])
 
   const [selectedScriptId, setSelectedScriptId] = useState(

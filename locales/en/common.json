@@ -168,13 +168,9 @@
       "description": "Text-to-speech engine",
       "device": "🤖 System TTS",
       "supertonic": "✨ Supertonic",
-      "supertonicWeb": "✨ Supertonic (mobile only)",
       "kokoro": "✨ Kokoro",
-      "kokoroWeb": "✨ Kokoro (mobile only)",
       "reverb": "✨ Reverb",
-      "reverbWeb": "✨ Reverb (mobile only)",
-      "cloned": "🎙️ Cloned voice",
-      "clonedWeb": "🎙️ Cloned voice (mobile only)"
+      "cloned": "🎙️ Cloned voice"
     },
     "ttsLanguage": {
       "title": "Language",
