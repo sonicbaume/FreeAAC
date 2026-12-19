@@ -86,13 +86,14 @@ import {
   useTheme,
 } from "../utils/theme"
 import {
+  getAvailableEngines,
+  getEngineLanguages,
+} from "../utils/ttsEngines"
+import {
   getRatePreviewText,
   getVoicePreviewText,
-  kokoroLanguages,
   kokoroVoices,
-  reverbLanguages,
   reverbVoices,
-  supertonicLanguages,
   supertonicVoices,
 } from "../utils/ttsModels"
 import type { StoredVoice } from "../utils/voice"
@@ -277,14 +278,7 @@ export default function Settings() {
       const deviceLangCodes = [
         ...new Set(locales.map((l) => l.languageCode)),
       ].filter((l) => l !== null)
-      const engineLanguages =
-        speechOptions.engine === "supertonic" ? supertonicLanguages
-        : speechOptions.engine === "kokoro" ? kokoroLanguages
-        : (
-          speechOptions.engine === "reverb" || speechOptions.engine === "cloned"
-        ) ?
-          reverbLanguages
-        : undefined
+      const engineLanguages = getEngineLanguages(speechOptions.engine)
       let language = speechOptions.language
       if (
         engineLanguages &&
@@ -390,7 +384,10 @@ export default function Settings() {
               if (engine === undefined) return
               setSpeechOptions({ engine: engine as SpeechEngine })
             }}
-            items={speechEngines.map((value) => {
+            items={getAvailableEngines(
+              speechEngines,
+              speechOptions.language,
+            ).map((value) => {
               return { label: speechEngineLabels[value], value }
             })}
           />
@@ -402,14 +399,12 @@ export default function Settings() {
               type="select"
               value={speechOptions.language}
               setValue={(language) => setSpeechOptions({ language })}
-              items={(speechOptions.engine === "supertonic" ?
-                supertonicLanguages
-              : speechOptions.engine === "kokoro" ? kokoroLanguages
-              : reverbLanguages
-              ).map(({ code, name }) => ({
-                label: t(`tts.languages.${code}`, { defaultValue: name }),
-                value: code,
-              }))}
+              items={(getEngineLanguages(speechOptions.engine) ?? []).map(
+                ({ code, name }) => ({
+                  label: t(`tts.languages.${code}`, { defaultValue: name }),
+                  value: code,
+                }),
+              )}
             />
           )}
           {speechOptions.engine === "cloned" && (

@@ -1,4 +1,9 @@
 import {
+  engineSupportsLanguage,
+  getAvailableEngines,
+  getEngineLanguages,
+} from "../ttsEngines"
+import {
   getKokoroLanguageKey,
   getKokoroVoice,
   getRatePreviewText,
@@ -101,6 +106,62 @@ describe("TTS voice and language selection helpers", () => {
   it("selects Supertonic voices with a fallback", () => {
     expect(getSupertonicVoice("M3").identifier).toBe("M3")
     expect(getSupertonicVoice("missing").identifier).toBe("F1")
+  })
+
+  it("derives TTS engine languages from the ExecuTorch registry", () => {
+    expect(getEngineLanguages("kokoro")?.map(({ code }) => code)).toEqual([
+      "en-US",
+      "en-GB",
+      "es",
+    ])
+    expect(getEngineLanguages("supertonic")?.map(({ code }) => code)).toEqual([
+      "en",
+      "de",
+    ])
+    expect(getEngineLanguages("reverb")?.map(({ code }) => code)).toEqual([
+      "de",
+      "en",
+      "pl",
+    ])
+    expect(getEngineLanguages("cloned")?.map(({ code }) => code)).toEqual([
+      "de",
+      "en",
+      "pl",
+    ])
+    expect(getEngineLanguages("device")).toBeUndefined()
+  })
+
+  it("filters engines by language and always keeps system TTS", () => {
+    const engines = [
+      "device",
+      "supertonic",
+      "kokoro",
+      "reverb",
+      "cloned",
+    ] as const
+    expect(getAvailableEngines(engines, "de")).toEqual([
+      "device",
+      "supertonic",
+      "reverb",
+      "cloned",
+    ])
+    expect(getAvailableEngines(engines, "es")).toEqual(["device", "kokoro"])
+    expect(getAvailableEngines(engines, "en-GB")).toEqual([
+      "device",
+      "supertonic",
+      "kokoro",
+      "reverb",
+      "cloned",
+    ])
+    expect(getAvailableEngines(engines, "ja")).toEqual(["device"])
+    expect(getAvailableEngines(engines, undefined)).toEqual([...engines])
+  })
+
+  it("checks whether an engine supports a language", () => {
+    expect(engineSupportsLanguage("device", "ja")).toBe(true)
+    expect(engineSupportsLanguage("kokoro", "es-MX")).toBe(true)
+    expect(engineSupportsLanguage("reverb", "es")).toBe(false)
+    expect(engineSupportsLanguage("cloned", "pl")).toBe(true)
   })
 
   it("returns translated preview phrases with English fallback", () => {
