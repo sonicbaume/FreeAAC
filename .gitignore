@@ -54,3 +54,6 @@ app-example
 *.aab
 *.apk
 *.apk.zip
+
+# Rust validator build output
+/tools/open-board-validator/target/
