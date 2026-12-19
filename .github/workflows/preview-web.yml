@@ -16,8 +16,13 @@ env:
   WRANGLER_VERSION: 4.153.0
 
 jobs:
+  test:
+    if: github.event.action != 'closed'
+    uses: ./.github/workflows/test.yml
+
   preview:
     name: Build and deploy preview
+    needs: test
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
@@ -34,31 +39,6 @@ jobs:
         run: |
           corepack enable
           yarn install --immutable
-
-      - name: 🧹 Lint
-        run: yarn lint
-
-      - name: 📦 Cache downloaded test templates
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/freeaac-template-cache
-          key: templates-${{ hashFiles('utils/consts.ts') }}
-          restore-keys: templates-
-
-      - name: 🦀 Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: 🦀 Cache open board validator build
-        uses: actions/cache@v4
-        with:
-          path: tools/open-board-validator/target
-          key: open-board-validator-${{ hashFiles('tools/open-board-validator/Cargo.lock', 'tools/open-board-validator/Cargo.toml', 'tools/open-board-validator/src/main.rs') }}
-
-      - name: 🦀 Build open board validator
-        run: cargo build --release --manifest-path tools/open-board-validator/Cargo.toml
-
-      - name: 🧪 Test
-        run: yarn test
 
       - name: 🌐 Build static web export
         run: yarn deploy:web
@@ -113,7 +93,7 @@ jobs:
                 + `${process.env.DEPLOYMENT_URL ? `\n\nThis exact commit: ${process.env.DEPLOYMENT_URL}` : ''}`
                 + `\n\n[Build log](${log}) · commit \`${process.env.HEAD_SHA.slice(0, 7)}\``
               : `${marker}\n### 🌐 Web build\n\nNo preview deployment (fork pull request, or the deploy step failed).`
-                + ` Lint and build passed — see the [build log](${log}).`
+                + ` Lint, tests and build passed — see the [build log](${log}).`
 
             const existing = (await github.paginate(github.rest.issues.listComments, {
               owner,

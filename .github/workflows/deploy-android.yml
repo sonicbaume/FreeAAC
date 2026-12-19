@@ -8,7 +8,11 @@ on:
         required: true
         default: false
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: 🏗 Setup repo
