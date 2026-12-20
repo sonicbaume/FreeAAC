@@ -12,7 +12,9 @@
     "back": "Atrás",
     "create": "Crear",
     "none": "(ninguno)",
-    "deleteItem": "Eliminar {{item}}"
+    "deleteItem": "Eliminar {{item}}",
+    "export": "Exportar",
+    "import": "Importar"
   },
   "titles": {
     "settings": "Ajustes",
@@ -262,13 +264,11 @@
     },
     "exportPrefs": {
       "title": "Exportar preferencias",
-      "description": "Guardar las preferencias del usuario en un archivo",
-      "label": "Exportar"
+      "description": "Guardar las preferencias del usuario en un archivo"
     },
     "importPrefs": {
       "title": "Importar preferencias",
-      "description": "Restaurar las preferencias del usuario desde un archivo",
-      "label": "Importar"
+      "description": "Restaurar las preferencias del usuario desde un archivo"
     },
     "logEvents": {
       "title": "Registrar eventos",
@@ -276,13 +276,11 @@
     },
     "exportLogs": {
       "title": "Exportar registros",
-      "description": "Descargar los registros como archivo OBL",
-      "label": "Exportar registros"
+      "description": "Descargar los registros como archivo OBL"
     },
     "deleteLogs": {
       "title": "Eliminar registros",
       "description": "Eliminar todo el historial de registros",
-      "label": "Eliminar registros",
       "confirm": "¿Seguro que quieres eliminar todo tu historial de registros?"
     },
     "deleteVoiceConfirm": "¿Seguro que quieres eliminar \"{{name}}\"?",

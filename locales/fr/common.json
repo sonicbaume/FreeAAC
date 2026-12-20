@@ -12,7 +12,9 @@
     "back": "Retour",
     "create": "Créer",
     "none": "(aucun)",
-    "deleteItem": "Supprimer {{item}}"
+    "deleteItem": "Supprimer {{item}}",
+    "export": "Exporter",
+    "import": "Importer"
   },
   "titles": {
     "settings": "Paramètres",
@@ -262,13 +264,11 @@
     },
     "exportPrefs": {
       "title": "Exporter les préférences",
-      "description": "Enregistrer les préférences de l'utilisateur dans un fichier",
-      "label": "Exporter"
+      "description": "Enregistrer les préférences de l'utilisateur dans un fichier"
     },
     "importPrefs": {
       "title": "Importer les préférences",
-      "description": "Restaurer les préférences de l'utilisateur à partir d'un fichier",
-      "label": "Importer"
+      "description": "Restaurer les préférences de l'utilisateur à partir d'un fichier"
     },
     "logEvents": {
       "title": "Journaliser les événements",
@@ -276,13 +276,11 @@
     },
     "exportLogs": {
       "title": "Exporter les journaux",
-      "description": "Télécharger les journaux sous forme de fichier OBL",
-      "label": "Exporter les journaux"
+      "description": "Télécharger les journaux sous forme de fichier OBL"
     },
     "deleteLogs": {
       "title": "Supprimer les journaux",
       "description": "Supprimer tout l'historique de journalisation",
-      "label": "Supprimer les journaux",
       "confirm": "Voulez-vous vraiment supprimer tout votre historique de journalisation ?"
     },
     "deleteVoiceConfirm": "Voulez-vous vraiment supprimer \"{{name}}\" ?",

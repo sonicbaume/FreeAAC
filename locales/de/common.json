@@ -12,7 +12,9 @@
     "back": "Zurück",
     "create": "Erstellen",
     "none": "(keine)",
-    "deleteItem": "{{item}} löschen"
+    "deleteItem": "{{item}} löschen",
+    "export": "Exportieren",
+    "import": "Importieren"
   },
   "titles": {
     "settings": "Einstellungen",
@@ -262,13 +264,11 @@
     },
     "exportPrefs": {
       "title": "Einstellungen exportieren",
-      "description": "Benutzereinstellungen in einer Datei speichern",
-      "label": "Export"
+      "description": "Benutzereinstellungen in einer Datei speichern"
     },
     "importPrefs": {
       "title": "Einstellungen importieren",
-      "description": "Benutzereinstellungen aus einer Datei wiederherstellen",
-      "label": "Import"
+      "description": "Benutzereinstellungen aus einer Datei wiederherstellen"
     },
     "logEvents": {
       "title": "Ereignisse protokollieren",
@@ -276,13 +276,11 @@
     },
     "exportLogs": {
       "title": "Protokolle exportieren",
-      "description": "Protokolle als OBL-Datei herunterladen",
-      "label": "Export"
+      "description": "Protokolle als OBL-Datei herunterladen"
     },
     "deleteLogs": {
       "title": "Protokolle löschen",
       "description": "Gesamten Protokollverlauf entfernen",
-      "label": "Löschen",
       "confirm": "Möchtest du deinen gesamten Protokollverlauf wirklich löschen?"
     },
     "deleteVoiceConfirm": "Möchtest du \"{{name}}\" wirklich löschen?",

@@ -12,7 +12,9 @@
     "back": "Back",
     "create": "Create",
     "none": "(none)",
-    "deleteItem": "Delete {{item}}"
+    "deleteItem": "Delete {{item}}",
+    "export": "Export",
+    "import": "Import"
   },
   "titles": {
     "settings": "Settings",
@@ -262,13 +264,11 @@
     },
     "exportPrefs": {
       "title": "Export preferences",
-      "description": "Save user preferences to a file",
-      "label": "Export"
+      "description": "Save user preferences to a file"
     },
     "importPrefs": {
       "title": "Import preferences",
-      "description": "Restore user preferences from a file",
-      "label": "Import"
+      "description": "Restore user preferences from a file"
     },
     "logEvents": {
       "title": "Log events",
@@ -276,13 +276,11 @@
     },
     "exportLogs": {
       "title": "Export logs",
-      "description": "Download logs as an OBL file",
-      "label": "Export logs"
+      "description": "Download logs as an OBL file"
     },
     "deleteLogs": {
       "title": "Delete logs",
       "description": "Remove entire logging history",
-      "label": "Delete logs",
       "confirm": "Are you sure you want to delete your entire log history?"
     },
     "deleteVoiceConfirm": "Are you sure you want to delete \"{{name}}\"?",

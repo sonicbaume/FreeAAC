@@ -618,14 +618,14 @@ export default function Settings() {
             title={t("settings.exportPrefs.title")}
             description={t("settings.exportPrefs.description")}
             type="button"
-            label={t("settings.exportPrefs.label")}
+            label={t("common.export")}
             onPress={() => saveObjectAs(allPrefs, `${appName}_prefs.json`)}
           />
           <SettingsItem
             title={t("settings.importPrefs.title")}
             description={t("settings.importPrefs.description")}
             type="button"
-            label={t("settings.importPrefs.label")}
+            label={t("common.import")}
             onPress={handleImportPrefs}
           />
           <SettingsHeader title={t("settings.logging")} icon={History} />
@@ -640,14 +640,14 @@ export default function Settings() {
             title={t("settings.exportLogs.title")}
             description={t("settings.exportLogs.description")}
             type="button"
-            label={t("settings.exportLogs.label")}
+            label={t("common.export")}
             onPress={() => exportLogs(logHistory)}
           />
           <SettingsItem
             title={t("settings.deleteLogs.title")}
             description={t("settings.deleteLogs.description")}
             type="button"
-            label={t("settings.deleteLogs.label")}
+            label={t("common.delete")}
             onPress={() => setShowDeleteLogsDialog(true)}
           />
           <SettingsHeader title={t("settings.about")} icon={Info} />
