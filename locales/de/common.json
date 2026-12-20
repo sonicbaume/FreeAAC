@@ -263,12 +263,12 @@
     "exportPrefs": {
       "title": "Einstellungen exportieren",
       "description": "Benutzereinstellungen in einer Datei speichern",
-      "label": "Einstellungen exportieren"
+      "label": "Export"
     },
     "importPrefs": {
       "title": "Einstellungen importieren",
       "description": "Benutzereinstellungen aus einer Datei wiederherstellen",
-      "label": "Einstellungen importieren"
+      "label": "Import"
     },
     "logEvents": {
       "title": "Ereignisse protokollieren",
@@ -277,12 +277,12 @@
     "exportLogs": {
       "title": "Protokolle exportieren",
       "description": "Protokolle als OBL-Datei herunterladen",
-      "label": "Protokolle exportieren"
+      "label": "Export"
     },
     "deleteLogs": {
       "title": "Protokolle löschen",
       "description": "Gesamten Protokollverlauf entfernen",
-      "label": "Protokolle löschen",
+      "label": "Löschen",
       "confirm": "Möchtest du deinen gesamten Protokollverlauf wirklich löschen?"
     },
     "deleteVoiceConfirm": "Möchtest du \"{{name}}\" wirklich löschen?",
@@ -422,33 +422,6 @@
       "male": "Männlich"
     },
     "voices": {
-      "af_heart": "🇺🇸 Heart",
-      "af_river": "🇺🇸 River",
-      "af_sarah": "🇺🇸 Sarah",
-      "am_adam": "🇺🇸 Adam",
-      "am_michael": "🇺🇸 Michael",
-      "am_santa": "🇺🇸 Santa",
-      "bf_emma": "🇬🇧 Emma",
-      "bm_daniel": "🇬🇧 Daniel",
-      "ef_dora": "🇪🇸 Dora",
-      "em_alex": "🇪🇸 Alex",
-      "ff_siwis": "🇫🇷 Siwis",
-      "if_sara": "🇮🇹 Sara",
-      "im_nicola": "🇮🇹 Nicola",
-      "pf_dora": "🇵🇹 Dora",
-      "pm_santa": "🇵🇹 Santa",
-      "hf_alpha": "🇮🇳 Alpha",
-      "hm_omega": "🇮🇳 Omega",
-      "hm_psi": "🇮🇳 Psi",
-      "pm_mateusz": "🇵🇱 Mateusz",
-      "df_anna": "🇩🇪 Anna",
-      "zf_xiaobei": "🇨🇳 Xiaobei",
-      "zf_xiaoxiao": "🇨🇳 Xiaoxiao",
-      "zf_xiaoyi": "🇨🇳 Xiaoyi",
-      "zm_yunjian": "🇨🇳 Yunjian",
-      "zm_yunxi": "🇨🇳 Yunxi",
-      "zm_yunxia": "🇨🇳 Yunxia",
-      "zm_yunyang": "🇨🇳 Yunyang",
       "de_female_standard": "🇩🇪 Weiblich Standard",
       "de_male_standard": "🇩🇪 Männlich Standard",
       "en_female_narrator": "🇬🇧 Weibliche Erzählerin",

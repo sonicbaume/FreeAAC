@@ -73,10 +73,8 @@ export const kokoroVoices: TtsVoiceOption[] = kokoroLanguageEntries.flatMap(
   ({ key, code, voices }) =>
     voices.map((identifier) => ({
       identifier,
-      name: translateVoiceName(
-        identifier,
+      name:
         kokoroVoiceMetadata[identifier]?.name ?? formatVoiceName(identifier),
-      ),
       language: code,
       kokoroLanguage: key,
     })),

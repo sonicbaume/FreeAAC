@@ -263,12 +263,12 @@
     "exportPrefs": {
       "title": "Export preferences",
       "description": "Save user preferences to a file",
-      "label": "Export prefs"
+      "label": "Export"
     },
     "importPrefs": {
       "title": "Import preferences",
       "description": "Restore user preferences from a file",
-      "label": "Import prefs"
+      "label": "Import"
     },
     "logEvents": {
       "title": "Log events",
@@ -422,33 +422,6 @@
       "male": "Male"
     },
     "voices": {
-      "af_heart": "🇺🇸 Heart",
-      "af_river": "🇺🇸 River",
-      "af_sarah": "🇺🇸 Sarah",
-      "am_adam": "🇺🇸 Adam",
-      "am_michael": "🇺🇸 Michael",
-      "am_santa": "🇺🇸 Santa",
-      "bf_emma": "🇬🇧 Emma",
-      "bm_daniel": "🇬🇧 Daniel",
-      "ef_dora": "🇪🇸 Dora",
-      "em_alex": "🇪🇸 Alex",
-      "ff_siwis": "🇫🇷 Siwis",
-      "if_sara": "🇮🇹 Sara",
-      "im_nicola": "🇮🇹 Nicola",
-      "pf_dora": "🇵🇹 Dora",
-      "pm_santa": "🇵🇹 Santa",
-      "hf_alpha": "🇮🇳 Alpha",
-      "hm_omega": "🇮🇳 Omega",
-      "hm_psi": "🇮🇳 Psi",
-      "pm_mateusz": "🇵🇱 Mateusz",
-      "df_anna": "🇩🇪 Anna",
-      "zf_xiaobei": "🇨🇳 Xiaobei",
-      "zf_xiaoxiao": "🇨🇳 Xiaoxiao",
-      "zf_xiaoyi": "🇨🇳 Xiaoyi",
-      "zm_yunjian": "🇨🇳 Yunjian",
-      "zm_yunxi": "🇨🇳 Yunxi",
-      "zm_yunxia": "🇨🇳 Yunxia",
-      "zm_yunyang": "🇨🇳 Yunyang",
       "de_female_standard": "🇩🇪 Female standard",
       "de_male_standard": "🇩🇪 Male standard",
       "en_female_narrator": "🇬🇧 Female narrator",
