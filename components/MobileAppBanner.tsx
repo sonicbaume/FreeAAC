@@ -1,10 +1,13 @@
 import { Image } from "expo-image"
 import { Link } from "expo-router"
+import { X } from "lucide-react-native"
+import { useState } from "react"
 import { Platform, Pressable, StyleSheet, View } from "react-native"
 import {
   FONT_SIZE,
   FONT_WEIGHT,
   GAP,
+  ICON_SIZE,
   PADDING,
   RADIUS,
   useTheme,
@@ -14,10 +17,18 @@ import { Text } from "./Styled"
 const appStoreUrl = "https://testflight.apple.com/join/rAEtsbD6"
 const playStoreUrl = "https://play.google.com/store/apps/details?id=org.freeaac"
 
+let dismissedForSession = false
+
 export default function MobileAppBanner() {
   const theme = useTheme()
+  const [dismissed, setDismissed] = useState(dismissedForSession)
 
-  if (Platform.OS !== "web") return null
+  if (Platform.OS !== "web" || dismissed) return null
+
+  const dismiss = () => {
+    dismissedForSession = true
+    setDismissed(true)
+  }
 
   return (
     <View
@@ -28,15 +39,27 @@ export default function MobileAppBanner() {
         },
       ]}
     >
-      <Text
-        style={{
-          fontSize: FONT_SIZE.sm,
-          fontWeight: FONT_WEIGHT.light,
-          color: theme.onSurface,
-        }}
-      >
-        For neural voices and voice cloning, try the mobile app
-      </Text>
+      <View style={styles.header}>
+        <Text
+          style={{
+            flex: 1,
+            fontSize: FONT_SIZE.sm,
+            fontWeight: FONT_WEIGHT.light,
+            color: theme.onSurface,
+            textAlign: "center",
+          }}
+        >
+          For neural voices and voice cloning, try the mobile app
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss mobile app banner"
+          hitSlop={8}
+          onPress={dismiss}
+        >
+          <X size={ICON_SIZE.md} color={theme.onSurfaceVariant} />
+        </Pressable>
+      </View>
       <View style={styles.badges}>
         <Link href={appStoreUrl} target="_blank" asChild>
           <Pressable
@@ -68,6 +91,12 @@ export default function MobileAppBanner() {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    alignSelf: "stretch",
+    gap: GAP.md,
+  },
   container: {
     marginTop: "auto",
     borderRadius: RADIUS.lg,
