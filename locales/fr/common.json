@@ -1,0 +1,443 @@
+{
+  "app": {
+    "name": "FreeAAC",
+    "description": "Une application gratuite et open source pour les personnes qui utilisent la communication améliorée et alternative"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "rename": "Renommer",
+    "yes": "Oui",
+    "add": "Ajouter",
+    "back": "Retour",
+    "create": "Créer",
+    "none": "(aucun)",
+    "deleteItem": "Supprimer {{item}}"
+  },
+  "titles": {
+    "settings": "Paramètres",
+    "templates": "Modèles",
+    "createBoard": "Créer un tableau",
+    "cloneVoice": "Cloner une voix"
+  },
+  "home": {
+    "myBoards": "Mes tableaux",
+    "viewTemplates": "Voir les modèles",
+    "createBoard": "Créer un tableau",
+    "importBoard": "Importer un tableau"
+  },
+  "errors": {
+    "rootPageNotFound": "Page d'accueil introuvable",
+    "couldNotFindRootPage": "Impossible de trouver la page d'accueil",
+    "noRootInManifest": "Aucune page d'accueil dans le manifeste",
+    "couldNotSavePageIdUndefined": "Impossible d'enregistrer la page : ID non défini",
+    "couldNotSavePageNoPath": "Impossible d'enregistrer la page : aucun chemin trouvé",
+    "pageAlreadyExists": "La page existe déjà – veuillez choisir un autre nom",
+    "couldNotDeletePageNoPath": "Impossible de supprimer la page : aucun chemin trouvé",
+    "couldNotLoadManifest": "Impossible de charger le manifeste",
+    "couldNotAddPageCurrentPageNotFound": "Impossible d'ajouter la page : page actuelle introuvable",
+    "couldNotFindPageId": "Impossible de trouver l'ID de la page",
+    "noBoardFound": "Aucun tableau trouvé",
+    "noNameProvided": "Aucun nom fourni",
+    "unableToDownloadFile": "Impossible de télécharger le fichier",
+    "unavailableOnPlatform": "Indisponible sur cette plateforme",
+    "couldNotFindDefaultPage": "Impossible de trouver la page par défaut",
+    "unknownFileExtension": "Extension de fichier inconnue : {{ext}}",
+    "noRootPageInManifest": "Aucune page d'accueil dans le manifeste",
+    "couldNotReadFileData": "Impossible de lire les données du fichier",
+    "couldNotFindRootInManifest": "Impossible de trouver la page d'accueil dans le manifeste",
+    "couldNotFindPathsInManifest": "Impossible de trouver les chemins dans le manifeste",
+    "couldNotFindBoardsInManifest": "Impossible de trouver les tableaux dans le manifeste",
+    "couldNotLoadManifestNoBoards": "Impossible de charger le manifeste – aucun tableau répertorié",
+    "couldNotFindPageInManifest": "Impossible de trouver la page dans le manifeste",
+    "noRootPageFound": "Aucune page d'accueil trouvée",
+    "couldNotReadFile": "Impossible de lire le fichier",
+    "privateBrowsing": "Cette application ne fonctionne pas en mode navigation privée",
+    "invalidFilepath": "Chemin de fichier non valide",
+    "noClonedVoiceSelected": "Aucune voix clonée sélectionnée",
+    "clonedVoiceNotFound": "Voix clonée introuvable",
+    "failedToFetchSymbols": "Impossible de récupérer les symboles",
+    "useAudioOutsideProvider": "useAudio doit être utilisé dans un AudioProvider",
+    "invalidEncodedVoiceCodes": "Codes de voix encodés non valides",
+    "voiceTranscriptEmpty": "La transcription de la voix est vide",
+    "voiceLanguageEmpty": "La langue de la voix est vide",
+    "voiceCodesNonNegative": "Les codes de voix doivent être des entiers sûrs non négatifs",
+    "invalidStoredVoice": "Voix enregistrée non valide"
+  },
+  "pages": {
+    "defaultName": "Page {{number}}",
+    "addPage": "Ajouter une page",
+    "name": "Nom",
+    "rows": "Lignes",
+    "cols": "Colonnes",
+    "newBoardDefaultName": "Nouveau tableau"
+  },
+  "boards": {
+    "noBoardsFound": "Aucun tableau trouvé",
+    "untitledBoard": "Tableau sans titre",
+    "install": "Installer ({{size}} Mo)",
+    "installing": "Installation...",
+    "openOnLaunch": "Ouvrir au lancement de l'application",
+    "exportAsObz": "Exporter au format .obz",
+    "renameBoard": "Renommer le tableau",
+    "deleteBoard": "Supprimer le tableau",
+    "deleteConfirm": "Voulez-vous vraiment supprimer {{name}} ?",
+    "deleteConfirmGeneric": "Voulez-vous vraiment supprimer ?"
+  },
+  "messageWindow": {
+    "holdToExit": "Maintenez le bouton enfoncé pendant {{seconds}} secondes pour quitter",
+    "tapToExit": "Appuyez {{count}} fois sur le bouton pour quitter",
+    "setStartingPageConfirm": "Voulez-vous vraiment définir cette page comme page de départ de ce tableau ?",
+    "deletePageConfirm": "Voulez-vous vraiment supprimer cette page ?"
+  },
+  "pageOptions": {
+    "typeWord": "Saisir un mot",
+    "copyToClipboard": "Copier dans le presse-papiers",
+    "jumpToPage": "Aller à la page",
+    "fullScreen": "Plein écran",
+    "editBoard": "Modifier le tableau",
+    "settings": "Paramètres",
+    "typeWordPrompt": "Veuillez saisir le mot à ajouter"
+  },
+  "tile": {
+    "symbol": "Symbole",
+    "settings": "Paramètres",
+    "vocalization": "Vocalisation",
+    "navigate": "Naviguer",
+    "background": "Arrière-plan",
+    "border": "Bordure",
+    "text": "Texte",
+    "visibility": "Visibilité"
+  },
+  "symbols": {
+    "error": "Erreur : {{error}}",
+    "noResults": "Aucun résultat de recherche"
+  },
+  "dialogs": {
+    "renamePrompt": "Veuillez saisir un nouveau nom"
+  },
+  "colors": {
+    "salmon": "Saumon",
+    "pink": "Rose",
+    "cream": "Crème",
+    "paleGreen": "Vert pâle",
+    "lightCyan": "Cyan clair",
+    "skyBlue": "Bleu ciel",
+    "lightBlue": "Bleu clair",
+    "lavender": "Lavande",
+    "lightGray": "Gris clair",
+    "darkRed": "Rouge foncé",
+    "orangeRed": "Rouge orangé",
+    "yellow": "Jaune",
+    "green": "Vert",
+    "teal": "Bleu-vert",
+    "azure": "Azur",
+    "blue": "Bleu",
+    "violet": "Violet",
+    "darkGray": "Gris foncé",
+    "black": "Noir",
+    "current": "(couleur actuelle)"
+  },
+  "feedback": {
+    "label": "Commentaires",
+    "give": "Donner votre avis"
+  },
+  "ttsStatus": {
+    "status": "Statut",
+    "ready": "Prêt",
+    "loading": "Chargement",
+    "downloading": "Téléchargement : {{percent}} %"
+  },
+  "settings": {
+    "language": {
+      "header": "Langue",
+      "title": "Langue de l'application",
+      "description": "Choisissez la langue utilisée dans l'application",
+      "system": "Langue du système"
+    },
+    "speech": "Parole",
+    "display": "Affichage",
+    "interaction": "Interaction",
+    "images": "Images",
+    "backup": "Sauvegarde",
+    "logging": "Journalisation",
+    "about": "À propos",
+    "engine": {
+      "title": "Moteur",
+      "description": "Moteur de synthèse vocale",
+      "device": "🤖 TTS du système",
+      "supertonic": "✨ Supertonic",
+      "kokoro": "✨ Kokoro",
+      "reverb": "✨ Reverb",
+      "cloned": "🎙️ Voix clonée"
+    },
+    "ttsLanguage": {
+      "title": "Langue",
+      "description": "Langue du texte à prononcer"
+    },
+    "cloneVoice": {
+      "title": "Cloner une voix",
+      "description": "Enregistrez un court échantillon pour créer votre propre voix",
+      "start": "Commencer"
+    },
+    "voice": {
+      "title": "Voix",
+      "description": "La voix du locuteur"
+    },
+    "rate": {
+      "title": "Débit",
+      "description": "Le débit de parole du locuteur"
+    },
+    "pitch": {
+      "title": "Hauteur",
+      "description": "Hauteur de la voix du locuteur",
+      "preview": "Voici la hauteur de ma voix"
+    },
+    "speakOnPress": {
+      "title": "Parler lors de l'appui",
+      "description": "Parler à chaque fois qu'un bouton est appuyé"
+    },
+    "buttonView": {
+      "title": "Vue des boutons",
+      "description": "Choisissez ce qui s'affiche sur les boutons",
+      "both": "Symbole et texte",
+      "symbol": "Symbole uniquement",
+      "text": "Texte uniquement"
+    },
+    "textPosition": {
+      "title": "Position du texte",
+      "description": "Choisissez si le texte apparaît au-dessus ou en dessous du symbole"
+    },
+    "messageWindowPosition": {
+      "title": "Position de la fenêtre de message",
+      "description": "Choisissez où apparaît la fenêtre de message"
+    },
+    "showBackspace": {
+      "title": "Afficher la touche Retour arrière",
+      "description": "Afficher un bouton pour supprimer le dernier mot"
+    },
+    "showCopy": {
+      "title": "Afficher le bouton Copier",
+      "description": "Afficher un bouton pour copier dans le presse-papiers"
+    },
+    "gridGap": {
+      "title": "Espacement de la grille",
+      "description": "Espace entre les tuiles de la grille"
+    },
+    "backNavigation": {
+      "title": "Navigation arrière",
+      "description": "Quels boutons afficher"
+    },
+    "vocaliseLinks": {
+      "title": "Vocaliser les boutons de lien",
+      "description": "Parler lorsqu'un bouton de lien est appuyé"
+    },
+    "clearMessageOnPlay": {
+      "title": "Effacer le message lors de la lecture",
+      "description": "Effacer le message une fois qu'il a été lu"
+    },
+    "goHomeOnPress": {
+      "title": "Retour à l'accueil lors de l'appui",
+      "description": "Aller à la page d'accueil lorsqu'un bouton est appuyé"
+    },
+    "preventExit": {
+      "title": "Empêcher de quitter le tableau",
+      "description": "Éviter de quitter accidentellement le tableau actuel"
+    },
+    "debounce": {
+      "title": "Empêcher les doubles appuis",
+      "description": "Ignorer les appuis suivants pendant un certain temps"
+    },
+    "resizeImages": {
+      "title": "Redimensionner les images",
+      "description": "Redimensionner les images importées ou capturées"
+    },
+    "imageFormat": {
+      "title": "Format d'image",
+      "description": "Format utilisé lors du redimensionnement des images"
+    },
+    "imageMaxLength": {
+      "title": "Longueur maximale",
+      "description": "Côté le plus long après redimensionnement"
+    },
+    "exportPrefs": {
+      "title": "Exporter les préférences",
+      "description": "Enregistrer les préférences de l'utilisateur dans un fichier",
+      "label": "Exporter"
+    },
+    "importPrefs": {
+      "title": "Importer les préférences",
+      "description": "Restaurer les préférences de l'utilisateur à partir d'un fichier",
+      "label": "Importer"
+    },
+    "logEvents": {
+      "title": "Journaliser les événements",
+      "description": "Enregistrer un historique des interactions"
+    },
+    "exportLogs": {
+      "title": "Exporter les journaux",
+      "description": "Télécharger les journaux sous forme de fichier OBL",
+      "label": "Exporter les journaux"
+    },
+    "deleteLogs": {
+      "title": "Supprimer les journaux",
+      "description": "Supprimer tout l'historique de journalisation",
+      "label": "Supprimer les journaux",
+      "confirm": "Voulez-vous vraiment supprimer tout votre historique de journalisation ?"
+    },
+    "deleteVoiceConfirm": "Voulez-vous vraiment supprimer \"{{name}}\" ?",
+    "prefsImported": "Préférences importées",
+    "version": "Version {{version}}",
+    "visitProject": "Visiter la page du projet",
+    "feedbackSupport": "Commentaires et assistance",
+    "privacyPolicy": "Politique de confidentialité",
+    "copyright": "© Sonic Baume LTD 2026",
+    "license": "Publié sous AGPL v3",
+    "labels": {
+      "off": "Désactivé",
+      "on": "Activé",
+      "below": "En dessous",
+      "above": "Au-dessus",
+      "bottom": "Bas",
+      "top": "Haut"
+    }
+  },
+  "options": {
+    "speechRate": {
+      "verySlow": "Très lent",
+      "slow": "Lent",
+      "normal": "Normal",
+      "fast": "Rapide",
+      "veryFast": "Très rapide"
+    },
+    "speechPitch": {
+      "veryLow": "Très grave",
+      "low": "Grave",
+      "normal": "Normal",
+      "high": "Aigu",
+      "veryHigh": "Très aigu"
+    },
+    "visibility": {
+      "visible": "Visible",
+      "hidden": "Masqué"
+    },
+    "tileSpacing": {
+      "none": "Aucun",
+      "compact": "Compact",
+      "normal": "Normal",
+      "wide": "Large"
+    },
+    "debounce": {
+      "off": "Désactivé",
+      "ms100": "100 ms",
+      "ms250": "250 ms",
+      "ms500": "500 ms",
+      "ms750": "750 ms",
+      "s1": "1 seconde",
+      "s2": "2 secondes"
+    },
+    "backButton": {
+      "home": "Accueil",
+      "back": "Retour",
+      "both": "Accueil et retour"
+    },
+    "preventExit": {
+      "off": "Désactivé",
+      "hold": "Maintenir enfoncé {{seconds}} secondes",
+      "tap": "Appuyer {{count}} fois"
+    }
+  },
+  "cloneVoice": {
+    "webUnavailable": "Le clonage de voix n'est disponible que sur iOS et Android.",
+    "cloned": "Voix clonée",
+    "tryAgain": "Réessayer",
+    "back": "Retour",
+    "downloadingModel": "Téléchargement du modèle de voix : {{percent}} %",
+    "loadingModel": "Chargement du modèle de voix...",
+    "encoding": "Encodage de votre voix...",
+    "preparing": "Préparation...",
+    "customScript": "Texte personnalisé",
+    "customScriptPlaceholder": "Saisissez le texte que vous allez lire à voix haute...",
+    "scriptHint": "Sélectionnez un texte ou rédigez le vôtre, puis enregistrez-vous en le lisant exactement tel qu'il est écrit.",
+    "privacyHint": "Votre enregistrement et votre voix clonée restent sur cet appareil et ne sont jamais envoyés à un serveur.",
+    "startingRecording": "Démarrage de l'enregistrement",
+    "stopRecording": "Arrêter l'enregistrement",
+    "loadingPreview": "Chargement de l'aperçu",
+    "stopPreview": "Arrêter l'aperçu",
+    "playRecording": "Lire l'enregistrement",
+    "recordAgain": "Enregistrer à nouveau",
+    "startRecording": "Démarrer l'enregistrement",
+    "timer": "{{duration}} / {{max}} s",
+    "recordedDuration": "{{seconds}} s enregistrées",
+    "voiceName": "Nom de la voix",
+    "voiceNamePlaceholder": "Ma voix",
+    "saveVoice": "Enregistrer la voix",
+    "recordPrompt": "Enregistrez 5 à 15 secondes de parole claire",
+    "recordTooShort": "Enregistrez au moins {{seconds}} seconde de parole",
+    "micPermission": "L'autorisation du microphone est nécessaire pour enregistrer votre voix",
+    "webRecorderError": "L'enregistrement vocal n'est disponible que sur iOS et Android.",
+    "scriptEmpty": "Saisissez ou choisissez un texte à lire",
+    "scriptTooLong": "Le texte est trop long pour un enregistrement de 20 secondes"
+  },
+  "tts": {
+    "languages": {
+      "ar": "Arabe",
+      "bg": "Bulgare",
+      "cs": "Tchèque",
+      "da": "Danois",
+      "de": "Allemand",
+      "el": "Grec",
+      "en": "Anglais",
+      "en-US": "Anglais (États-Unis)",
+      "en-GB": "Anglais (Royaume-Uni)",
+      "es": "Espagnol",
+      "et": "Estonien",
+      "fi": "Finnois",
+      "fr": "Français",
+      "hi": "Hindi",
+      "hr": "Croate",
+      "hu": "Hongrois",
+      "id": "Indonésien",
+      "it": "Italien",
+      "ja": "Japonais",
+      "ko": "Coréen",
+      "lt": "Lituanien",
+      "lv": "Letton",
+      "nl": "Néerlandais",
+      "pl": "Polonais",
+      "pt": "Portugais",
+      "ro": "Roumain",
+      "ru": "Russe",
+      "sk": "Slovaque",
+      "sl": "Slovène",
+      "sv": "Suédois",
+      "tr": "Turc",
+      "uk": "Ukrainien",
+      "vi": "Vietnamien",
+      "zh": "Chinois",
+      "na": "Automatique"
+    },
+    "voiceGender": {
+      "female": "Féminine",
+      "male": "Masculine"
+    },
+    "voices": {
+      "de_female_standard": "🇩🇪 Féminine standard",
+      "de_male_standard": "🇩🇪 Masculine standard",
+      "en_female_narrator": "🇬🇧 Narratrice",
+      "en_female_whisper": "🇬🇧 Chuchotement féminin",
+      "en_male_angry": "🇬🇧 Masculine en colère",
+      "en_male_narrator_1": "🇬🇧 Narrateur 1",
+      "en_male_narrator_2": "🇬🇧 Narrateur 2",
+      "es_male_standard_1": "🇪🇸 Masculine standard 1",
+      "es_male_standard_2": "🇪🇸 Masculine standard 2",
+      "fr_female_standard": "🇫🇷 Féminine standard",
+      "fr_male_standard": "🇫🇷 Masculine standard",
+      "it_male_expressive": "🇮🇹 Masculine expressive",
+      "it_male_standard": "🇮🇹 Masculine standard",
+      "pl_male_standard": "🇵🇱 Masculine standard",
+      "pt_female_standard": "🇵🇹 Féminine standard",
+      "pt_male_standard": "🇵🇹 Masculine standard"
+    }
+  }
+}
