@@ -2,6 +2,7 @@ import { getLocales } from "expo-localization"
 import { createInstance } from "i18next"
 import { initReactI18next } from "react-i18next"
 import deCloneScripts from "../locales/de/clone-scripts.json"
+import de from "../locales/de/common.json"
 import enCloneScripts from "../locales/en/clone-scripts.json"
 import en from "../locales/en/common.json"
 import esCloneScripts from "../locales/es/clone-scripts.json"
@@ -10,7 +11,10 @@ import itCloneScripts from "../locales/it/clone-scripts.json"
 import plCloneScripts from "../locales/pl/clone-scripts.json"
 import ptCloneScripts from "../locales/pt/clone-scripts.json"
 
-export const supportedLanguages = [{ code: "en", label: "English" }] as const
+export const supportedLanguages = [
+  { code: "en", label: "English" },
+  { code: "de", label: "Deutsch" },
+] as const
 
 export type LanguageCode = (typeof supportedLanguages)[number]["code"]
 
@@ -42,7 +46,10 @@ const i18n = createInstance()
 
 void i18n.use(initReactI18next).init({
   resources: {
-    de: { "clone-scripts": deCloneScripts },
+    de: {
+      common: de,
+      "clone-scripts": deCloneScripts,
+    },
     en: {
       common: en,
       "clone-scripts": enCloneScripts,

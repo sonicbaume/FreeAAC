@@ -1,0 +1,470 @@
+{
+  "app": {
+    "name": "FreeAAC",
+    "description": "Eine kostenlose Open-Source-App für Menschen, die Unterstützte und Alternative Kommunikation nutzen"
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "rename": "Umbenennen",
+    "yes": "Ja",
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "create": "Erstellen",
+    "none": "(keine)",
+    "deleteItem": "{{item}} löschen"
+  },
+  "titles": {
+    "settings": "Einstellungen",
+    "templates": "Vorlagen",
+    "createBoard": "Board erstellen",
+    "cloneVoice": "Stimme klonen"
+  },
+  "home": {
+    "myBoards": "Meine Boards",
+    "viewTemplates": "Vorlagen ansehen",
+    "createBoard": "Board erstellen",
+    "importBoard": "Board importieren"
+  },
+  "errors": {
+    "rootPageNotFound": "Startseite nicht gefunden",
+    "couldNotFindRootPage": "Startseite konnte nicht gefunden werden",
+    "noRootInManifest": "Keine Startseite im Manifest",
+    "couldNotSavePageIdUndefined": "Seite konnte nicht gespeichert werden – ID fehlt",
+    "couldNotSavePageNoPath": "Seite konnte nicht gespeichert werden – kein Pfad gefunden",
+    "pageAlreadyExists": "Seite existiert bereits – bitte wähle einen anderen Namen",
+    "couldNotDeletePageNoPath": "Seite konnte nicht gelöscht werden – kein Pfad gefunden",
+    "couldNotLoadManifest": "Manifest konnte nicht geladen werden",
+    "couldNotAddPageCurrentPageNotFound": "Seite konnte nicht hinzugefügt werden – aktuelle Seite nicht gefunden",
+    "couldNotFindPageId": "Seiten-ID konnte nicht gefunden werden",
+    "noBoardFound": "Kein Board gefunden",
+    "noNameProvided": "Kein Name angegeben",
+    "unableToDownloadFile": "Datei konnte nicht heruntergeladen werden",
+    "unavailableOnPlatform": "Auf dieser Plattform nicht verfügbar",
+    "couldNotFindDefaultPage": "Standardseite konnte nicht gefunden werden",
+    "unknownFileExtension": "Unbekannte Dateiendung: {{ext}}",
+    "noRootPageInManifest": "Keine Startseite im Manifest",
+    "couldNotReadFileData": "Dateidaten konnten nicht gelesen werden",
+    "couldNotFindRootInManifest": "Startseite konnte im Manifest nicht gefunden werden",
+    "couldNotFindPathsInManifest": "Pfade konnten im Manifest nicht gefunden werden",
+    "couldNotFindBoardsInManifest": "Boards konnten im Manifest nicht gefunden werden",
+    "couldNotLoadManifestNoBoards": "Manifest konnte nicht geladen werden – keine Boards aufgeführt",
+    "couldNotFindPageInManifest": "Seite konnte im Manifest nicht gefunden werden",
+    "noRootPageFound": "Keine Startseite gefunden",
+    "couldNotReadFile": "Datei konnte nicht gelesen werden",
+    "privateBrowsing": "Diese App funktioniert nicht im privaten Browser-Modus",
+    "invalidFilepath": "Ungültiger Dateipfad",
+    "noClonedVoiceSelected": "Keine geklonte Stimme ausgewählt",
+    "clonedVoiceNotFound": "Geklonte Stimme nicht gefunden",
+    "failedToFetchSymbols": "Symbole konnten nicht abgerufen werden",
+    "useAudioOutsideProvider": "useAudio muss innerhalb eines AudioProvider verwendet werden",
+    "invalidEncodedVoiceCodes": "Ungültige codierte Stimmen-Codes",
+    "voiceTranscriptEmpty": "Stimmtranskript ist leer",
+    "voiceLanguageEmpty": "Stimmsprache ist leer",
+    "voiceCodesNonNegative": "Stimm-Codes müssen nicht-negative sichere Ganzzahlen sein",
+    "invalidStoredVoice": "Ungültige gespeicherte Stimme"
+  },
+  "pages": {
+    "defaultName": "Seite {{number}}",
+    "addPage": "Seite hinzufügen",
+    "name": "Name",
+    "rows": "Zeilen",
+    "cols": "Spalten",
+    "newBoardDefaultName": "Neues Board"
+  },
+  "boards": {
+    "noBoardsFound": "Keine Boards gefunden",
+    "untitledBoard": "Unbenanntes Board",
+    "install": "Installieren ({{size}} MB)",
+    "installing": "Wird installiert...",
+    "openOnLaunch": "Beim App-Start öffnen",
+    "exportAsObz": "Als .obz exportieren",
+    "renameBoard": "Board umbenennen",
+    "deleteBoard": "Board löschen",
+    "deleteConfirm": "Möchtest du {{name}} wirklich löschen?",
+    "deleteConfirmGeneric": "Möchtest du das wirklich löschen?"
+  },
+  "messageWindow": {
+    "holdToExit": "Halte die Taste {{seconds}} Sekunden gedrückt, um zu beenden",
+    "tapToExit": "Tippe {{count}} Mal auf die Taste, um zu beenden",
+    "setStartingPageConfirm": "Möchtest du diese Seite wirklich als Startseite in diesem Board festlegen?",
+    "deletePageConfirm": "Möchtest du diese Seite wirklich löschen?"
+  },
+  "pageOptions": {
+    "typeWord": "Wort eingeben",
+    "copyToClipboard": "In Zwischenablage kopieren",
+    "jumpToPage": "Zu Seite springen",
+    "fullScreen": "Vollbild",
+    "editBoard": "Board bearbeiten",
+    "settings": "Einstellungen",
+    "typeWordPrompt": "Bitte gib das hinzuzufügende Wort ein"
+  },
+  "tile": {
+    "symbol": "Symbol",
+    "settings": "Einstellungen",
+    "vocalization": "Aussprache",
+    "navigate": "Navigieren",
+    "background": "Hintergrund",
+    "border": "Rahmen",
+    "text": "Text",
+    "visibility": "Sichtbarkeit"
+  },
+  "symbols": {
+    "error": "Fehler: {{error}}",
+    "noResults": "Keine Suchergebnisse"
+  },
+  "dialogs": {
+    "renamePrompt": "Bitte gib einen neuen Namen ein"
+  },
+  "colors": {
+    "salmon": "Lachs",
+    "pink": "Rosa",
+    "cream": "Creme",
+    "paleGreen": "Hellgrün",
+    "lightCyan": "Hellzyan",
+    "skyBlue": "Himmelblau",
+    "lightBlue": "Hellblau",
+    "lavender": "Lavendel",
+    "lightGray": "Hellgrau",
+    "darkRed": "Dunkelrot",
+    "orangeRed": "Orangerot",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "teal": "Blaugrün",
+    "azure": "Azurblau",
+    "blue": "Blau",
+    "violet": "Violett",
+    "darkGray": "Dunkelgrau",
+    "black": "Schwarz",
+    "current": "(aktuelle Farbe)"
+  },
+  "feedback": {
+    "label": "Feedback",
+    "give": "Feedback geben"
+  },
+  "ttsStatus": {
+    "status": "Status",
+    "ready": "Bereit",
+    "loading": "Wird geladen",
+    "downloading": "Wird heruntergeladen: {{percent}}%"
+  },
+  "settings": {
+    "language": {
+      "header": "Sprache",
+      "title": "App-Sprache",
+      "description": "Wähle die in der App verwendete Sprache",
+      "system": "Systemstandard"
+    },
+    "speech": "Sprachausgabe",
+    "display": "Anzeige",
+    "interaction": "Bedienung",
+    "images": "Bilder",
+    "backup": "Sicherung",
+    "logging": "Protokollierung",
+    "about": "Über",
+    "engine": {
+      "title": "Engine",
+      "description": "Text-to-Speech-Engine",
+      "device": "🤖 System-TTS",
+      "supertonic": "✨ Supertonic",
+      "kokoro": "✨ Kokoro",
+      "reverb": "✨ Reverb",
+      "cloned": "🎙️ Geklonte Stimme"
+    },
+    "ttsLanguage": {
+      "title": "Sprache",
+      "description": "Sprache des zu sprechenden Textes"
+    },
+    "cloneVoice": {
+      "title": "Stimme klonen",
+      "description": "Nimm eine kurze Aufnahme auf, um deine eigene Stimme zu erstellen",
+      "start": "Starten"
+    },
+    "voice": {
+      "title": "Stimme",
+      "description": "Die Stimme der sprechenden Person"
+    },
+    "rate": {
+      "title": "Geschwindigkeit",
+      "description": "Die Sprechgeschwindigkeit"
+    },
+    "pitch": {
+      "title": "Tonhöhe",
+      "description": "Tonhöhe der Stimme",
+      "preview": "Das ist die Tonhöhe meiner Stimme"
+    },
+    "speakOnPress": {
+      "title": "Beim Drücken sprechen",
+      "description": "Jedes Mal sprechen, wenn eine Taste gedrückt wird"
+    },
+    "buttonView": {
+      "title": "Tastenansicht",
+      "description": "Wähle, was auf den Tasten angezeigt wird",
+      "both": "Symbol und Text",
+      "symbol": "Nur Symbol",
+      "text": "Nur Text"
+    },
+    "textPosition": {
+      "title": "Textposition",
+      "description": "Wähle, ob der Text über oder unter dem Symbol erscheint"
+    },
+    "messageWindowPosition": {
+      "title": "Position des Nachrichtenfensters",
+      "description": "Wähle, wo das Nachrichtenfenster angezeigt wird"
+    },
+    "showBackspace": {
+      "title": "Rücktaste anzeigen",
+      "description": "Eine Taste zum Entfernen des letzten Wortes anzeigen"
+    },
+    "showCopy": {
+      "title": "Kopiertaste anzeigen",
+      "description": "Eine Taste zum Kopieren in die Zwischenablage anzeigen"
+    },
+    "gridGap": {
+      "title": "Rasterabstand",
+      "description": "Abstand zwischen den Kacheln im Raster"
+    },
+    "backNavigation": {
+      "title": "Rückwärtsnavigation",
+      "description": "Welche Tasten angezeigt werden sollen"
+    },
+    "vocaliseLinks": {
+      "title": "Link-Tasten vorlesen",
+      "description": "Sprechen, wenn eine Link-Taste gedrückt wird"
+    },
+    "clearMessageOnPlay": {
+      "title": "Nachricht beim Abspielen löschen",
+      "description": "Die Nachricht löschen, sobald sie abgespielt wurde"
+    },
+    "goHomeOnPress": {
+      "title": "Beim Drücken zur Startseite",
+      "description": "Zur Startseite wechseln, wenn eine Taste gedrückt wird"
+    },
+    "preventExit": {
+      "title": "Board-Verlassen verhindern",
+      "description": "Versehentliches Verlassen des aktuellen Boards vermeiden"
+    },
+    "debounce": {
+      "title": "Doppeltippen verhindern",
+      "description": "Weitere Berührungen für eine Weile ignorieren"
+    },
+    "resizeImages": {
+      "title": "Bilder skalieren",
+      "description": "Importierte oder aufgenommene Bilder skalieren"
+    },
+    "imageFormat": {
+      "title": "Bildformat",
+      "description": "Format beim Skalieren von Bildern"
+    },
+    "imageMaxLength": {
+      "title": "Maximale Länge",
+      "description": "Längste Seite nach dem Skalieren"
+    },
+    "exportPrefs": {
+      "title": "Einstellungen exportieren",
+      "description": "Benutzereinstellungen in einer Datei speichern",
+      "label": "Einstellungen exportieren"
+    },
+    "importPrefs": {
+      "title": "Einstellungen importieren",
+      "description": "Benutzereinstellungen aus einer Datei wiederherstellen",
+      "label": "Einstellungen importieren"
+    },
+    "logEvents": {
+      "title": "Ereignisse protokollieren",
+      "description": "Verlauf der Interaktionen aufzeichnen"
+    },
+    "exportLogs": {
+      "title": "Protokolle exportieren",
+      "description": "Protokolle als OBL-Datei herunterladen",
+      "label": "Protokolle exportieren"
+    },
+    "deleteLogs": {
+      "title": "Protokolle löschen",
+      "description": "Gesamten Protokollverlauf entfernen",
+      "label": "Protokolle löschen",
+      "confirm": "Möchtest du deinen gesamten Protokollverlauf wirklich löschen?"
+    },
+    "deleteVoiceConfirm": "Möchtest du \"{{name}}\" wirklich löschen?",
+    "prefsImported": "Einstellungen importiert",
+    "version": "Version {{version}}",
+    "visitProject": "Projektseite besuchen",
+    "feedbackSupport": "Feedback & Support",
+    "privacyPolicy": "Datenschutzerklärung",
+    "copyright": "© Sonic Baume LTD 2026",
+    "license": "Veröffentlicht unter AGPL v3",
+    "labels": {
+      "off": "Aus",
+      "on": "An",
+      "below": "Unten",
+      "above": "Oben",
+      "bottom": "Unten",
+      "top": "Oben"
+    }
+  },
+  "options": {
+    "speechRate": {
+      "verySlow": "Sehr langsam",
+      "slow": "Langsam",
+      "normal": "Normal",
+      "fast": "Schnell",
+      "veryFast": "Sehr schnell"
+    },
+    "speechPitch": {
+      "veryLow": "Sehr tief",
+      "low": "Tief",
+      "normal": "Normal",
+      "high": "Hoch",
+      "veryHigh": "Sehr hoch"
+    },
+    "visibility": {
+      "visible": "Sichtbar",
+      "hidden": "Versteckt"
+    },
+    "tileSpacing": {
+      "none": "Keine",
+      "compact": "Kompakt",
+      "normal": "Normal",
+      "wide": "Weit"
+    },
+    "debounce": {
+      "off": "Aus",
+      "ms100": "100 ms",
+      "ms250": "250 ms",
+      "ms500": "500 ms",
+      "ms750": "750 ms",
+      "s1": "1 Sekunde",
+      "s2": "2 Sekunden"
+    },
+    "backButton": {
+      "home": "Start",
+      "back": "Zurück",
+      "both": "Start und Zurück"
+    },
+    "preventExit": {
+      "off": "Aus",
+      "hold": "{{seconds}} Sekunden gedrückt halten",
+      "tap": "{{count}} Mal tippen"
+    }
+  },
+  "cloneVoice": {
+    "webUnavailable": "Das Klonen von Stimmen ist nur unter iOS und Android verfügbar.",
+    "cloned": "Stimme geklont",
+    "tryAgain": "Erneut versuchen",
+    "back": "Zurück",
+    "downloadingModel": "Stimmenmodell wird heruntergeladen: {{percent}}%",
+    "loadingModel": "Stimmenmodell wird geladen...",
+    "encoding": "Deine Stimme wird kodiert...",
+    "preparing": "Wird vorbereitet...",
+    "customScript": "Eigener Text",
+    "customScriptPlaceholder": "Gib den Text ein, den du laut vorlesen wirst...",
+    "scriptHint": "Wähle einen Text aus oder schreibe deinen eigenen und nimm dich dann auf, während du ihn genau wie geschrieben vorliest.",
+    "privacyHint": "Deine Aufnahme und deine geklonte Stimme bleiben auf diesem Gerät und werden nie an einen Server gesendet.",
+    "startingRecording": "Aufnahme wird gestartet",
+    "stopRecording": "Aufnahme beenden",
+    "loadingPreview": "Vorschau wird geladen",
+    "stopPreview": "Vorschau beenden",
+    "playRecording": "Aufnahme abspielen",
+    "recordAgain": "Erneut aufnehmen",
+    "startRecording": "Aufnahme starten",
+    "timer": "{{duration}} / {{max}} s",
+    "recordedDuration": "{{seconds}} s aufgenommen",
+    "voiceName": "Stimmenname",
+    "voiceNamePlaceholder": "Meine Stimme",
+    "saveVoice": "Stimme speichern",
+    "recordPrompt": "Nimm 5–15 Sekunden klare Sprache auf",
+    "recordTooShort": "Nimm mindestens {{seconds}} Sekunde Sprache auf",
+    "micPermission": "Zum Aufnehmen deiner Stimme ist eine Mikrofonberechtigung erforderlich",
+    "webRecorderError": "Die Sprachaufnahme ist nur unter iOS und Android verfügbar.",
+    "scriptEmpty": "Gib einen Text ein oder wähle einen aus, der vorgelesen werden soll",
+    "scriptTooLong": "Der Text ist zu lang für eine 20-sekündige Aufnahme"
+  },
+  "tts": {
+    "languages": {
+      "ar": "Arabisch",
+      "bg": "Bulgarisch",
+      "cs": "Tschechisch",
+      "da": "Dänisch",
+      "de": "Deutsch",
+      "el": "Griechisch",
+      "en": "Englisch",
+      "en-US": "Englisch (USA)",
+      "en-GB": "Englisch (UK)",
+      "es": "Spanisch",
+      "et": "Estnisch",
+      "fi": "Finnisch",
+      "fr": "Französisch",
+      "hi": "Hindi",
+      "hr": "Kroatisch",
+      "hu": "Ungarisch",
+      "id": "Indonesisch",
+      "it": "Italienisch",
+      "ja": "Japanisch",
+      "ko": "Koreanisch",
+      "lt": "Litauisch",
+      "lv": "Lettisch",
+      "nl": "Niederländisch",
+      "pl": "Polnisch",
+      "pt": "Portugiesisch",
+      "ro": "Rumänisch",
+      "ru": "Russisch",
+      "sk": "Slowakisch",
+      "sl": "Slowenisch",
+      "sv": "Schwedisch",
+      "tr": "Türkisch",
+      "uk": "Ukrainisch",
+      "vi": "Vietnamesisch",
+      "zh": "Chinesisch",
+      "na": "Automatisch"
+    },
+    "voiceGender": {
+      "female": "Weiblich",
+      "male": "Männlich"
+    },
+    "voices": {
+      "af_heart": "🇺🇸 Heart",
+      "af_river": "🇺🇸 River",
+      "af_sarah": "🇺🇸 Sarah",
+      "am_adam": "🇺🇸 Adam",
+      "am_michael": "🇺🇸 Michael",
+      "am_santa": "🇺🇸 Santa",
+      "bf_emma": "🇬🇧 Emma",
+      "bm_daniel": "🇬🇧 Daniel",
+      "ef_dora": "🇪🇸 Dora",
+      "em_alex": "🇪🇸 Alex",
+      "ff_siwis": "🇫🇷 Siwis",
+      "if_sara": "🇮🇹 Sara",
+      "im_nicola": "🇮🇹 Nicola",
+      "pf_dora": "🇵🇹 Dora",
+      "pm_santa": "🇵🇹 Santa",
+      "hf_alpha": "🇮🇳 Alpha",
+      "hm_omega": "🇮🇳 Omega",
+      "hm_psi": "🇮🇳 Psi",
+      "pm_mateusz": "🇵🇱 Mateusz",
+      "df_anna": "🇩🇪 Anna",
+      "zf_xiaobei": "🇨🇳 Xiaobei",
+      "zf_xiaoxiao": "🇨🇳 Xiaoxiao",
+      "zf_xiaoyi": "🇨🇳 Xiaoyi",
+      "zm_yunjian": "🇨🇳 Yunjian",
+      "zm_yunxi": "🇨🇳 Yunxi",
+      "zm_yunxia": "🇨🇳 Yunxia",
+      "zm_yunyang": "🇨🇳 Yunyang",
+      "de_female_standard": "🇩🇪 Weiblich Standard",
+      "de_male_standard": "🇩🇪 Männlich Standard",
+      "en_female_narrator": "🇬🇧 Weibliche Erzählerin",
+      "en_female_whisper": "🇬🇧 Weibliches Flüstern",
+      "en_male_angry": "🇬🇧 Männlich wütend",
+      "en_male_narrator_1": "🇬🇧 Männlicher Erzähler 1",
+      "en_male_narrator_2": "🇬🇧 Männlicher Erzähler 2",
+      "es_male_standard_1": "🇪🇸 Männlich Standard 1",
+      "es_male_standard_2": "🇪🇸 Männlich Standard 2",
+      "fr_female_standard": "🇫🇷 Weiblich Standard",
+      "fr_male_standard": "🇫🇷 Männlich Standard",
+      "it_male_expressive": "🇮🇹 Männlich ausdrucksstark",
+      "it_male_standard": "🇮🇹 Männlich Standard",
+      "pl_male_standard": "🇵🇱 Männlich Standard",
+      "pt_female_standard": "🇵🇹 Weiblich Standard",
+      "pt_male_standard": "🇵🇹 Männlich Standard"
+    }
+  }
+}
