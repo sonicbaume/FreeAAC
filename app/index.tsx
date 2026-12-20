@@ -1,4 +1,5 @@
 import BoardList from "@/components/Board/BoardList"
+import MobileAppBanner from "@/components/MobileAppBanner"
 import { Link, useRouter } from "expo-router"
 import {
   FilePlusCorner,
@@ -6,7 +7,7 @@ import {
   SquareArrowRightEnter,
 } from "lucide-react-native"
 import { useTransition } from "react"
-import { ActivityIndicator, StyleSheet, View } from "react-native"
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import {
   configureReanimatedLogger,
@@ -89,6 +90,7 @@ export default function Index() {
             </Button>
           </View>
         )}
+        {Platform.OS === "web" && <MobileAppBanner />}
       </View>
     </View>
   )
