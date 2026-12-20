@@ -141,9 +141,19 @@ export const getModelVoices = (engine: SpeechEngine): TtsVoiceOption[] => {
     case "kokoro":
       return kokoroVoices
     case "supertonic":
-      return supertonicVoices
+      return supertonicVoices.map((voice) => ({
+        ...voice,
+        name: supertonicVoiceName(voice.identifier),
+      }))
     case "reverb":
-      return reverbVoices
+      return reverbVoices.map((voice) => ({
+        ...voice,
+        name: translateVoiceName(
+          voice.identifier,
+          reverbVoiceMetadata[voice.identifier]?.name ??
+            formatVoiceName(voice.identifier),
+        ),
+      }))
     default:
       return []
   }

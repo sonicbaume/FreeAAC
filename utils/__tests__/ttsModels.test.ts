@@ -1,7 +1,9 @@
+import i18n from "../i18n"
 import {
   engineSupportsLanguage,
   getAvailableEngines,
   getEngineLanguages,
+  getModelVoices,
   getKokoroLanguageKey,
   getKokoroVoice,
   getRatePreviewText,
@@ -161,6 +163,13 @@ describe("TTS voice and language selection helpers", () => {
     expect(engineSupportsLanguage("kokoro", "es-MX")).toBe(true)
     expect(engineSupportsLanguage("reverb", "es")).toBe(false)
     expect(engineSupportsLanguage("cloned", "pl")).toBe(true)
+  })
+
+  it("translates model voice names using the current language", async () => {
+    await i18n.changeLanguage("de")
+    expect(getModelVoices("supertonic")[0]?.name).toBe("Weiblich 1")
+    await i18n.changeLanguage("en")
+    expect(getModelVoices("supertonic")[0]?.name).toBe("Female 1")
   })
 
   it("returns translated preview phrases with English fallback", () => {
