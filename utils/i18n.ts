@@ -10,6 +10,7 @@ import es from "../locales/es/common.json"
 import frCloneScripts from "../locales/fr/clone-scripts.json"
 import fr from "../locales/fr/common.json"
 import itCloneScripts from "../locales/it/clone-scripts.json"
+import it from "../locales/it/common.json"
 import plCloneScripts from "../locales/pl/clone-scripts.json"
 import ptCloneScripts from "../locales/pt/clone-scripts.json"
 
@@ -18,6 +19,7 @@ export const supportedLanguages = [
   { code: "de", label: "Deutsch" },
   { code: "es", label: "Español" },
   { code: "fr", label: "Français" },
+  { code: "it", label: "Italiano" },
 ] as const
 
 export type LanguageCode = (typeof supportedLanguages)[number]["code"]
@@ -66,7 +68,10 @@ void i18n.use(initReactI18next).init({
       common: fr,
       "clone-scripts": frCloneScripts,
     },
-    it: { "clone-scripts": itCloneScripts },
+    it: {
+      common: it,
+      "clone-scripts": itCloneScripts,
+    },
     pl: { "clone-scripts": plCloneScripts },
     pt: { "clone-scripts": ptCloneScripts },
   },
