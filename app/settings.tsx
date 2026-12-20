@@ -1,7 +1,6 @@
 import * as Application from "expo-application"
 import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
-import { useLocales } from "expo-localization"
 import { Link, useRouter } from "expo-router"
 import { getAvailableVoicesAsync } from "expo-speech"
 import {
@@ -75,7 +74,7 @@ import {
   tileSpacingValues,
 } from "../utils/consts"
 import { exportLogs, importPrefsFile } from "../utils/file"
-import { supportedLanguages } from "../utils/i18n"
+import { getDeviceLanguage, supportedLanguages } from "../utils/i18n"
 import { saveObjectAs } from "../utils/io"
 import {
   FONT_SIZE,
@@ -85,11 +84,7 @@ import {
   PADDING,
   useTheme,
 } from "../utils/theme"
-import {
-  getAvailableEngines,
-  getEngineLanguages,
-  getModelVoices,
-} from "../utils/tts"
+import { getAvailableEngines, getModelVoices } from "../utils/tts"
 import {
   getRatePreviewText,
   getVoicePreviewText,
@@ -97,11 +92,9 @@ import {
 import type { StoredVoice } from "../utils/voice"
 
 const tagToCode = (langTag: string) => langTag.split(/[-_]+/)[0]
-const harmoniseTag = (langTag: string) => langTag.replace("_", "-")
 
 export const getVoiceOptions = async (
   engine: SpeechEngine,
-  deviceLangCodes: string[],
   language?: string,
   clonedVoices: StoredVoice[] = [],
 ) => {
@@ -132,31 +125,11 @@ export const getVoiceOptions = async (
     return voices.map(toOption)
   }
 
-  if (engine === "reverb") {
-    const matchingVoices = voices.filter(
-      (v) => language === undefined || v.language === language,
-    )
-    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
-  }
-
-  if (engine === "kokoro") {
-    const matchingVoices = voices.filter(
-      (v) => language === undefined || v.language === language,
-    )
-    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
-  }
-
-  const allVoiceLangCodes = [
-    ...new Set(voices.map((l) => tagToCode(l.language))),
-  ]
-  const matchingLangCodes = allVoiceLangCodes.filter((l) =>
-    deviceLangCodes.includes(harmoniseTag(l)),
+  const targetLanguage = language ? tagToCode(language) : undefined
+  const matchingVoices = voices.filter(
+    (v) => targetLanguage === undefined || tagToCode(v.language) === targetLanguage,
   )
-  let localVoices = voices.filter((v) =>
-    matchingLangCodes.includes(tagToCode(v.language)),
-  )
-  if (localVoices.length < 2) localVoices = voices
-  return localVoices.map(toOption)
+  return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
 }
 
 const imageFormatLabels: Record<ImageFormat, string> = {
@@ -200,8 +173,8 @@ export default function Settings() {
   const resizeImages = useResizeImages()
   const imageFormat = useImageFormat()
   const imageMaxLength = useImageMaxLength()
-  const locales = useLocales()
   const language = useLanguage()
+  const ttsLanguage = language ?? getDeviceLanguage()
   const shouldLog = useShouldLog()
   const logHistory = useHistory()
   const { actions, ...allPrefs } = useAllPrefs()
@@ -247,11 +220,11 @@ export default function Settings() {
 
   const selectedLanguage = () => {
     const voiceObject = voices.find((v) => v.value === speechOptions.voice)
-    return voiceObject?.langTag || speechOptions.language
+    return voiceObject?.langTag || ttsLanguage
   }
   const introduceVoice = (voice: string | undefined) => {
     const voiceObject = voices.find((v) => v.value === voice)
-    const language = voiceObject?.langTag || speechOptions.language
+    const language = voiceObject?.langTag || ttsLanguage
     speak(getVoicePreviewText(language), { voice: voiceObject?.value })
   }
   const introduceRate = () => speak(getRatePreviewText(selectedLanguage()))
@@ -259,49 +232,9 @@ export default function Settings() {
 
   useEffect(() => {
     ;(async () => {
-      const deviceLangCodes = [
-        ...new Set(locales.map((l) => l.languageCode)),
-      ].filter((l) => l !== null)
-      const engineLanguages = getEngineLanguages(speechOptions.engine)
-      let language = speechOptions.language
-      if (
-        engineLanguages &&
-        (language === undefined ||
-          !engineLanguages.some((l) => l.code === language))
-      ) {
-        const currentKokoroVoice =
-          speechOptions.engine === "kokoro" ?
-            getModelVoices("kokoro").find(
-              (v) => v.identifier === speechOptions.voice,
-            )
-          : undefined
-        const currentClonedVoice =
-          speechOptions.engine === "cloned" ?
-            clonedVoices.find((voice) => voice.id === speechOptions.voice)
-          : undefined
-        const deviceCandidates = locales
-          .map((l) => l.languageTag)
-          .filter((tag): tag is string => Boolean(tag))
-          .flatMap((tag) => [tag.toLowerCase(), tagToCode(tag).toLowerCase()])
-        const deviceLanguage = deviceCandidates
-          .map((candidate) =>
-            engineLanguages.find((l) => l.code.toLowerCase() === candidate),
-          )
-          .find((l) => l !== undefined)
-        language =
-          currentClonedVoice?.language ??
-          currentKokoroVoice?.language ??
-          deviceLanguage?.code ??
-          engineLanguages.find((l) => l.code === "en")?.code ??
-          engineLanguages.find((l) => l.code === "en-US")?.code ??
-          engineLanguages[0]?.code ??
-          "en"
-        setSpeechOptions({ language })
-      }
       const voiceOptions = await getVoiceOptions(
         speechOptions.engine,
-        deviceLangCodes,
-        language,
+        ttsLanguage,
         clonedVoices,
       )
       setVoices(voiceOptions)
@@ -317,12 +250,11 @@ export default function Settings() {
       }
     })()
   }, [
-    locales,
     setSpeechOptions,
     speechOptions.engine,
     speechOptions.voice,
-    speechOptions.language,
     clonedVoices,
+    ttsLanguage,
   ])
 
   const handleImportPrefs = async () => {
@@ -348,7 +280,16 @@ export default function Settings() {
             description={t("settings.language.description")}
             type="select"
             value={language}
-            setValue={setLanguage}
+            setValue={(value) => {
+              setLanguage(value)
+              const nextLanguage = value ?? getDeviceLanguage()
+              if (
+                getAvailableEngines([speechOptions.engine], nextLanguage)
+                  .length === 0
+              ) {
+                setSpeechOptions({ engine: "device" })
+              }
+            }}
             items={[
               { value: undefined, label: t("settings.language.system") },
               ...supportedLanguages.map(({ code, label }) => ({
@@ -367,29 +308,13 @@ export default function Settings() {
               if (engine === undefined) return
               setSpeechOptions({ engine: engine as SpeechEngine })
             }}
-            items={getAvailableEngines(
-              speechEngines,
-              speechOptions.language,
-            ).map((value) => {
-              return { label: speechEngineLabels[value], value }
-            })}
+            items={getAvailableEngines(speechEngines, ttsLanguage).map(
+              (value) => {
+                return { label: speechEngineLabels[value], value }
+              },
+            )}
           />
           {speechOptions.engine !== "device" && <TtsStatus />}
-          {speechOptions.engine !== "device" && (
-            <SettingsItem
-              title={t("settings.ttsLanguage.title")}
-              description={t("settings.ttsLanguage.description")}
-              type="select"
-              value={speechOptions.language}
-              setValue={(language) => setSpeechOptions({ language })}
-              items={(getEngineLanguages(speechOptions.engine) ?? []).map(
-                ({ code, name }) => ({
-                  label: t(`tts.languages.${code}`, { defaultValue: name }),
-                  value: code,
-                }),
-              )}
-            />
-          )}
           {speechOptions.engine === "cloned" && (
             <SettingsItem
               title={t("settings.cloneVoice.title")}

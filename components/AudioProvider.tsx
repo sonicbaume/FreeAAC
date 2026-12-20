@@ -16,8 +16,8 @@ import {
   AudioContext,
   AudioManager,
 } from "react-native-audio-api"
-import { useSpeechOptions } from "../stores/prefs"
-import i18n from "../utils/i18n"
+import { useLanguage, useSpeechOptions } from "../stores/prefs"
+import i18n, { getDeviceLanguage } from "../utils/i18n"
 import { handleError } from "../utils/error"
 import { useTts } from "../utils/tts"
 import { EncodeVoice, TtsChunk } from "../utils/types"
@@ -66,8 +66,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const runIdRef = useRef(0)
   const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
+  const language = useLanguage() ?? getDeviceLanguage()
 
-  const model = useTts(speechOptions)
+  const model = useTts(speechOptions, language)
 
   const cancelPlayback = useCallback(() => {
     runIdRef.current += 1
@@ -97,10 +98,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         cancelPlayback()
         Speech.stop()
         if (text === "I") text = "i" // avoid "capital I" output
-        // `language` is the neural model language, not a device voice option.
         Speech.speak(text, {
           ...speechOptions,
-          language: undefined,
+          language,
           ...options,
         })
         return
@@ -171,7 +171,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [speechOptions, model, cancelPlayback],
+    [speechOptions, language, model, cancelPlayback],
   )
 
   const ttsStatus = useMemo<TtsStatus>(

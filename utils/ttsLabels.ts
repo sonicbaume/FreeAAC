@@ -269,6 +269,21 @@ export const pickKokoroVoice = (
 ): TtsVoiceOption => {
   const languageKey =
     language === undefined ? undefined : pickKokoroLanguageKey(voices, language)
+  const normalizedLanguage = language?.toLowerCase()
+  const baseLanguage =
+    normalizedLanguage &&
+    !normalizedLanguage.includes("-") &&
+    !normalizedLanguage.includes("_") ?
+      normalizedLanguage
+    : undefined
+  if (identifier && baseLanguage) {
+    const matchingVoice = voices.find(
+      (voice) =>
+        voice.identifier === identifier &&
+        voice.language?.toLowerCase().split(/[-_]/)[0] === baseLanguage,
+    )
+    if (matchingVoice) return matchingVoice
+  }
   const matchesLanguage = (voice: TtsVoiceOption) =>
     languageKey === undefined || voice.kokoroLanguage === languageKey
   return (

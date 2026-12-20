@@ -64,6 +64,7 @@ describe("TTS voice and language selection helpers", () => {
     expect(getKokoroVoice("bf_emma").identifier).toBe("bf_emma")
     expect(getKokoroVoice("missing").identifier).toBe("af_heart")
     expect(getKokoroVoice("af_heart", "en-GB").identifier).toBe("bf_emma")
+    expect(getKokoroVoice("bf_emma", "en").identifier).toBe("bf_emma")
     expect(getKokoroVoice(undefined, "es").identifier).toBe("ef_dora")
   })
 

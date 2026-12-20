@@ -1,4 +1,3 @@
-import { getLocales } from "expo-localization"
 import { SpeechOptions as ExpoSpeechOptions } from "expo-speech"
 import { Platform } from "react-native"
 import { create } from "zustand"
@@ -27,21 +26,15 @@ export type SpeechEngine = (typeof speechEngines)[number]
 export const imageFormats = ["webp", "jpeg", "png"] as const
 export type ImageFormat = (typeof imageFormats)[number]
 
-export interface SpeechOptions extends ExpoSpeechOptions {
+export interface SpeechOptions extends Omit<ExpoSpeechOptions, "language"> {
   pitch: number
   rate: number
   voice?: string
-  language?: string
   engine: SpeechEngine
 }
 
 export const preventExitOptions = [undefined, "hold", "tap"] as const
 export type PreventExitOption = (typeof preventExitOptions)[number]
-
-const getDeviceSpeechLanguage = () => {
-  const locale = getLocales()[0]
-  return locale?.languageTag ?? locale?.languageCode ?? "en-US"
-}
 
 interface PrefsState {
   playOnPress: boolean
@@ -98,7 +91,6 @@ export const usePrefsStore = create<PrefsState>()(
         pitch: 1,
         rate: 1,
         voice: undefined,
-        language: getDeviceSpeechLanguage(),
         engine: "device",
       },
       clearMessageOnPlay: false,
@@ -139,11 +131,13 @@ export const usePrefsStore = create<PrefsState>()(
           const nextPrefs = {
             ...(prefs as Partial<Omit<PrefsState, "actions">>),
           }
-          if (Platform.OS === "web" && nextPrefs.speechOptions) {
-            nextPrefs.speechOptions = {
+          if (nextPrefs.speechOptions) {
+            const speechOptions = {
               ...nextPrefs.speechOptions,
-              engine: "device",
-            }
+            } as Partial<SpeechOptions> & { language?: string }
+            delete speechOptions.language
+            if (Platform.OS === "web") speechOptions.engine = "device"
+            nextPrefs.speechOptions = speechOptions as SpeechOptions
           }
           set(nextPrefs)
           if ("language" in nextPrefs) applyLanguage(nextPrefs.language)
@@ -170,12 +164,13 @@ export const usePrefsStore = create<PrefsState>()(
         ),
       merge: (persisted, current) => {
         const persistedState = (persisted ?? {}) as Partial<PrefsState>
+        const persistedSpeechOptions = {
+          ...(persistedState.speechOptions ?? {}),
+        } as Partial<SpeechOptions> & { language?: string }
+        delete persistedSpeechOptions.language
         const speechOptions = {
           ...current.speechOptions,
-          ...persistedState.speechOptions,
-        }
-        if (!speechOptions.language) {
-          speechOptions.language = getDeviceSpeechLanguage()
+          ...persistedSpeechOptions,
         }
         return {
           ...current,

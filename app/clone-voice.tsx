@@ -25,7 +25,7 @@ import Toast from "react-native-toast-message"
 import { useEncodeVoice, useTtsStatus } from "../components/AudioProvider"
 import { Button, Text } from "../components/Styled"
 import { useVoiceRecorder } from "../components/VoiceClone/useVoiceRecorder"
-import { usePrefsActions, useSpeechOptions } from "../stores/prefs"
+import { usePrefsActions } from "../stores/prefs"
 import { useVoiceActions } from "../stores/voices"
 import {
   FONT_SIZE,
@@ -46,9 +46,8 @@ import {
 
 export default function CloneVoice() {
   const theme = useTheme()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const router = useRouter()
-  const speechOptions = useSpeechOptions()
   const { setSpeechOptions } = usePrefsActions()
   const { addVoice } = useVoiceActions()
   const encodeVoice = useEncodeVoice()
@@ -56,9 +55,8 @@ export default function CloneVoice() {
   const recorder = useVoiceRecorder()
 
   const language =
-    speechOptions.language &&
-    getVoiceCloneScripts(speechOptions.language).length > 0 ?
-      speechOptions.language
+    i18n.language && getVoiceCloneScripts(i18n.language).length > 0 ?
+      i18n.language
     : "en"
   const scripts = useMemo(() => getVoiceCloneScripts(language), [language])
 
@@ -155,7 +153,6 @@ export default function CloneVoice() {
         setSpeechOptions({
           engine: "cloned",
           voice: stored.id,
-          language: stored.language,
         })
         Toast.show({ type: "success", text1: t("cloneVoice.cloned") })
         router.back()

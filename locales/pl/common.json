@@ -173,10 +173,6 @@
       "reverb": "✨ Reverb",
       "cloned": "🎙️ Sklonowany głos"
     },
-    "ttsLanguage": {
-      "title": "Język",
-      "description": "Język tekstu do wypowiedzenia"
-    },
     "cloneVoice": {
       "title": "Sklonuj głos",
       "description": "Nagraj krótką próbkę, aby utworzyć własny głos",
