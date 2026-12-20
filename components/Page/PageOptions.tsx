@@ -1,6 +1,5 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { useLocalSearchParams, useRouter } from "expo-router"
-import { speak } from "expo-speech"
 import {
   Copy,
   Forward,
@@ -12,6 +11,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
+import { useSpeak } from "../AudioProvider"
 import { usePagesetActions } from "../../stores/boards"
 import { usePlayOnPress } from "../../stores/prefs"
 import { generateNewButton } from "../../utils/boards"
@@ -36,6 +36,7 @@ export default function PageOptions({
   const { toggleEditMode, addCustomMessage, addMessageButton, logEvent } =
     usePagesetActions()
   const playOnPress = usePlayOnPress()
+  const speak = useSpeak()
 
   const requestFullscreen = () => {
     if (Platform.OS !== "web") return
