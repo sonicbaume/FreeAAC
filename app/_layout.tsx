@@ -147,15 +147,6 @@ export default function RootLayout() {
                       }}
                     />
                     <Stack.Screen
-                      name="privacy"
-                      options={{
-                        headerShown: true,
-                        headerTitle: t("titles.privacy"),
-                        headerStyle: styles.header,
-                        headerTintColor: theme.onSurface,
-                      }}
-                    />
-                    <Stack.Screen
                       name="create"
                       options={{
                         headerShown: true,

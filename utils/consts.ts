@@ -4,6 +4,8 @@ import { GAP } from "./theme"
 
 export const appName = "FreeAAC"
 export const feedbackUrl = "https://support.free-aac.org/"
+export const privacyUrl =
+  "https://support.free-aac.org/hc/en/articles/1-privacy-policy"
 
 export interface BoardTemplate {
   name: string

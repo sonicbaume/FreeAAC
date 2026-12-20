@@ -69,6 +69,7 @@ import {
   feedbackUrl,
   imageMaxLengthValues,
   preventExitValues,
+  privacyUrl,
   speechPitchValues,
   speechRateValues,
   tileSpacingValues,
@@ -680,7 +681,7 @@ export default function Settings() {
               icon={LifeBuoy}
             />
             <LinkButton
-              href="/privacy"
+              href={privacyUrl}
               title={t("settings.privacyPolicy")}
               icon={Shield}
             />
