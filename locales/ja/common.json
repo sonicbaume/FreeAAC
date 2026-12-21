@@ -1,0 +1,406 @@
+{
+  "app": {
+    "name": "FreeAAC",
+    "description": "拡大・代替コミュニケーション（AAC）を使用する人のための無料のオープンソースアプリ"
+  },
+  "common": {
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "rename": "名前を変更",
+    "yes": "はい",
+    "add": "追加",
+    "back": "戻る",
+    "create": "作成",
+    "none": "（なし）",
+    "deleteItem": "{{item}}を削除",
+    "export": "エクスポート",
+    "import": "インポート"
+  },
+  "titles": {
+    "settings": "設定",
+    "templates": "テンプレート",
+    "createBoard": "ボードを作成",
+    "cloneVoice": "声をクローン"
+  },
+  "home": {
+    "myBoards": "マイボード",
+    "viewTemplates": "テンプレートを見る",
+    "createBoard": "ボードを作成",
+    "importBoard": "ボードをインポート"
+  },
+  "errors": {
+    "rootPageNotFound": "ルートページが見つかりません",
+    "couldNotFindRootPage": "ルートページを見つけられませんでした",
+    "noRootInManifest": "マニフェストにルートがありません",
+    "couldNotSavePageIdUndefined": "ページを保存できません - IDが未定義です",
+    "couldNotSavePageNoPath": "ページを保存できません - パスが見つかりません",
+    "pageAlreadyExists": "ページはすでに存在します - 別の名前を選択してください",
+    "couldNotDeletePageNoPath": "ページを削除できません - パスが見つかりません",
+    "couldNotLoadManifest": "マニフェストを読み込めませんでした",
+    "couldNotAddPageCurrentPageNotFound": "ページを追加できません - 現在のページが見つかりません",
+    "couldNotFindPageId": "ページIDが見つかりません",
+    "noBoardFound": "ボードが見つかりません",
+    "noNameProvided": "名前が入力されていません",
+    "unableToDownloadFile": "ファイルをダウンロードできません",
+    "unavailableOnPlatform": "このプラットフォームでは利用できません",
+    "couldNotFindDefaultPage": "デフォルトページが見つかりません",
+    "unknownFileExtension": "不明なファイル拡張子: {{ext}}",
+    "noRootPageInManifest": "マニフェストにルートページがありません",
+    "couldNotReadFileData": "ファイルデータを読み込めませんでした",
+    "couldNotFindRootInManifest": "マニフェストにルートが見つかりません",
+    "couldNotFindPathsInManifest": "マニフェストにパスが見つかりません",
+    "couldNotFindBoardsInManifest": "マニフェストにボードが見つかりません",
+    "couldNotLoadManifestNoBoards": "マニフェストを読み込めません - ボードが登録されていません",
+    "couldNotFindPageInManifest": "マニフェストにページが見つかりません",
+    "noRootPageFound": "ルートページが見つかりません",
+    "couldNotReadFile": "ファイルを読み込めませんでした",
+    "privateBrowsing": "このアプリはプライベートブラウジングモードでは動作しません",
+    "invalidFilepath": "無効なファイルパス",
+    "noClonedVoiceSelected": "クローンした声が選択されていません",
+    "clonedVoiceNotFound": "クローンした声が見つかりません",
+    "failedToFetchSymbols": "シンボルの取得に失敗しました",
+    "useAudioOutsideProvider": "useAudioはAudioProvider内で使用する必要があります",
+    "invalidEncodedVoiceCodes": "無効なエンコード音声コード",
+    "voiceTranscriptEmpty": "音声の文字起こしが空です",
+    "voiceLanguageEmpty": "音声の言語が空です",
+    "voiceCodesNonNegative": "音声コードは非負の安全な整数である必要があります",
+    "invalidStoredVoice": "保存された音声が無効です"
+  },
+  "pages": {
+    "defaultName": "ページ {{number}}",
+    "addPage": "ページを追加",
+    "name": "名前",
+    "rows": "行",
+    "cols": "列",
+    "newBoardDefaultName": "新しいボード"
+  },
+  "boards": {
+    "noBoardsFound": "ボードが見つかりません",
+    "untitledBoard": "無題のボード",
+    "install": "インストール ({{size}}MB)",
+    "installing": "インストール中...",
+    "openOnLaunch": "アプリ起動時に開く",
+    "exportAsObz": ".obzとしてエクスポート",
+    "renameBoard": "ボードの名前を変更",
+    "deleteBoard": "ボードを削除",
+    "deleteConfirm": "{{name}}を削除してもよろしいですか？",
+    "deleteConfirmGeneric": "削除してもよろしいですか？"
+  },
+  "messageWindow": {
+    "holdToExit": "終了するにはボタンを{{seconds}}秒間押し続けてください",
+    "tapToExit": "終了するにはボタンを{{count}}回タップしてください",
+    "setStartingPageConfirm": "このページをこのボードの開始ページに設定してもよろしいですか？",
+    "deletePageConfirm": "このページを削除してもよろしいですか？"
+  },
+  "pageOptions": {
+    "typeWord": "単語を入力",
+    "copyToClipboard": "クリップボードにコピー",
+    "jumpToPage": "ページに移動",
+    "fullScreen": "全画面",
+    "editBoard": "ボードを編集",
+    "settings": "設定",
+    "typeWordPrompt": "追加する単語を入力してください"
+  },
+  "tile": {
+    "symbol": "シンボル",
+    "settings": "設定",
+    "vocalization": "読み上げ",
+    "navigate": "移動",
+    "background": "背景",
+    "border": "枠線",
+    "text": "テキスト",
+    "visibility": "表示"
+  },
+  "symbols": {
+    "error": "エラー: {{error}}",
+    "noResults": "検索結果がありません"
+  },
+  "dialogs": {
+    "renamePrompt": "新しい名前を入力してください"
+  },
+  "colors": {
+    "salmon": "サーモン",
+    "pink": "ピンク",
+    "cream": "クリーム",
+    "paleGreen": "ペールグリーン",
+    "lightCyan": "ライトシアン",
+    "skyBlue": "スカイブルー",
+    "lightBlue": "ライトブルー",
+    "lavender": "ラベンダー",
+    "lightGray": "ライトグレー",
+    "darkRed": "ダークレッド",
+    "orangeRed": "オレンジレッド",
+    "yellow": "イエロー",
+    "green": "グリーン",
+    "teal": "ティール",
+    "azure": "アジュール",
+    "blue": "ブルー",
+    "violet": "バイオレット",
+    "darkGray": "ダークグレー",
+    "black": "ブラック",
+    "current": "（現在の色）"
+  },
+  "feedback": {
+    "label": "フィードバック",
+    "give": "フィードバックを送る"
+  },
+  "ttsStatus": {
+    "status": "ステータス",
+    "ready": "準備完了",
+    "loading": "読み込み中",
+    "downloading": "ダウンロード中: {{percent}}%"
+  },
+  "settings": {
+    "language": {
+      "header": "言語",
+      "title": "アプリの言語",
+      "description": "アプリで使用する言語を選択してください",
+      "system": "システムのデフォルト"
+    },
+    "speech": "音声",
+    "display": "表示",
+    "interaction": "操作",
+    "images": "画像",
+    "backup": "バックアップ",
+    "logging": "ログ",
+    "about": "このアプリについて",
+    "engine": {
+      "title": "エンジン",
+      "description": "テキスト読み上げエンジン",
+      "device": "🤖 システムTTS",
+      "supertonic": "✨ Supertonic",
+      "kokoro": "✨ Kokoro",
+      "reverb": "✨ Reverb",
+      "cloned": "🎙️ クローンした声"
+    },
+    "cloneVoice": {
+      "title": "声をクローン",
+      "description": "短いサンプルを録音して自分の声を作成",
+      "start": "開始"
+    },
+    "voice": {
+      "title": "声",
+      "description": "話者の声"
+    },
+    "rate": {
+      "title": "速度",
+      "description": "話者の話す速さ"
+    },
+    "pitch": {
+      "title": "ピッチ",
+      "description": "話者の声のピッチ",
+      "preview": "これが私の声のピッチです"
+    },
+    "speakOnPress": {
+      "title": "押すと読み上げ",
+      "description": "ボタンを押すたびに読み上げる"
+    },
+    "buttonView": {
+      "title": "ボタン表示",
+      "description": "ボタンに表示する内容を選択",
+      "both": "シンボルとテキスト",
+      "symbol": "シンボルのみ",
+      "text": "テキストのみ"
+    },
+    "textPosition": {
+      "title": "テキストの位置",
+      "description": "テキストをシンボルの上に表示するか下に表示するかを選択"
+    },
+    "messageWindowPosition": {
+      "title": "メッセージウィンドウの位置",
+      "description": "メッセージウィンドウを表示する場所を選択"
+    },
+    "showBackspace": {
+      "title": "バックスペースを表示",
+      "description": "最後の単語を削除するボタンを表示"
+    },
+    "showCopy": {
+      "title": "コピーボタンを表示",
+      "description": "クリップボードにコピーするボタンを表示"
+    },
+    "gridGap": {
+      "title": "グリッドの間隔",
+      "description": "グリッド内のタイル間のスペース"
+    },
+    "backNavigation": {
+      "title": "戻るナビゲーション",
+      "description": "表示するボタン"
+    },
+    "vocaliseLinks": {
+      "title": "リンクボタンを読み上げ",
+      "description": "リンクボタンを押したときに読み上げる"
+    },
+    "clearMessageOnPlay": {
+      "title": "再生時にメッセージをクリア",
+      "description": "メッセージを再生した後にクリアする"
+    },
+    "goHomeOnPress": {
+      "title": "押すとホームに戻る",
+      "description": "ボタンを押したときにホームページに移動する"
+    },
+    "preventExit": {
+      "title": "ボードの終了を防止",
+      "description": "現在のボードから誤って離れるのを防ぐ"
+    },
+    "debounce": {
+      "title": "ダブルタップを防止",
+      "description": "一定時間、続けてのタッチを無視する"
+    },
+    "resizeImages": {
+      "title": "画像をリサイズ",
+      "description": "インポートまたは撮影した画像をリサイズ"
+    },
+    "imageFormat": {
+      "title": "画像形式",
+      "description": "画像のリサイズ時に使用する形式"
+    },
+    "imageMaxLength": {
+      "title": "最大長",
+      "description": "リサイズ後の最長辺"
+    },
+    "exportPrefs": {
+      "title": "設定をエクスポート",
+      "description": "ユーザー設定をファイルに保存"
+    },
+    "importPrefs": {
+      "title": "設定をインポート",
+      "description": "ファイルからユーザー設定を復元"
+    },
+    "logEvents": {
+      "title": "イベントを記録",
+      "description": "操作の履歴を記録"
+    },
+    "exportLogs": {
+      "title": "ログをエクスポート",
+      "description": "ログをOBLファイルとしてダウンロード"
+    },
+    "deleteLogs": {
+      "title": "ログを削除",
+      "description": "すべてのログ履歴を削除",
+      "confirm": "すべてのログ履歴を削除してもよろしいですか？"
+    },
+    "deleteVoiceConfirm": "「{{name}}」を削除してもよろしいですか？",
+    "prefsImported": "設定をインポートしました",
+    "version": "バージョン {{version}}",
+    "visitProject": "プロジェクトページを見る",
+    "feedbackSupport": "フィードバックとサポート",
+    "privacyPolicy": "プライバシーポリシー",
+    "copyright": "© Sonic Baume LTD 2026",
+    "license": "AGPL v3 ライセンスで公開",
+    "labels": {
+      "off": "オフ",
+      "on": "オン",
+      "below": "下",
+      "above": "上",
+      "bottom": "下",
+      "top": "上"
+    }
+  },
+  "options": {
+    "speechRate": {
+      "verySlow": "とても遅い",
+      "slow": "遅い",
+      "normal": "普通",
+      "fast": "速い",
+      "veryFast": "とても速い"
+    },
+    "speechPitch": {
+      "veryLow": "とても低い",
+      "low": "低い",
+      "normal": "普通",
+      "high": "高い",
+      "veryHigh": "とても高い"
+    },
+    "visibility": {
+      "visible": "表示",
+      "hidden": "非表示"
+    },
+    "tileSpacing": {
+      "none": "なし",
+      "compact": "コンパクト",
+      "normal": "普通",
+      "wide": "広い"
+    },
+    "debounce": {
+      "off": "オフ",
+      "ms100": "100ms",
+      "ms250": "250ms",
+      "ms500": "500ms",
+      "ms750": "750ms",
+      "s1": "1秒",
+      "s2": "2秒"
+    },
+    "backButton": {
+      "home": "ホーム",
+      "back": "戻る",
+      "both": "ホームと戻る"
+    },
+    "preventExit": {
+      "off": "オフ",
+      "hold": "{{seconds}}秒間押し続ける",
+      "tap": "{{count}}回タップ"
+    }
+  },
+  "cloneVoice": {
+    "webUnavailable": "声のクローンはiOSとAndroidでのみ利用できます。",
+    "cloned": "声をクローンしました",
+    "tryAgain": "もう一度試す",
+    "back": "戻る",
+    "downloadingModel": "音声モデルをダウンロード中: {{percent}}%",
+    "loadingModel": "音声モデルを読み込み中...",
+    "encoding": "声をエンコード中...",
+    "preparing": "準備中...",
+    "customScript": "カスタムスクリプト",
+    "customScriptPlaceholder": "読み上げるテキストを入力してください...",
+    "scriptHint": "スクリプトを選択するか、独自のものを書いてから、書いたとおりに正確に読み上げている様子を録音してください。",
+    "privacyHint": "録音とクローンした声はこのデバイスにのみ保存され、サーバーに送信されることはありません。",
+    "startingRecording": "録音を開始中",
+    "stopRecording": "録音を停止",
+    "loadingPreview": "プレビューを読み込み中",
+    "stopPreview": "プレビューを停止",
+    "playRecording": "録音を再生",
+    "recordAgain": "もう一度録音",
+    "startRecording": "録音を開始",
+    "timer": "{{duration}} / {{max}} 秒",
+    "recordedDuration": "録音済み {{seconds}} 秒",
+    "voiceName": "声の名前",
+    "voiceNamePlaceholder": "私の声",
+    "saveVoice": "声を保存",
+    "recordPrompt": "5〜15秒の明瞭な音声を録音してください",
+    "recordTooShort": "{{seconds}}秒以上の音声を録音してください",
+    "micPermission": "声を録音するにはマイクの許可が必要です",
+    "webRecorderError": "音声の録音はiOSとAndroidでのみ利用できます",
+    "scriptEmpty": "読み上げるスクリプトを入力または選択してください",
+    "scriptTooLong": "20秒の録音にはスクリプトが長すぎます"
+  },
+  "tts": {
+    "voiceGender": {
+      "female": "女性",
+      "male": "男性"
+    },
+    "voices": {
+      "de_female_standard": "🇩🇪 女性標準",
+      "de_male_standard": "🇩🇪 男性標準",
+      "en_female_narrator": "🇬🇧 女性ナレーター",
+      "en_female_whisper": "🇬🇧 女性ささやき",
+      "en_male_angry": "🇬🇧 男性怒り",
+      "en_male_narrator_1": "🇬🇧 男性ナレーター1",
+      "en_male_narrator_2": "🇬🇧 男性ナレーター2",
+      "es_male_standard_1": "🇪🇸 男性標準1",
+      "es_male_standard_2": "🇪🇸 男性標準2",
+      "fr_female_standard": "🇫🇷 女性標準",
+      "fr_male_standard": "🇫🇷 男性標準",
+      "it_male_expressive": "🇮🇹 男性表現豊か",
+      "it_male_standard": "🇮🇹 男性標準",
+      "pl_male_standard": "🇵🇱 男性標準",
+      "pt_female_standard": "🇵🇹 女性標準",
+      "pt_male_standard": "🇵🇹 男性標準"
+    }
+  },
+  "mobileAppBanner": {
+    "message": "ニューラル音声や声のクローンなど、より多くの機能を使うにはモバイルアプリをご利用ください",
+    "dismiss": "モバイルアプリのバナーを閉じる",
+    "appStore": "App Storeでダウンロード",
+    "googlePlay": "Google Playで入手"
+  }
+}
