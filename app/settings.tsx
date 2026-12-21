@@ -96,12 +96,27 @@ export const getVoiceOptions = async (
   language?: string,
   clonedVoices: StoredVoice[] = [],
 ) => {
+  const targetLanguages =
+    language ? [tagToCode(language).toLowerCase()]
+    : engine === "device" ?
+      getLocales()
+        .flatMap((locale) => [locale.languageTag, locale.languageCode])
+        .filter((tag): tag is string => Boolean(tag))
+        .map((tag) => tagToCode(tag).toLowerCase())
+    : []
+
   if (engine === "cloned") {
-    return clonedVoices.map((voice) => ({
-      value: voice.id,
-      label: voice.name,
-      langTag: voice.language,
-    }))
+    return clonedVoices
+      .filter(
+        (voice) =>
+          targetLanguages.length === 0 ||
+          targetLanguages.includes(tagToCode(voice.language).toLowerCase()),
+      )
+      .map((voice) => ({
+        value: voice.id,
+        label: voice.name,
+        langTag: voice.language,
+      }))
   }
 
   const voices = (
@@ -123,14 +138,6 @@ export const getVoiceOptions = async (
     return voices.map(toOption)
   }
 
-  const targetLanguages =
-    language ? [tagToCode(language).toLowerCase()]
-    : engine === "device" ?
-      getLocales()
-        .flatMap((locale) => [locale.languageTag, locale.languageCode])
-        .filter((tag): tag is string => Boolean(tag))
-        .map((tag) => tagToCode(tag).toLowerCase())
-    : []
   const matchingVoices = voices.filter(
     (v) =>
       targetLanguages.length === 0 ||
@@ -653,12 +660,12 @@ export default function Settings() {
         onCancel={() => setVoiceToDelete(undefined)}
         onConfirm={() => {
           if (!voiceToDelete) return
-          const remaining = clonedVoices.filter(
-            (voice) => voice.id !== voiceToDelete.id,
+          const remaining = voices.filter(
+            (voice) => voice.value !== voiceToDelete.id,
           )
           removeVoice(voiceToDelete.id)
           if (speechOptions.voice === voiceToDelete.id) {
-            setSpeechOptions({ voice: remaining[0]?.id })
+            setSpeechOptions({ voice: remaining[0]?.value })
           }
           setVoiceToDelete(undefined)
         }}

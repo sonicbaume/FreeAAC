@@ -195,6 +195,9 @@ export const useTts = (
     supertonicLanguages.find((l) => l.code === language)?.code ?? "en"
   const reverbLanguage =
     reverbLanguages.find((l) => l.code === language)?.code ?? "en"
+  const clonedLanguage =
+    reverbLanguages.find((l) => l.code === clonedVoice?.language)?.code ??
+    reverbLanguage
 
   const synthesize =
     rawSynthesize && engine !== "device" ?
@@ -213,10 +216,12 @@ export const useTts = (
               getReverbVoice(options.voice, reverbLanguage).identifier
             )
           if (!voice) throw new Error(i18n.t("errors.noClonedVoiceSelected"))
+          const voiceLanguage =
+            engine === "cloned" ? clonedLanguage : reverbLanguage
           return withPlaybackRate(
             rawSynthesize(text, {
               voice,
-              language: reverbLanguage as ReverbLanguage,
+              language: voiceLanguage as ReverbLanguage,
               speed,
               // Trimming 0.2s off the end cuts into the last word at faster rates.
               postprocess: { endCut: 0 },
