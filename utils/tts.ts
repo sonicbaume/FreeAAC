@@ -4,7 +4,7 @@ import type { ExecuTorchTtsModel } from "./types"
 
 export const useTts = (
   options: SpeechOptions,
-  _language?: string,
+  _language: string,
 ): ExecuTorchTtsModel | undefined => {
   return undefined
 }
