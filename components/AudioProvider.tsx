@@ -1,3 +1,4 @@
+import { useLocales } from "expo-localization"
 import * as Speech from "expo-speech"
 import { SpeechOptions } from "expo-speech"
 import {
@@ -16,10 +17,10 @@ import {
   AudioContext,
   AudioManager,
 } from "react-native-audio-api"
-import { useLanguage, useSpeechOptions } from "../stores/prefs"
-import i18n, { getDeviceLanguage } from "../utils/i18n"
+import { useLanguage, usePrefsActions, useSpeechOptions } from "../stores/prefs"
 import { handleError } from "../utils/error"
-import { useTts } from "../utils/tts"
+import i18n, { getDeviceLanguage } from "../utils/i18n"
+import { getAvailableEngines, useTts } from "../utils/tts"
 import { EncodeVoice, TtsChunk } from "../utils/types"
 
 /**
@@ -67,9 +68,26 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
   const languagePref = useLanguage()
+  useLocales() // re-render when device language changes
   const language = languagePref ?? getDeviceLanguage()
+  const { setSpeechOptions } = usePrefsActions()
+  const engine =
+    getAvailableEngines([speechOptions.engine], language).length > 0 ?
+      speechOptions.engine
+    : "device"
 
-  const model = useTts(speechOptions, language)
+  // handle device language changes
+  useEffect(() => {
+    if (engine !== speechOptions.engine) {
+      setSpeechOptions({ engine })
+    }
+  }, [engine, speechOptions.engine, setSpeechOptions])
+
+  const ttsOptions = useMemo(
+    () => ({ ...speechOptions, engine }),
+    [speechOptions, engine],
+  )
+  const model = useTts(ttsOptions, language)
 
   const cancelPlayback = useCallback(() => {
     runIdRef.current += 1
@@ -95,12 +113,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       let text = inputText.trim()
       if (!text) return
 
-      if (speechOptions.engine === "device") {
+      if (ttsOptions.engine === "device") {
         cancelPlayback()
         Speech.stop()
         if (text === "I") text = "i" // avoid "capital I" output
         Speech.speak(text, {
-          ...speechOptions,
+          ...ttsOptions,
           language: languagePref,
           ...options,
         })
@@ -153,7 +171,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
         for await (const chunk of model.synthesize(
           inputText,
-          speechOptions.rate,
+          ttsOptions.rate,
         )) {
           if (runIdRef.current !== runId) break
           await onNext(chunk)
@@ -172,7 +190,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [speechOptions, languagePref, model, cancelPlayback],
+    [ttsOptions, languagePref, model, cancelPlayback],
   )
 
   const ttsStatus = useMemo<TtsStatus>(
