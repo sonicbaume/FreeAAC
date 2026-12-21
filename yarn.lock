@@ -6944,6 +6944,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"eslint-plugin-i18next@npm:^6.1.5":
+  version: 6.1.5
+  resolution: "eslint-plugin-i18next@npm:6.1.5"
+  dependencies:
+    requireindex: "npm:~1.1.0"
+  checksum: 10c0/500cb271999e49c630015bcfa7cc635c860a1385b71731f90ca77d37eae4f15c80bd1bb50b6d8b67a468b239fbe6fe73b5346aebdf457100b553b98618a817be
+  languageName: node
+  linkType: hard
+
 "eslint-plugin-import@npm:^2.30.0":
   version: 2.32.0
   resolution: "eslint-plugin-import@npm:2.32.0"
@@ -8085,6 +8094,7 @@ __metadata:
     eslint-config-expo: "npm:~57.0.2"
     eslint-config-prettier: "npm:^10.1.8"
     eslint-import-resolver-typescript: "npm:^4.4.4"
+    eslint-plugin-i18next: "npm:^6.1.5"
     events: "npm:^3.3.0"
     expo: "npm:^57.0.28"
     expo-application: "npm:~57.0.3"
@@ -12856,6 +12866,13 @@ __metadata:
   version: 2.0.2
   resolution: "require-from-string@npm:2.0.2"
   checksum: 10c0/aaa267e0c5b022fc5fd4eef49d8285086b15f2a1c54b28240fdf03599cbd9c26049fee3eab894f2e1f6ca65e513b030a7c264201e3f005601e80c49fb2937ce2
+  languageName: node
+  linkType: hard
+
+"requireindex@npm:~1.1.0":
+  version: 1.1.0
+  resolution: "requireindex@npm:1.1.0"
+  checksum: 10c0/4d57e7c6d160c4d043a233a6a95a22c792ada72ff378c5ebd415be505b328f3c719f9188dd100f8fcaa8af513a85f39eee0a5047838d715e22e79544a3b7d002
   languageName: node
   linkType: hard
 
