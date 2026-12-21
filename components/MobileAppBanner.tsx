@@ -2,6 +2,7 @@ import { Image } from "expo-image"
 import { Link } from "expo-router"
 import { X } from "lucide-react-native"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Platform,
   Pressable,
@@ -26,6 +27,7 @@ const playStoreUrl = "https://play.google.com/store/apps/details?id=org.freeaac"
 let dismissedForSession = false
 
 export default function MobileAppBanner() {
+  const { t } = useTranslation()
   const theme = useTheme()
   const { width } = useWindowDimensions()
   const [dismissed, setDismissed] = useState(dismissedForSession)
@@ -61,12 +63,11 @@ export default function MobileAppBanner() {
             paddingHorizontal: PADDING.lg,
           }}
         >
-          For more features, including neural voices and voice cloning, use the
-          mobile app
+          {t("mobileAppBanner.message")}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Dismiss mobile app banner"
+          accessibilityLabel={t("mobileAppBanner.dismiss")}
           hitSlop={8}
           onPress={dismiss}
         >
@@ -77,7 +78,7 @@ export default function MobileAppBanner() {
         <Link href={appStoreUrl} target="_blank" asChild>
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel="Download on the App Store"
+            accessibilityLabel={t("mobileAppBanner.appStore")}
           >
             <Image
               source={{ uri: "/appstore.png" }}
@@ -89,7 +90,7 @@ export default function MobileAppBanner() {
         <Link href={playStoreUrl} target="_blank" asChild>
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel="Get it on Google Play"
+            accessibilityLabel={t("mobileAppBanner.googlePlay")}
           >
             <Image
               source={{ uri: "/playstore.png" }}

@@ -396,5 +396,11 @@
       "pt_female_standard": "🇵🇹 Weiblich Standard",
       "pt_male_standard": "🇵🇹 Männlich Standard"
     }
+  },
+  "mobileAppBanner": {
+    "message": "Für mehr Funktionen, darunter neurale Stimmen und Stimmklonen, nutze die mobile App",
+    "dismiss": "Mobile-App-Banner schließen",
+    "appStore": "Im App Store laden",
+    "googlePlay": "Bei Google Play laden"
   }
 }

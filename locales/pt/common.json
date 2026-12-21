@@ -396,5 +396,11 @@
       "pt_female_standard": "🇵🇹 Feminina padrão",
       "pt_male_standard": "🇵🇹 Masculina padrão"
     }
+  },
+  "mobileAppBanner": {
+    "message": "Para mais funcionalidades, incluindo vozes neurais e clonagem de voz, use a aplicação móvel",
+    "dismiss": "Fechar o banner da aplicação móvel",
+    "appStore": "Transferir na App Store",
+    "googlePlay": "Obter no Google Play"
   }
 }
