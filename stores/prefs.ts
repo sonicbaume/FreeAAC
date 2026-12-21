@@ -159,8 +159,8 @@ export const usePrefsStore = create<PrefsState>()(
         setImageMaxLength: (imageMaxLength: number) => set({ imageMaxLength }),
         setLanguage: (language: string | undefined) => {
           const nextLanguage = parseLanguage(language)
-          set({ language: nextLanguage })
           applyLanguage(nextLanguage)
+          set({ language: nextLanguage })
         },
       },
     }),
