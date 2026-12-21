@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
   container: {
     marginTop: "auto",
     borderRadius: RADIUS.lg,
-    borderWidth: 1,
     padding: PADDING.lg,
     gap: GAP.md,
     alignItems: "center",
