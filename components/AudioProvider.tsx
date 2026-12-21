@@ -66,7 +66,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const runIdRef = useRef(0)
   const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
-  const language = useLanguage() ?? getDeviceLanguage()
+  const languagePref = useLanguage()
+  const language = languagePref ?? getDeviceLanguage()
 
   const model = useTts(speechOptions, language)
 
@@ -100,7 +101,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         if (text === "I") text = "i" // avoid "capital I" output
         Speech.speak(text, {
           ...speechOptions,
-          language,
+          language: languagePref,
           ...options,
         })
         return
@@ -171,7 +172,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [speechOptions, language, model, cancelPlayback],
+    [speechOptions, languagePref, model, cancelPlayback],
   )
 
   const ttsStatus = useMemo<TtsStatus>(

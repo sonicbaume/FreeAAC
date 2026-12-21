@@ -1,6 +1,7 @@
 import * as Application from "expo-application"
 import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
+import { getLocales } from "expo-localization"
 import { Link, useRouter } from "expo-router"
 import { getAvailableVoicesAsync } from "expo-speech"
 import {
@@ -85,10 +86,7 @@ import {
   useTheme,
 } from "../utils/theme"
 import { getAvailableEngines, getModelVoices } from "../utils/tts"
-import {
-  getRatePreviewText,
-  getVoicePreviewText,
-} from "../utils/ttsLabels"
+import { getRatePreviewText, getVoicePreviewText } from "../utils/ttsLabels"
 import type { StoredVoice } from "../utils/voice"
 
 const tagToCode = (langTag: string) => langTag.split(/[-_]+/)[0]
@@ -107,9 +105,9 @@ export const getVoiceOptions = async (
   }
 
   const voices = (
-    engine === "device" ? await getAvailableVoicesAsync()
-    : getModelVoices(engine)
-  ).map((v) => ({
+    engine === "device" ?
+      await getAvailableVoicesAsync()
+    : getModelVoices(engine)).map((v) => ({
     identifier: v.identifier,
     name: v.name,
     language: v.language ?? "",
@@ -125,9 +123,18 @@ export const getVoiceOptions = async (
     return voices.map(toOption)
   }
 
-  const targetLanguage = language ? tagToCode(language) : undefined
+  const targetLanguages =
+    language ? [tagToCode(language).toLowerCase()]
+    : engine === "device" ?
+      getLocales()
+        .flatMap((locale) => [locale.languageTag, locale.languageCode])
+        .filter((tag): tag is string => Boolean(tag))
+        .map((tag) => tagToCode(tag).toLowerCase())
+    : []
   const matchingVoices = voices.filter(
-    (v) => targetLanguage === undefined || tagToCode(v.language) === targetLanguage,
+    (v) =>
+      targetLanguages.length === 0 ||
+      targetLanguages.includes(tagToCode(v.language).toLowerCase()),
   )
   return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
 }
@@ -234,7 +241,7 @@ export default function Settings() {
     ;(async () => {
       const voiceOptions = await getVoiceOptions(
         speechOptions.engine,
-        ttsLanguage,
+        speechOptions.engine === "device" ? language : ttsLanguage,
         clonedVoices,
       )
       setVoices(voiceOptions)
@@ -254,6 +261,7 @@ export default function Settings() {
     speechOptions.engine,
     speechOptions.voice,
     clonedVoices,
+    language,
     ttsLanguage,
   ])
 
