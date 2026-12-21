@@ -8,7 +8,11 @@ import {
   defaultImageMaxLength,
   defaultTileSpacing,
 } from "../utils/consts"
-import { applyLanguage } from "../utils/i18n"
+import {
+  applyLanguage,
+  supportedLanguages,
+  type LanguageCode,
+} from "../utils/i18n"
 import { zustandStorage } from "./middleware"
 
 export const buttonViewOptions = ["both", "symbol", "text"] as const
@@ -80,6 +84,9 @@ interface PrefsState {
   }
 }
 
+const parseLanguage = (language: unknown): LanguageCode | undefined =>
+  supportedLanguages.find(({ code }) => code === language)?.code
+
 export const usePrefsStore = create<PrefsState>()(
   persist(
     (set, get) => ({
@@ -139,8 +146,9 @@ export const usePrefsStore = create<PrefsState>()(
             if (Platform.OS === "web") speechOptions.engine = "device"
             nextPrefs.speechOptions = speechOptions as SpeechOptions
           }
+          nextPrefs.language = parseLanguage(nextPrefs.language)
           set(nextPrefs)
-          if ("language" in nextPrefs) applyLanguage(nextPrefs.language)
+          applyLanguage(nextPrefs.language)
         },
         setPreventExit: (preventExit?: PreventExitOption) =>
           set({ preventExit }),
@@ -150,8 +158,9 @@ export const usePrefsStore = create<PrefsState>()(
         setImageFormat: (imageFormat: ImageFormat) => set({ imageFormat }),
         setImageMaxLength: (imageMaxLength: number) => set({ imageMaxLength }),
         setLanguage: (language: string | undefined) => {
-          set({ language })
-          applyLanguage(language)
+          const nextLanguage = parseLanguage(language)
+          set({ language: nextLanguage })
+          applyLanguage(nextLanguage)
         },
       },
     }),
@@ -175,6 +184,7 @@ export const usePrefsStore = create<PrefsState>()(
         return {
           ...current,
           ...persistedState,
+          language: parseLanguage(persistedState.language),
           speechOptions,
           actions: current.actions,
         }
