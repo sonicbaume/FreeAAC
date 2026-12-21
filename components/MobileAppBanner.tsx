@@ -58,9 +58,11 @@ export default function MobileAppBanner() {
             fontWeight: FONT_WEIGHT.light,
             color: theme.onSurface,
             textAlign: "center",
+            paddingHorizontal: PADDING.lg,
           }}
         >
-          For neural voices and voice cloning, try the mobile app
+          For more features, including neural voices and voice cloning, use the
+          mobile app
         </Text>
         <Pressable
           accessibilityRole="button"
