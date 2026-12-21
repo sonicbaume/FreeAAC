@@ -1,5 +1,6 @@
 import js from "@eslint/js"
 import eslintConfigPrettier from "eslint-config-prettier/flat"
+import i18next from "eslint-plugin-i18next"
 import { defineConfig } from "eslint/config"
 import globals from "globals"
 import { createRequire } from "module"
@@ -17,6 +18,33 @@ export default defineConfig([
     ignores: ["dist/*"],
   },
   tseslintConfigs.recommended,
+  {
+    files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
+    plugins: { i18next },
+    rules: {
+      "i18next/no-literal-string": [
+        "error",
+        {
+          mode: "jsx-only",
+          "jsx-attributes": {
+            include: [
+              "title",
+              "label",
+              "placeholder",
+              "description",
+              "accessibilityLabel",
+              "accessibilityHint",
+              "alt",
+              "text",
+              "message",
+              "confirmLabel",
+              "cancelLabel",
+            ],
+          },
+        },
+      ],
+    },
+  },
   eslintConfigPrettier,
   {
     settings: {

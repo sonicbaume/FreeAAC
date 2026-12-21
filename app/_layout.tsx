@@ -6,6 +6,7 @@ import { Image } from "expo-image"
 import { Stack, useFocusEffect, usePathname, useRouter } from "expo-router"
 import Head from "expo-router/head"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
@@ -16,7 +17,6 @@ import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
 import { useDefaultBoardId } from "../stores/prefs"
 import { useColorScheme } from "../utils/colorScheme"
-import { appDescription, appName } from "../utils/consts"
 import { ICON_SIZE, ThemeContext, themes } from "../utils/theme"
 
 export const unstable_settings = {
@@ -24,6 +24,7 @@ export const unstable_settings = {
 }
 
 export default function RootLayout() {
+  const { t } = useTranslation()
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
   const queryClient = new QueryClient()
   const themeId = useColorScheme()
@@ -79,8 +80,8 @@ export default function RootLayout() {
     <Head.Provider>
       {Platform.OS === "web" && (
         <Head>
-          <title>{appName}</title>
-          <meta name="description" content={appDescription} />
+          <title>{t("app.name")}</title>
+          <meta name="description" content={t("app.description")} />
           <link rel="manifest" href="/manifest.json" />
         </Head>
       )}
@@ -104,7 +105,7 @@ export default function RootLayout() {
                         headerShown: true,
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
-                        headerTitle: "FreeAAC",
+                        headerTitle: t("app.name"),
                         headerLeft: () => (
                           <View style={styles.headerLeft}>
                             <Image
@@ -131,7 +132,7 @@ export default function RootLayout() {
                       name="settings"
                       options={{
                         headerShown: true,
-                        headerTitle: "Settings",
+                        headerTitle: t("titles.settings"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -140,16 +141,7 @@ export default function RootLayout() {
                       name="templates"
                       options={{
                         headerShown: true,
-                        headerTitle: "Templates",
-                        headerStyle: styles.header,
-                        headerTintColor: theme.onSurface,
-                      }}
-                    />
-                    <Stack.Screen
-                      name="privacy"
-                      options={{
-                        headerShown: true,
-                        headerTitle: "Privacy policy",
+                        headerTitle: t("titles.templates"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -158,7 +150,7 @@ export default function RootLayout() {
                       name="create"
                       options={{
                         headerShown: true,
-                        headerTitle: "Create board",
+                        headerTitle: t("titles.createBoard"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}
@@ -167,7 +159,7 @@ export default function RootLayout() {
                       name="clone-voice"
                       options={{
                         headerShown: true,
-                        headerTitle: "Clone voice",
+                        headerTitle: t("titles.cloneVoice"),
                         headerStyle: styles.header,
                         headerTintColor: theme.onSurface,
                       }}

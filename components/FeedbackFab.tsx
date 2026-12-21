@@ -1,6 +1,7 @@
 import { Link } from "expo-router"
 import { MessageCircle } from "lucide-react-native"
 import { useCallback, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Animated, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { feedbackUrl } from "../utils/consts"
@@ -17,6 +18,7 @@ import { Text } from "./Styled"
 
 export default function FeedbackFab() {
   const theme = useTheme()
+  const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const [labelWidth, setLabelWidth] = useState(72)
   const [progress] = useState(() => new Animated.Value(0))
@@ -84,7 +86,7 @@ export default function FeedbackFab() {
           }}
           style={{ fontSize: FONT_SIZE.md, fontWeight: FONT_WEIGHT.semi }}
         >
-          Feedback
+          {t("feedback.label")}
         </Text>
       </View>
       <Animated.View
@@ -100,7 +102,7 @@ export default function FeedbackFab() {
       >
         <Link href={feedbackUrl} asChild>
           <Pressable
-            accessibilityLabel="Give feedback"
+            accessibilityLabel={t("feedback.give")}
             onHoverIn={handleHoverIn}
             onHoverOut={handleHoverOut}
             style={styles.fabPressable}
@@ -124,7 +126,7 @@ export default function FeedbackFab() {
                   fontWeight: FONT_WEIGHT.semi,
                 }}
               >
-                Feedback
+                {t("feedback.label")}
               </Text>
             </Animated.View>
           </Pressable>

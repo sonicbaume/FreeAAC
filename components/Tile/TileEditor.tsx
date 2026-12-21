@@ -2,6 +2,7 @@ import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { useLocalSearchParams } from "expo-router"
 import { Check } from "lucide-react-native"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native"
 import { EditTile } from "../../app/[boardId]"
 import { usePagesetActions } from "../../stores/boards"
@@ -30,6 +31,7 @@ const TabSelector = ({
   setTab: (tab: Tab) => void
 }) => {
   const theme = useTheme()
+  const { t } = useTranslation()
   return (
     <View
       style={{ flexDirection: "row", backgroundColor: theme.surfaceContainer }}
@@ -48,7 +50,7 @@ const TabSelector = ({
             color: tab === "symbol" ? theme.onSurface : theme.outline,
           }}
         >
-          Symbol
+          {t("tile.symbol")}
         </Text>
       </Pressable>
       <Pressable
@@ -66,7 +68,7 @@ const TabSelector = ({
             color: tab === "settings" ? theme.onSurface : theme.outline,
           }}
         >
-          Settings
+          {t("tile.settings")}
         </Text>
       </Pressable>
     </View>

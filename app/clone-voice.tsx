@@ -8,6 +8,7 @@ import {
   Square,
 } from "lucide-react-native"
 import { nanoid } from "nanoid/non-secure"
+import { useTranslation } from "react-i18next"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
@@ -24,7 +25,7 @@ import Toast from "react-native-toast-message"
 import { useEncodeVoice, useTtsStatus } from "../components/AudioProvider"
 import { Button, Text } from "../components/Styled"
 import { useVoiceRecorder } from "../components/VoiceClone/useVoiceRecorder"
-import { usePrefsActions, useSpeechOptions } from "../stores/prefs"
+import { usePrefsActions } from "../stores/prefs"
 import { useVoiceActions } from "../stores/voices"
 import {
   FONT_SIZE,
@@ -35,7 +36,6 @@ import {
   RADIUS,
   useTheme,
 } from "../utils/theme"
-import { reverbLanguages } from "../utils/ttsModels"
 import { MAX_VOICE_SECONDS, serializeVoice } from "../utils/voice"
 import {
   CUSTOM_SCRIPT_ID,
@@ -46,8 +46,8 @@ import {
 
 export default function CloneVoice() {
   const theme = useTheme()
+  const { t, i18n } = useTranslation()
   const router = useRouter()
-  const speechOptions = useSpeechOptions()
   const { setSpeechOptions } = usePrefsActions()
   const { addVoice } = useVoiceActions()
   const encodeVoice = useEncodeVoice()
@@ -55,9 +55,9 @@ export default function CloneVoice() {
   const recorder = useVoiceRecorder()
 
   const language =
-    reverbLanguages.find(
-      (languageOption) => languageOption.code === speechOptions.language,
-    )?.code ?? "en"
+    i18n.language && getVoiceCloneScripts(i18n.language).length > 0 ?
+      i18n.language
+    : "en"
   const scripts = useMemo(() => getVoiceCloneScripts(language), [language])
 
   const [selectedScriptId, setSelectedScriptId] = useState(
@@ -153,9 +153,8 @@ export default function CloneVoice() {
         setSpeechOptions({
           engine: "cloned",
           voice: stored.id,
-          language: stored.language,
         })
-        Toast.show({ type: "success", text1: "Voice cloned" })
+        Toast.show({ type: "success", text1: t("cloneVoice.cloned") })
         router.back()
       } catch (e) {
         setEncodeError(e instanceof Error ? e.message : String(e))
@@ -175,13 +174,14 @@ export default function CloneVoice() {
     setSpeechOptions,
     router,
     encodeAttempt,
+    t,
   ])
 
   if (Platform.OS === "web") {
     return (
       <ScrollView style={{ backgroundColor: theme.background }}>
         <View style={styles.container}>
-          <Text>Voice cloning is only available on iOS and Android.</Text>
+          <Text>{t("cloneVoice.webUnavailable")}</Text>
         </View>
       </ScrollView>
     )
@@ -196,7 +196,9 @@ export default function CloneVoice() {
             <View style={styles.centerBox}>
               <Text style={{ color: theme.error }}>{encodeError}</Text>
               <Button variant="primary" onPress={handleRetryEncode}>
-                <Text style={{ color: theme.onPrimary }}>Try again</Text>
+                <Text style={{ color: theme.onPrimary }}>
+                  {t("cloneVoice.tryAgain")}
+                </Text>
               </Button>
               <Button
                 variant="outline"
@@ -206,7 +208,7 @@ export default function CloneVoice() {
                   setStage("setup")
                 }}
               >
-                <Text>Back</Text>
+                <Text>{t("cloneVoice.back")}</Text>
               </Button>
             </View>
           : <View style={styles.centerBox}>
@@ -217,11 +219,13 @@ export default function CloneVoice() {
                     ttsStatus.downloadProgress > 0 &&
                     ttsStatus.downloadProgress < 1
                   ) ?
-                    `Downloading voice model: ${Math.round(ttsStatus.downloadProgress * 100)}%`
-                  : "Loading voice model..."
+                    t("cloneVoice.downloadingModel", {
+                      percent: Math.round(ttsStatus.downloadProgress * 100),
+                    })
+                  : t("cloneVoice.loadingModel")
                 : isEncoding ?
-                  "Encoding your voice..."
-                : "Preparing..."}
+                  t("cloneVoice.encoding")
+                : t("cloneVoice.preparing")}
               </Text>
             </View>
           }
@@ -280,7 +284,9 @@ export default function CloneVoice() {
               },
             ]}
           >
-            <Text style={styles.scriptTitle}>Custom script</Text>
+            <Text style={styles.scriptTitle}>
+              {t("cloneVoice.customScript")}
+            </Text>
             <TextInput
               value={customScript}
               onChangeText={handleCustomScriptChange}
@@ -293,7 +299,7 @@ export default function CloneVoice() {
                 }
               }}
               editable={!recorder.isRecording}
-              placeholder="Type the text you will read aloud..."
+              placeholder={t("cloneVoice.customScriptPlaceholder")}
               placeholderTextColor={theme.outline}
               multiline
               style={[
@@ -310,15 +316,13 @@ export default function CloneVoice() {
         <View style={styles.infoRow}>
           <Info size={ICON_SIZE.md} color={theme.onSurfaceVariant} />
           <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
-            Select a script, or write your own, then record yourself reading it
-            exactly as written.
+            {t("cloneVoice.scriptHint")}
           </Text>
         </View>
         <View style={styles.infoRow}>
           <ShieldCheck size={ICON_SIZE.md} color={theme.onSurfaceVariant} />
           <Text style={[styles.privacyText, { color: theme.onSurfaceVariant }]}>
-            Your recording and cloned voice stay on this device and are never
-            sent to any server.
+            {t("cloneVoice.privacyHint")}
           </Text>
         </View>
         {scriptError && (
@@ -337,7 +341,7 @@ export default function CloneVoice() {
           >
             <Button
               variant="ghost"
-              accessibilityLabel="Starting recording"
+              accessibilityLabel={t("cloneVoice.startingRecording")}
               disabled
               style={[styles.roundButton, { backgroundColor: theme.error }]}
             >
@@ -352,7 +356,10 @@ export default function CloneVoice() {
             ]}
           >
             <Text style={styles.timer}>
-              {recorder.duration.toFixed(1)} / {MAX_VOICE_SECONDS.toFixed(0)} s
+              {t("cloneVoice.timer", {
+                duration: recorder.duration.toFixed(1),
+                max: MAX_VOICE_SECONDS.toFixed(0),
+              })}
             </Text>
             <View
               style={[
@@ -375,7 +382,7 @@ export default function CloneVoice() {
             </View>
             <Button
               variant="ghost"
-              accessibilityLabel="Stop recording"
+              accessibilityLabel={t("cloneVoice.stopRecording")}
               onPress={() => void recorder.stopRecording()}
               style={[styles.roundButton, { backgroundColor: theme.error }]}
             >
@@ -390,16 +397,17 @@ export default function CloneVoice() {
             ]}
           >
             <Text style={styles.timer}>
-              Recorded {recorder.recordedDuration.toFixed(1)} s
+              {t("cloneVoice.recordedDuration", {
+                seconds: recorder.recordedDuration.toFixed(1),
+              })}
             </Text>
             <View style={styles.iconRow}>
               <Button
                 variant="secondary"
                 accessibilityLabel={
-                  recorder.isPreviewLoading ? "Loading preview"
-                  : recorder.isPreviewing ?
-                    "Stop preview"
-                  : "Play recording"
+                  recorder.isPreviewLoading ? t("cloneVoice.loadingPreview")
+                  : recorder.isPreviewing ? t("cloneVoice.stopPreview")
+                  : t("cloneVoice.playRecording")
                 }
                 disabled={recorder.isPreviewLoading}
                 onPress={() => {
@@ -416,7 +424,7 @@ export default function CloneVoice() {
               </Button>
               <Button
                 variant="secondary"
-                accessibilityLabel="Record again"
+                accessibilityLabel={t("cloneVoice.recordAgain")}
                 onPress={() => {
                   recorder.clearRecording()
                   void recorder.startRecording()
@@ -427,12 +435,12 @@ export default function CloneVoice() {
               </Button>
             </View>
             <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
-              Voice name
+              {t("cloneVoice.voiceName")}
             </Text>
             <TextInput
               value={voiceName}
               onChangeText={setVoiceName}
-              placeholder="My voice"
+              placeholder={t("cloneVoice.voiceNamePlaceholder")}
               placeholderTextColor={theme.outline}
               style={[
                 styles.input,
@@ -448,7 +456,9 @@ export default function CloneVoice() {
               disabled={Boolean(scriptError) || !voiceName.trim()}
               onPress={handleUseRecording}
             >
-              <Text style={{ color: theme.onPrimary }}>Save voice</Text>
+              <Text style={{ color: theme.onPrimary }}>
+                {t("cloneVoice.saveVoice")}
+              </Text>
             </Button>
           </View>
         : <View
@@ -458,11 +468,11 @@ export default function CloneVoice() {
             ]}
           >
             <Text style={[styles.hint, { color: theme.onSurfaceVariant }]}>
-              Record 5–15 seconds of clear speech
+              {t("cloneVoice.recordPrompt")}
             </Text>
             <Button
               variant="ghost"
-              accessibilityLabel="Start recording"
+              accessibilityLabel={t("cloneVoice.startRecording")}
               disabled={Boolean(scriptError)}
               onPress={() => void recorder.startRecording()}
               style={[styles.roundButton, { backgroundColor: theme.error }]}

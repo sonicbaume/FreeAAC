@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react-native"
 import { useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform, ScrollView, View } from "react-native"
 import Toast from "react-native-toast-message"
 import { useSpeak } from "./AudioProvider"
@@ -65,6 +66,7 @@ export default function MessageWindow({
   openAddPage: () => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const { boardId, pageId } = useLocalSearchParams()
   const debounce = useDebounce()
   const optionsSheet = useRef<TrueSheet>(null)
@@ -124,7 +126,9 @@ export default function MessageWindow({
     if (preventExit === "hold" && !isLongPress) {
       return Toast.show({
         type: "info",
-        text1: `Hold the button for ${preventExitHoldDuration / 1000} seconds to exit`,
+        text1: t("messageWindow.holdToExit", {
+          seconds: preventExitHoldDuration / 1000,
+        }),
       })
     } else if (
       preventExit === "tap" &&
@@ -133,7 +137,7 @@ export default function MessageWindow({
       if (exitTapCount === 0) {
         Toast.show({
           type: "info",
-          text1: `Tap the button ${preventExitTapCount} times to exit`,
+          text1: t("messageWindow.tapToExit", { count: preventExitTapCount }),
         })
       }
       setExitTapCount((count) => count + 1)
@@ -359,17 +363,17 @@ export default function MessageWindow({
       />
       <DialogConfirm
         visible={showSetDefaultPageDialog}
-        message="Are you sure you want to set this as the starting page in this board?"
+        message={t("messageWindow.setStartingPageConfirm")}
         onCancel={() => setShowSetDefaultPageDialog(false)}
         onConfirm={() => {
           if (pageId) setRootPage(pageId as string)
           setShowSetDefaultPageDialog(false)
         }}
-        confirmLabel="Yes"
+        confirmLabel={t("common.yes")}
       />
       <DialogConfirm
         visible={showDeletePageDialog}
-        message="Are you sure you want to delete this page?"
+        message={t("messageWindow.deletePageConfirm")}
         onCancel={() => setShowDeletePageDialog(false)}
         onConfirm={() => {
           deletePage()

@@ -12,6 +12,7 @@ import {
 } from "react-native-executorch"
 import { useMemo } from "react"
 import { SpeechEngine, SpeechOptions } from "../stores/prefs"
+import i18n from "./i18n"
 import { useVoicesStore } from "../stores/voices"
 import {
   getKokoroLanguageKey,
@@ -23,6 +24,12 @@ import {
 } from "./ttsModels"
 import { ExecuTorchTtsModel, TtsChunk } from "./types"
 import { deserializeVoice, type EncodedVoice } from "./voice"
+
+export {
+  getAvailableEngines,
+  getEngineLanguages,
+  getModelVoices,
+} from "./ttsModels"
 
 type SupertonicLanguage = (typeof speech.SUPERTONIC_SUPPORTED_LANGUAGES)[number]
 type RawSynthesize = (text: string, options: object) => AsyncGenerator<TtsChunk>
@@ -68,12 +75,14 @@ type TtsConfig =
   | SupertonicTtsModel<string>
   | ReverbTtsModel<string>
 
-const getModelConfig = (options: SpeechOptions): TtsConfig => {
+const getModelConfig = (
+  options: SpeechOptions,
+  language: string,
+): TtsConfig => {
   switch (options.engine) {
     case "kokoro": {
-      const language =
-        options.language ?? getKokoroVoice(options.voice).language
-      const languageKey = getKokoroLanguageKey(language)
+      const voice = getKokoroVoice(options.voice, language)
+      const languageKey = voice.kokoroLanguage ?? getKokoroLanguageKey(language)
       return (
         kokoroModels[languageKey]?.DEFAULT ??
         kokoroModels[Object.keys(kokoroModels)[0]].DEFAULT
@@ -148,9 +157,12 @@ const withPlaybackRate = (
   })()
 }
 
-export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
+export const useTts = (
+  options: SpeechOptions,
+  language: string,
+): ExecuTorchTtsModel => {
   const engine = options.engine
-  const config = getModelConfig(options)
+  const config = getModelConfig(options, language)
   const storedVoice = useVoicesStore((state) =>
     engine === "cloned" ?
       state.voices.find((voice) => voice.id === options.voice)
@@ -180,16 +192,19 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
     : undefined
 
   const supertonicLanguage =
-    supertonicLanguages.find((l) => l.code === options.language)?.code ?? "en"
+    supertonicLanguages.find((l) => l.code === language)?.code ?? "en"
   const reverbLanguage =
-    reverbLanguages.find((l) => l.code === options.language)?.code ?? "en"
+    reverbLanguages.find((l) => l.code === language)?.code ?? "en"
+  const clonedLanguage =
+    reverbLanguages.find((l) => l.code === clonedVoice?.language)?.code ??
+    reverbLanguage
 
   const synthesize =
     rawSynthesize && engine !== "device" ?
       (text: string, rate: number): AsyncGenerator<TtsChunk> => {
         const { speed, playbackRate } = splitRate(engine, rate)
         if (engine === "kokoro") {
-          const voice = getKokoroVoice(options.voice, options.language)
+          const voice = getKokoroVoice(options.voice, language)
           return withPlaybackRate(
             rawSynthesize(text, { voice: voice.identifier, speed }),
             playbackRate,
@@ -200,11 +215,13 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
             engine === "cloned" ? clonedVoice : (
               getReverbVoice(options.voice, reverbLanguage).identifier
             )
-          if (!voice) throw new Error("No cloned voice selected")
+          if (!voice) throw new Error(i18n.t("errors.noClonedVoiceSelected"))
+          const voiceLanguage =
+            engine === "cloned" ? clonedLanguage : reverbLanguage
           return withPlaybackRate(
             rawSynthesize(text, {
               voice,
-              language: reverbLanguage as ReverbLanguage,
+              language: voiceLanguage as ReverbLanguage,
               speed,
               // Trimming 0.2s off the end cuts into the last word at faster rates.
               postprocess: { endCut: 0 },
@@ -232,7 +249,7 @@ export const useTts = (options: SpeechOptions): ExecuTorchTtsModel => {
   const error =
     tts.error ??
     (engine === "cloned" && options.voice && !clonedVoice ?
-      new Error("Cloned voice not found")
+      new Error(i18n.t("errors.clonedVoiceNotFound"))
     : undefined)
 
   return {

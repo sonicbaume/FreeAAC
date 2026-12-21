@@ -1,7 +1,7 @@
 import * as Application from "expo-application"
 import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
-import { useLocales } from "expo-localization"
+import { getLocales } from "expo-localization"
 import { Link, useRouter } from "expo-router"
 import { getAvailableVoicesAsync } from "expo-speech"
 import {
@@ -9,6 +9,7 @@ import {
   History,
   Image as ImageIcon,
   Info,
+  Languages,
   LifeBuoy,
   LucideIcon,
   Monitor,
@@ -17,7 +18,8 @@ import {
   Speech,
 } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Platform, ScrollView, StyleSheet, View } from "react-native"
+import { useTranslation } from "react-i18next"
+import { ScrollView, StyleSheet, View } from "react-native"
 import Toast from "react-native-toast-message"
 import { useSpeak } from "../components/AudioProvider"
 import DialogConfirm from "../components/DialogConfirm"
@@ -46,6 +48,7 @@ import {
   useImageFormat,
   useImageMaxLength,
   useLabelLocation,
+  useLanguage,
   useMessageWindowLocation,
   usePlayOnPress,
   usePrefsActions,
@@ -66,12 +69,13 @@ import {
   feedbackUrl,
   imageMaxLengthValues,
   preventExitValues,
+  privacyUrl,
   speechPitchValues,
   speechRateValues,
   tileSpacingValues,
 } from "../utils/consts"
-import { handleError } from "../utils/error"
 import { exportLogs, importPrefsFile } from "../utils/file"
+import { getDeviceLanguage, supportedLanguages } from "../utils/i18n"
 import { saveObjectAs } from "../utils/io"
 import {
   FONT_SIZE,
@@ -81,41 +85,44 @@ import {
   PADDING,
   useTheme,
 } from "../utils/theme"
-import {
-  getRatePreviewText,
-  getVoicePreviewText,
-  kokoroLanguages,
-  kokoroVoices,
-  reverbLanguages,
-  reverbVoices,
-  supertonicLanguages,
-  supertonicVoices,
-} from "../utils/ttsModels"
+import { getAvailableEngines, getModelVoices } from "../utils/tts"
+import { getRatePreviewText, getVoicePreviewText } from "../utils/ttsLabels"
 import type { StoredVoice } from "../utils/voice"
 
 const tagToCode = (langTag: string) => langTag.split(/[-_]+/)[0]
-const harmoniseTag = (langTag: string) => langTag.replace("_", "-")
 
 export const getVoiceOptions = async (
   engine: SpeechEngine,
-  deviceLangCodes: string[],
   language?: string,
   clonedVoices: StoredVoice[] = [],
 ) => {
+  const targetLanguages =
+    language ? [tagToCode(language).toLowerCase()]
+    : engine === "device" ?
+      getLocales()
+        .flatMap((locale) => [locale.languageTag, locale.languageCode])
+        .filter((tag): tag is string => Boolean(tag))
+        .map((tag) => tagToCode(tag).toLowerCase())
+    : []
+
   if (engine === "cloned") {
-    return clonedVoices.map((voice) => ({
-      value: voice.id,
-      label: voice.name,
-      langTag: voice.language,
-    }))
+    return clonedVoices
+      .filter(
+        (voice) =>
+          targetLanguages.length === 0 ||
+          targetLanguages.includes(tagToCode(voice.language).toLowerCase()),
+      )
+      .map((voice) => ({
+        value: voice.id,
+        label: voice.name,
+        langTag: voice.language,
+      }))
   }
 
   const voices = (
-    engine === "device" ? await getAvailableVoicesAsync()
-    : engine === "kokoro" ? kokoroVoices
-    : engine === "supertonic" ? supertonicVoices
-    : engine === "reverb" ? reverbVoices
-    : []).map((v) => ({
+    engine === "device" ?
+      await getAvailableVoicesAsync()
+    : getModelVoices(engine)).map((v) => ({
     identifier: v.identifier,
     name: v.name,
     language: v.language ?? "",
@@ -131,55 +138,35 @@ export const getVoiceOptions = async (
     return voices.map(toOption)
   }
 
-  if (engine === "reverb") {
-    const matchingVoices = voices.filter(
-      (v) => language === undefined || v.language === language,
-    )
-    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
-  }
-
-  if (engine === "kokoro") {
-    const matchingVoices = voices.filter(
-      (v) => language === undefined || v.language === language,
-    )
-    return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
-  }
-
-  const allVoiceLangCodes = [
-    ...new Set(voices.map((l) => tagToCode(l.language))),
-  ]
-  const matchingLangCodes = allVoiceLangCodes.filter((l) =>
-    deviceLangCodes.includes(harmoniseTag(l)),
+  const matchingVoices = voices.filter(
+    (v) =>
+      targetLanguages.length === 0 ||
+      targetLanguages.includes(tagToCode(v.language).toLowerCase()),
   )
-  let localVoices = voices.filter((v) =>
-    matchingLangCodes.includes(tagToCode(v.language)),
-  )
-  if (localVoices.length < 2) localVoices = voices
-  return localVoices.map(toOption)
+  return (matchingVoices.length > 0 ? matchingVoices : voices).map(toOption)
 }
 
-const buttonViewLabels: Record<ButtonViewOption, string> = {
-  both: "Symbol and text",
-  symbol: "Symbol only",
-  text: "Text only",
-}
 const imageFormatLabels: Record<ImageFormat, string> = {
   webp: "WebP",
   jpeg: "JPEG",
   png: "PNG",
 }
-const speechEngineLabels: Record<SpeechEngine, string> = {
-  device: "🤖 System TTS",
-  supertonic:
-    Platform.OS === "web" ? "✨ Supertonic (mobile only)" : "✨ Supertonic",
-  kokoro: Platform.OS === "web" ? "✨ Kokoro (mobile only)" : "✨ Kokoro",
-  reverb: Platform.OS === "web" ? "✨ Reverb (mobile only)" : "✨ Reverb",
-  cloned:
-    Platform.OS === "web" ? "🎙️ Cloned voice (mobile only)" : "🎙️ Cloned voice",
-}
 
 export default function Settings() {
   const theme = useTheme()
+  const { t } = useTranslation()
+  const buttonViewLabels: Record<ButtonViewOption, string> = {
+    both: t("settings.buttonView.both"),
+    symbol: t("settings.buttonView.symbol"),
+    text: t("settings.buttonView.text"),
+  }
+  const speechEngineLabels: Record<SpeechEngine, string> = {
+    device: t("settings.engine.device"),
+    supertonic: t("settings.engine.supertonic"),
+    kokoro: t("settings.engine.kokoro"),
+    reverb: t("settings.engine.reverb"),
+    cloned: t("settings.engine.cloned"),
+  }
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
   const [showDeleteLogsDialog, setShowDeleteLogsDialog] = useState(false)
   const appVersion = Application.nativeApplicationVersion
@@ -200,7 +187,8 @@ export default function Settings() {
   const resizeImages = useResizeImages()
   const imageFormat = useImageFormat()
   const imageMaxLength = useImageMaxLength()
-  const locales = useLocales()
+  const language = useLanguage()
+  const ttsLanguage = language ?? getDeviceLanguage()
   const shouldLog = useShouldLog()
   const logHistory = useHistory()
   const { actions, ...allPrefs } = useAllPrefs()
@@ -223,6 +211,7 @@ export default function Settings() {
     toggleResizeImages,
     setImageFormat,
     setImageMaxLength,
+    setLanguage,
   } = usePrefsActions()
   const { toggleShouldLog, deleteLogs } = usePagesetActions()
   const [voices, setVoices] = useState<
@@ -245,66 +234,21 @@ export default function Settings() {
 
   const selectedLanguage = () => {
     const voiceObject = voices.find((v) => v.value === speechOptions.voice)
-    return voiceObject?.langTag || speechOptions.language
+    return voiceObject?.langTag || ttsLanguage
   }
   const introduceVoice = (voice: string | undefined) => {
     const voiceObject = voices.find((v) => v.value === voice)
-    const language = voiceObject?.langTag || speechOptions.language
+    const language = voiceObject?.langTag || ttsLanguage
     speak(getVoicePreviewText(language), { voice: voiceObject?.value })
   }
   const introduceRate = () => speak(getRatePreviewText(selectedLanguage()))
-  const introducePitch = () => speak("This is the pitch of my voice")
+  const introducePitch = () => speak(t("settings.pitch.preview"))
 
   useEffect(() => {
     ;(async () => {
-      const deviceLangCodes = [
-        ...new Set(locales.map((l) => l.languageCode)),
-      ].filter((l) => l !== null)
-      const engineLanguages =
-        speechOptions.engine === "supertonic" ? supertonicLanguages
-        : speechOptions.engine === "kokoro" ? kokoroLanguages
-        : (
-          speechOptions.engine === "reverb" || speechOptions.engine === "cloned"
-        ) ?
-          reverbLanguages
-        : undefined
-      let language = speechOptions.language
-      if (
-        engineLanguages &&
-        (language === undefined ||
-          !engineLanguages.some((l) => l.code === language))
-      ) {
-        const currentKokoroVoice =
-          speechOptions.engine === "kokoro" ?
-            kokoroVoices.find((v) => v.identifier === speechOptions.voice)
-          : undefined
-        const currentClonedVoice =
-          speechOptions.engine === "cloned" ?
-            clonedVoices.find((voice) => voice.id === speechOptions.voice)
-          : undefined
-        const deviceCandidates = locales
-          .map((l) => l.languageTag)
-          .filter((tag): tag is string => Boolean(tag))
-          .flatMap((tag) => [tag.toLowerCase(), tagToCode(tag).toLowerCase()])
-        const deviceLanguage = deviceCandidates
-          .map((candidate) =>
-            engineLanguages.find((l) => l.code.toLowerCase() === candidate),
-          )
-          .find((l) => l !== undefined)
-        language =
-          currentClonedVoice?.language ??
-          currentKokoroVoice?.language ??
-          deviceLanguage?.code ??
-          engineLanguages.find((l) => l.code === "en")?.code ??
-          engineLanguages.find((l) => l.code === "en-US")?.code ??
-          engineLanguages[0]?.code ??
-          "en"
-        setSpeechOptions({ language })
-      }
       const voiceOptions = await getVoiceOptions(
         speechOptions.engine,
-        deviceLangCodes,
-        language,
+        speechOptions.engine === "device" ? language : ttsLanguage,
         clonedVoices,
       )
       setVoices(voiceOptions)
@@ -320,12 +264,12 @@ export default function Settings() {
       }
     })()
   }, [
-    locales,
     setSpeechOptions,
     speechOptions.engine,
     speechOptions.voice,
-    speechOptions.language,
     clonedVoices,
+    language,
+    ttsLanguage,
   ])
 
   const handleImportPrefs = async () => {
@@ -333,7 +277,7 @@ export default function Settings() {
     if (prefs) {
       importPrefs(prefs)
       return Toast.show({
-        text1: "Preferences imported",
+        text1: t("settings.prefsImported"),
       })
     }
   }
@@ -342,52 +286,64 @@ export default function Settings() {
     <View style={{ flex: 1 }}>
       <ScrollView style={{ backgroundColor: theme.background, flex: 1 }}>
         <View style={{ ...styles.container, paddingBottom: 200 }}>
-          <SettingsHeader title="Speech" icon={Speech} />
+          <SettingsHeader
+            title={t("settings.language.header")}
+            icon={Languages}
+          />
           <SettingsItem
-            title="Engine"
-            description="Text-to-speech engine"
+            title={t("settings.language.title")}
+            description={t("settings.language.description")}
+            type="select"
+            value={language}
+            setValue={(value) => {
+              setLanguage(value)
+              const nextLanguage = value ?? getDeviceLanguage()
+              if (
+                getAvailableEngines([speechOptions.engine], nextLanguage)
+                  .length === 0
+              ) {
+                setSpeechOptions({ engine: "device" })
+              }
+            }}
+            items={[
+              { value: undefined, label: t("settings.language.system") },
+              ...supportedLanguages.map(({ code, label }) => ({
+                value: code,
+                label,
+              })),
+            ]}
+          />
+          <SettingsHeader title={t("settings.speech")} icon={Speech} />
+          <SettingsItem
+            title={t("settings.engine.title")}
+            description={t("settings.engine.description")}
             type="select"
             value={speechOptions.engine}
             setValue={(engine) => {
-              if (engine !== "device" && Platform.OS === "web") {
-                return handleError("Unavailable on this platform")
-              }
               if (engine === undefined) return
               setSpeechOptions({ engine: engine as SpeechEngine })
             }}
-            items={speechEngines.map((value) => {
-              return { label: speechEngineLabels[value], value }
-            })}
+            items={getAvailableEngines(speechEngines, ttsLanguage).map(
+              (value) => {
+                return { label: speechEngineLabels[value], value }
+              },
+            )}
           />
           {speechOptions.engine !== "device" && <TtsStatus />}
-          {speechOptions.engine !== "device" && (
-            <SettingsItem
-              title="Language"
-              description="Language of the text to speak"
-              type="select"
-              value={speechOptions.language}
-              setValue={(language) => setSpeechOptions({ language })}
-              items={(speechOptions.engine === "supertonic" ?
-                supertonicLanguages
-              : speechOptions.engine === "kokoro" ? kokoroLanguages
-              : reverbLanguages
-              ).map(({ code, name }) => ({ label: name, value: code }))}
-            />
-          )}
           {speechOptions.engine === "cloned" && (
             <SettingsItem
-              title="Clone a voice"
-              description="Record a short sample to create your own voice"
+              title={t("settings.cloneVoice.title")}
+              description={t("settings.cloneVoice.description")}
               type="button"
-              label="Start"
+              label={t("settings.cloneVoice.start")}
               onPress={() => router.push("/clone-voice")}
             />
           )}
           {voices.length > 0 && (
             <>
               <SettingsItem
-                title="Voice"
-                description="The speaker's voice"
+                title={t("settings.voice.title")}
+                description={t("settings.voice.description")}
                 type="select"
                 value={speechOptions.voice}
                 setValue={(voice) => setSpeechOptions({ voice })}
@@ -411,10 +367,13 @@ export default function Settings() {
                 }
               />
               <SettingsItem
-                title="Rate"
-                description="The rate of the speaker's speech"
+                title={t("settings.rate.title")}
+                description={t("settings.rate.description")}
                 type="select"
-                items={speechRateValues}
+                items={speechRateValues.map(({ value, labelKey }) => ({
+                  value,
+                  label: t(labelKey),
+                }))}
                 value={speechOptions.rate.toFixed(1)}
                 setValue={(value) =>
                   value && setSpeechOptions({ rate: parseFloat(value) })
@@ -423,10 +382,13 @@ export default function Settings() {
               />
               {speechOptions.engine === "device" && (
                 <SettingsItem
-                  title="Pitch"
-                  description="Pitch of the speaker's voice"
+                  title={t("settings.pitch.title")}
+                  description={t("settings.pitch.description")}
                   type="select"
-                  items={speechPitchValues}
+                  items={speechPitchValues.map(({ value, labelKey }) => ({
+                    value,
+                    label: t(labelKey),
+                  }))}
                   value={speechOptions.pitch.toFixed(1)}
                   setValue={(value) =>
                     value && setSpeechOptions({ pitch: parseFloat(value) })
@@ -439,17 +401,17 @@ export default function Settings() {
             </>
           )}
           <SettingsItem
-            title="Speak on press"
-            description="Speak every time a button is pressed"
+            title={t("settings.speakOnPress.title")}
+            description={t("settings.speakOnPress.description")}
             type="toggle"
             value={playOnPress}
             setValue={togglePlayOnPress}
-            labels={["Off", "On"]}
+            labels={[t("settings.labels.off"), t("settings.labels.on")]}
           />
-          <SettingsHeader title="Display" icon={Monitor} />
+          <SettingsHeader title={t("settings.display")} icon={Monitor} />
           <SettingsItem
-            title="Button view"
-            description="Choose what to display on the buttons"
+            title={t("settings.buttonView.title")}
+            description={t("settings.buttonView.description")}
             type="select"
             value={buttonView}
             setValue={(val) => setButtonView(val as ButtonViewOption)}
@@ -459,96 +421,110 @@ export default function Settings() {
           />
           {buttonView === "both" && (
             <SettingsItem
-              title="Text position"
-              description="Choose whether the text appears above or below the symbol"
+              title={t("settings.textPosition.title")}
+              description={t("settings.textPosition.description")}
               type="toggle"
               value={labelLocation === "top"}
               setValue={(val) => setLabelLocation(val ? "top" : "bottom")}
-              labels={["Below", "Above"]}
+              labels={[t("settings.labels.below"), t("settings.labels.above")]}
             />
           )}
           <SettingsItem
-            title="Message window position"
-            description="Choose where the message window appears"
+            title={t("settings.messageWindowPosition.title")}
+            description={t("settings.messageWindowPosition.description")}
             type="toggle"
             value={messageWindowLocation === "top"}
             setValue={(val) => setMessageWindowLocation(val ? "top" : "bottom")}
-            labels={["Bottom", "Top"]}
+            labels={[t("settings.labels.bottom"), t("settings.labels.top")]}
           />
           <SettingsItem
-            title="Show backspace"
-            description="Display a button to remove last word"
+            title={t("settings.showBackspace.title")}
+            description={t("settings.showBackspace.description")}
             type="toggle"
             value={showBackspace}
             setValue={toggleShowBackspace}
           />
           <SettingsItem
-            title="Show copy button"
-            description="Display a button to copy to clipboard"
+            title={t("settings.showCopy.title")}
+            description={t("settings.showCopy.description")}
             type="toggle"
             value={showShareButton}
             setValue={toggleShowShareButton}
           />
           <SettingsItem
-            title="Grid gap"
-            description="Space between tiles in the grid"
+            title={t("settings.gridGap.title")}
+            description={t("settings.gridGap.description")}
             type="select"
-            items={tileSpacingValues}
+            items={tileSpacingValues.map(({ value, labelKey }) => ({
+              value,
+              label: t(labelKey),
+            }))}
             value={tileSpacing.toFixed(0)}
             setValue={(value) => value && setTileSpacing(parseInt(value))}
           />
           <SettingsItem
-            title="Backwards navigation"
-            description="Which buttons to show"
+            title={t("settings.backNavigation.title")}
+            description={t("settings.backNavigation.description")}
             type="select"
-            items={backButtonValues}
+            items={backButtonValues.map(({ value, labelKey }) => ({
+              value,
+              label: t(labelKey),
+            }))}
             value={backButton}
             setValue={(value) => setBackButton(value as BackButton)}
           />
-          <SettingsHeader title="Interaction" icon={Hand} />
+          <SettingsHeader title={t("settings.interaction")} icon={Hand} />
           <SettingsItem
-            title="Vocalise link buttons"
-            description="Speak when a link button is pressed"
+            title={t("settings.vocaliseLinks.title")}
+            description={t("settings.vocaliseLinks.description")}
             type="toggle"
             value={vocaliseLinkButtons}
             setValue={toggleVocaliseLinkButtons}
           />
           <SettingsItem
-            title="Clear message on play"
-            description="Clear the message once it has been played"
+            title={t("settings.clearMessageOnPlay.title")}
+            description={t("settings.clearMessageOnPlay.description")}
             type="toggle"
             value={clearMessageOnPlay}
             setValue={toggleClearMessageOnPlay}
           />
           <SettingsItem
-            title="Go home on press"
-            description="Go to the home page when a button is pressed"
+            title={t("settings.goHomeOnPress.title")}
+            description={t("settings.goHomeOnPress.description")}
             type="toggle"
             value={goHomeOnPress}
             setValue={toggleGoHomeOnPress}
           />
           <SettingsItem
-            title="Prevent board exit"
-            description="Avoid accidentally leaving the current board"
+            title={t("settings.preventExit.title")}
+            description={t("settings.preventExit.description")}
             type="select"
-            items={preventExitValues}
+            items={preventExitValues.map(
+              ({ value, labelKey, labelParams }) => ({
+                value,
+                label: labelParams ? t(labelKey, labelParams) : t(labelKey),
+              }),
+            )}
             value={preventExit}
             setValue={(value) => setPreventExit(value as PreventExitOption)}
           />
           <SettingsItem
-            title="Prevent double-taps"
-            description="Ignore subsequent touches for a time"
+            title={t("settings.debounce.title")}
+            description={t("settings.debounce.description")}
             type="select"
-            items={debounceValues}
+            items={debounceValues.map(({ value, labelKey }) => ({
+              value,
+              label: t(labelKey),
+            }))}
             value={debounceTime?.toFixed(2)}
             setValue={(value) =>
               setDebounceTime(value ? parseFloat(value) : undefined)
             }
           />
-          <SettingsHeader title="Images" icon={ImageIcon} />
+          <SettingsHeader title={t("settings.images")} icon={ImageIcon} />
           <SettingsItem
-            title="Resize images"
-            description="Resize imported or captured images"
+            title={t("settings.resizeImages.title")}
+            description={t("settings.resizeImages.description")}
             type="toggle"
             value={resizeImages}
             setValue={toggleResizeImages}
@@ -556,8 +532,8 @@ export default function Settings() {
           {resizeImages && (
             <>
               <SettingsItem
-                title="Image format"
-                description="Format used when resizing images"
+                title={t("settings.imageFormat.title")}
+                description={t("settings.imageFormat.description")}
                 type="select"
                 value={imageFormat}
                 setValue={(val) => setImageFormat(val as ImageFormat)}
@@ -566,8 +542,8 @@ export default function Settings() {
                 })}
               />
               <SettingsItem
-                title="Max length"
-                description="Longest side after resizing"
+                title={t("settings.imageMaxLength.title")}
+                description={t("settings.imageMaxLength.description")}
                 type="select"
                 items={imageMaxLengthValues}
                 value={imageMaxLength.toFixed(0)}
@@ -577,44 +553,44 @@ export default function Settings() {
               />
             </>
           )}
-          <SettingsHeader title="Backup" icon={Save} />
+          <SettingsHeader title={t("settings.backup")} icon={Save} />
           <SettingsItem
-            title="Export preferences"
-            description="Save user preferences to a file"
+            title={t("settings.exportPrefs.title")}
+            description={t("settings.exportPrefs.description")}
             type="button"
-            label="Export prefs"
+            label={t("common.export")}
             onPress={() => saveObjectAs(allPrefs, `${appName}_prefs.json`)}
           />
           <SettingsItem
-            title="Import preferences"
-            description="Restore user preferences from a file"
+            title={t("settings.importPrefs.title")}
+            description={t("settings.importPrefs.description")}
             type="button"
-            label="Import prefs"
+            label={t("common.import")}
             onPress={handleImportPrefs}
           />
-          <SettingsHeader title="Logging" icon={History} />
+          <SettingsHeader title={t("settings.logging")} icon={History} />
           <SettingsItem
-            title="Log events"
-            description="Record a history of interactions"
+            title={t("settings.logEvents.title")}
+            description={t("settings.logEvents.description")}
             type="toggle"
             value={shouldLog}
             setValue={toggleShouldLog}
           />
           <SettingsItem
-            title="Export logs"
-            description="Download logs as an OBL file"
+            title={t("settings.exportLogs.title")}
+            description={t("settings.exportLogs.description")}
             type="button"
-            label="Export logs"
+            label={t("common.export")}
             onPress={() => exportLogs(logHistory)}
           />
           <SettingsItem
-            title="Delete logs"
-            description="Remove entire logging history"
+            title={t("settings.deleteLogs.title")}
+            description={t("settings.deleteLogs.description")}
             type="button"
-            label="Delete logs"
+            label={t("common.delete")}
             onPress={() => setShowDeleteLogsDialog(true)}
           />
-          <SettingsHeader title="About" icon={Info} />
+          <SettingsHeader title={t("settings.about")} icon={Info} />
           <View style={{ padding: PADDING.lg, display: "flex", gap: GAP.lg }}>
             <View
               style={{ display: "flex", flexDirection: "row", gap: GAP.lg }}
@@ -627,22 +603,28 @@ export default function Settings() {
                 <Text
                   style={{ fontSize: FONT_SIZE.xxl, marginBottom: PADDING.sm }}
                 >
-                  FreeAAC
+                  {t("app.name")}
                 </Text>
-                {appVersion && <Text>Version {appVersion}</Text>}
+                {appVersion && (
+                  <Text>{t("settings.version", { version: appVersion })}</Text>
+                )}
               </View>
             </View>
             <LinkButton
               href="https://github.com/sonicbaume/FreeAAC"
-              title="Visit project page"
+              title={t("settings.visitProject")}
               icon={GithubIcon as LucideIcon}
             />
             <LinkButton
               href={feedbackUrl}
-              title="Feedback & support"
+              title={t("settings.feedbackSupport")}
               icon={LifeBuoy}
             />
-            <LinkButton href="/privacy" title="Privacy policy" icon={Shield} />
+            <LinkButton
+              href={privacyUrl}
+              title={t("settings.privacyPolicy")}
+              icon={Shield}
+            />
             <Link
               href="https://sonic.bau.me"
               style={{
@@ -651,18 +633,18 @@ export default function Settings() {
                 color: theme.onSurfaceVariant,
               }}
             >
-              © Sonic Baume LTD 2026
+              {t("settings.copyright")}
             </Link>
             <Text
               style={{ textAlign: "center", color: theme.onSurfaceVariant }}
             >
-              Released under AGPL v3
+              {t("settings.license")}
             </Text>
           </View>
         </View>
       </ScrollView>
       <DialogConfirm
-        message="Are you sure you want to delete your entire log history?"
+        message={t("settings.deleteLogs.confirm")}
         visible={showDeleteLogsDialog}
         onCancel={() => setShowDeleteLogsDialog(false)}
         onConfirm={() => {
@@ -671,17 +653,19 @@ export default function Settings() {
         }}
       />
       <DialogConfirm
-        message={`Are you sure you want to delete "${voiceToDelete?.name ?? ""}"?`}
+        message={t("settings.deleteVoiceConfirm", {
+          name: voiceToDelete?.name ?? "",
+        })}
         visible={voiceToDelete !== undefined}
         onCancel={() => setVoiceToDelete(undefined)}
         onConfirm={() => {
           if (!voiceToDelete) return
-          const remaining = clonedVoices.filter(
-            (voice) => voice.id !== voiceToDelete.id,
+          const remaining = voices.filter(
+            (voice) => voice.value !== voiceToDelete.id,
           )
           removeVoice(voiceToDelete.id)
           if (speechOptions.voice === voiceToDelete.id) {
-            setSpeechOptions({ voice: remaining[0]?.id })
+            setSpeechOptions({ voice: remaining[0]?.value })
           }
           setVoiceToDelete(undefined)
         }}

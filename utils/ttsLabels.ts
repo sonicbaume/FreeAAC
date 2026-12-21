@@ -1,3 +1,5 @@
+import i18n from "./i18n"
+
 export type KokoroLanguageKey = string
 
 export interface TtsVoiceOption {
@@ -9,7 +11,6 @@ export interface TtsVoiceOption {
 
 export interface TtsLanguageOption {
   code: string
-  name: string
 }
 
 // Presentation metadata for known voices/languages. Voice and language
@@ -48,54 +49,6 @@ export const kokoroVoiceMetadata: Record<
   zm_yunyang: { name: "🇨🇳 Yunyang", language: "zh" },
 }
 
-export const kokoroLanguageLabels: Record<string, string> = {
-  "en-US": "English (US)",
-  "en-GB": "English (UK)",
-  es: "Spanish",
-  fr: "French",
-  it: "Italian",
-  pt: "Portuguese",
-  hi: "Hindi",
-  pl: "Polish",
-  de: "German",
-  zh: "Chinese",
-}
-
-export const supertonicLanguageLabels: Record<string, string> = {
-  ar: "Arabic",
-  bg: "Bulgarian",
-  cs: "Czech",
-  da: "Danish",
-  de: "German",
-  el: "Greek",
-  en: "English",
-  es: "Spanish",
-  et: "Estonian",
-  fi: "Finnish",
-  fr: "French",
-  hi: "Hindi",
-  hr: "Croatian",
-  hu: "Hungarian",
-  id: "Indonesian",
-  it: "Italian",
-  ja: "Japanese",
-  ko: "Korean",
-  lt: "Lithuanian",
-  lv: "Latvian",
-  nl: "Dutch",
-  pl: "Polish",
-  pt: "Portuguese",
-  ro: "Romanian",
-  ru: "Russian",
-  sk: "Slovak",
-  sl: "Slovenian",
-  sv: "Swedish",
-  tr: "Turkish",
-  uk: "Ukrainian",
-  vi: "Vietnamese",
-  na: "Auto",
-}
-
 export const reverbVoiceMetadata: Record<
   string,
   { name: string; language: string }
@@ -118,16 +71,6 @@ export const reverbVoiceMetadata: Record<
   pt_male_standard: { name: "🇵🇹 Male standard", language: "pt" },
 }
 
-export const reverbLanguageLabels: Record<string, string> = {
-  de: "German",
-  en: "English",
-  es: "Spanish",
-  fr: "French",
-  it: "Italian",
-  pl: "Polish",
-  pt: "Portuguese",
-}
-
 export const formatVoiceName = (identifier: string) =>
   identifier
     .split(/[_-]+/)
@@ -135,12 +78,16 @@ export const formatVoiceName = (identifier: string) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ")
 
-export const formatLanguageName = (code: string) => code.toUpperCase()
+export const translateVoiceName = (identifier: string, fallback: string) =>
+  i18n.t(`tts.voices.${identifier}`, { defaultValue: fallback })
 
 export const supertonicVoiceName = (identifier: string) => {
   const match = /^([FM])(\d+)$/i.exec(identifier)
   if (!match) return formatVoiceName(identifier)
-  const gender = match[1].toUpperCase() === "F" ? "Female" : "Male"
+  const gender =
+    match[1].toUpperCase() === "F" ?
+      i18n.t("tts.voiceGender.female")
+    : i18n.t("tts.voiceGender.male")
   return `${gender} ${match[2]}`
 }
 
@@ -258,6 +205,21 @@ export const pickKokoroVoice = (
 ): TtsVoiceOption => {
   const languageKey =
     language === undefined ? undefined : pickKokoroLanguageKey(voices, language)
+  const normalizedLanguage = language?.toLowerCase()
+  const baseLanguage =
+    normalizedLanguage &&
+    !normalizedLanguage.includes("-") &&
+    !normalizedLanguage.includes("_") ?
+      normalizedLanguage
+    : undefined
+  if (identifier && baseLanguage) {
+    const matchingVoice = voices.find(
+      (voice) =>
+        voice.identifier === identifier &&
+        voice.language?.toLowerCase().split(/[-_]/)[0] === baseLanguage,
+    )
+    if (matchingVoice) return matchingVoice
+  }
   const matchesLanguage = (voice: TtsVoiceOption) =>
     languageKey === undefined || voice.kokoroLanguage === languageKey
   return (

@@ -1,27 +1,31 @@
 import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "@/utils/theme"
 import { CheckCircleIcon } from "lucide-react-native"
+import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import { useTtsStatus } from "../AudioProvider"
 import { Text } from "../Styled"
 
 export default function TtsStatus() {
   const theme = useTheme()
+  const { t } = useTranslation()
   const { isReady, downloadProgress } = useTtsStatus()
-  let statusText = "Ready"
+  let statusText = t("ttsStatus.ready")
   let statusIcon = (
     <CheckCircleIcon size={ICON_SIZE.md} color={theme.onSurface} />
   )
   if (!isReady) {
     statusIcon = <ActivityIndicator size="small" color={theme.onSurface} />
     if (downloadProgress > 0 && downloadProgress < 1) {
-      statusText = `Downloading: ${(downloadProgress * 100).toFixed(0)}%`
+      statusText = t("ttsStatus.downloading", {
+        percent: (downloadProgress * 100).toFixed(0),
+      })
     } else {
-      statusText = "Loading"
+      statusText = t("ttsStatus.loading")
     }
   }
   return (
     <View style={styles.container}>
-      <Text style={{ fontSize: FONT_SIZE.md }}>Status</Text>
+      <Text style={{ fontSize: FONT_SIZE.md }}>{t("ttsStatus.status")}</Text>
       <View style={styles.statusContainer}>
         <Text style={{ fontSize: FONT_SIZE.md }}>{statusText}</Text>
         {statusIcon}

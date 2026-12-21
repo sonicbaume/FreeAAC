@@ -1,6 +1,7 @@
 import { AACSemanticIntent } from "@willwade/aac-processors/browser"
 import { nanoid } from "nanoid/non-secure"
 import { PageItem } from "../stores/boards"
+import i18n from "./i18n"
 import { BoardButton, BoardPage, BoardTree } from "./types"
 import { uuid } from "./uuid"
 
@@ -8,7 +9,7 @@ export const getHomePageId = (tree: BoardTree): string => {
   const defaultPageId =
     tree.metadata.defaultHomePageId ?? Object.keys(tree.pages)[0]
   if (!(defaultPageId in tree.pages))
-    throw new Error("Could not find default page")
+    throw new Error(i18n.t("errors.couldNotFindDefaultPage"))
   return defaultPageId
 }
 
@@ -35,7 +36,8 @@ export const generateNewPage = (
   const grid = Array(rows)
     .fill(null)
     .map(() => Array(cols).fill(undefined))
-  const name = pageName || `Page ${numPages + 1}`
+  const name =
+    pageName || i18n.t("pages.defaultName", { number: numPages + 1 })
   return {
     id: uuid(),
     name,

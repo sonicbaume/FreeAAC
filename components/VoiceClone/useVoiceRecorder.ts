@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import i18n from "../../utils/i18n"
 import type { VoiceRecorder } from "./types"
 
 export const useVoiceRecorder = (): VoiceRecorder =>
@@ -12,7 +13,7 @@ export const useVoiceRecorder = (): VoiceRecorder =>
       isPreviewing: false,
       isPreviewLoading: false,
       permission: "denied",
-      error: "Voice recording is only available on iOS and Android",
+      error: i18n.t("cloneVoice.webRecorderError"),
       startRecording: async () => {},
       stopRecording: async () => {},
       clearRecording: () => {},

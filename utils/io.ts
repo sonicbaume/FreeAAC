@@ -1,4 +1,5 @@
 import { DocumentPickerAsset } from "expo-document-picker";
+import i18n from "./i18n";
 
 const parsePath = async (
   path: string,
@@ -7,7 +8,7 @@ const parsePath = async (
   let dir = await navigator.storage.getDirectory()
   const pathParts = path.split("/").filter((part) => part.length > 0)
   const filename = pathParts.pop()
-  if (!filename) throw new Error("Invalid filepath")
+  if (!filename) throw new Error(i18n.t("errors.invalidFilepath"))
   for (const folderName of pathParts) {
     dir = await dir.getDirectoryHandle(folderName, options)
   }
@@ -82,7 +83,7 @@ export const mkTempDir = async (prefix: string): Promise<string> => {
 }
 
 export const getFileFromDocument = (asset: DocumentPickerAsset): File => {
-  if (!asset.file) throw new Error("Could not read file")
+  if (!asset.file) throw new Error(i18n.t("errors.couldNotReadFile"))
   return asset.file
 }
 
@@ -98,7 +99,7 @@ export const saveFile = async (
     await writable.close()
   } catch (e) {
     if (e instanceof Error && e.name === "SecurityError")
-      throw new Error("This app does not work in private browsing mode", {
+      throw new Error(i18n.t("errors.privateBrowsing"), {
         cause: e,
       })
     throw e

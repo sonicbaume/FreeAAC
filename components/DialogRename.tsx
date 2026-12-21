@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Modal, StyleSheet, TextInput, View } from "react-native"
 import {
   FONT_SIZE,
@@ -15,9 +16,9 @@ export default function DialogRename({
   onConfirm,
   onCancel,
   visible,
-  message = "Please enter a new name",
-  cancelLabel = "Cancel",
-  confirmLabel = "Rename",
+  message,
+  cancelLabel,
+  confirmLabel,
 }: {
   initialText?: string
   onConfirm: (name: string | undefined) => void
@@ -28,6 +29,10 @@ export default function DialogRename({
   confirmLabel?: string
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
+  const dialogMessage = message ?? t("dialogs.renamePrompt")
+  const cancelText = cancelLabel ?? t("common.cancel")
+  const confirmText = confirmLabel ?? t("common.rename")
   const [text, setText] = useState(initialText)
   const [prevInitialText, setPrevInitialText] = useState(initialText)
   if (initialText !== prevInitialText) {
@@ -54,7 +59,7 @@ export default function DialogRename({
           style={{ ...styles.modal, backgroundColor: theme.surfaceContainer }}
         >
           <Text style={{ fontSize: FONT_SIZE.md, textAlign: "center" }}>
-            {message}
+            {dialogMessage}
           </Text>
           <TextInput
             style={{
@@ -70,14 +75,14 @@ export default function DialogRename({
           />
           <View style={{ display: "flex", flexDirection: "row", gap: GAP.lg }}>
             <Button variant="ghost" onPress={cancel} style={{ flex: 1 }}>
-              <Text>{cancelLabel}</Text>
+              <Text>{cancelText}</Text>
             </Button>
             <Button
               variant="secondary"
               onPress={handleRename}
               style={{ flex: 1 }}
             >
-              <Text style={{ color: theme.onSecondary }}>{confirmLabel}</Text>
+              <Text style={{ color: theme.onSecondary }}>{confirmText}</Text>
             </Button>
           </View>
         </View>

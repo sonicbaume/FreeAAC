@@ -3,9 +3,9 @@ import { ExternalPathString } from "expo-router"
 import { GAP } from "./theme"
 
 export const appName = "FreeAAC"
-export const appDescription =
-  "A free, open-source app for people who use Augmentative and Alternative Communication"
 export const feedbackUrl = "https://support.free-aac.org/"
+export const privacyUrl =
+  "https://support.free-aac.org/hc/en/articles/1-privacy-policy"
 
 export interface BoardTemplate {
   name: string
@@ -202,19 +202,19 @@ export const licenseLinkMap: Record<string, ExternalPathString> = {
 }
 
 export const speechRateValues = [
-  { value: "0.5", label: "Very slow" },
-  { value: "0.8", label: "Slow" },
-  { value: "1.0", label: "Normal" },
-  { value: "1.2", label: "Fast" },
-  { value: "1.5", label: "Very fast" },
+  { value: "0.5", labelKey: "options.speechRate.verySlow" },
+  { value: "0.8", labelKey: "options.speechRate.slow" },
+  { value: "1.0", labelKey: "options.speechRate.normal" },
+  { value: "1.2", labelKey: "options.speechRate.fast" },
+  { value: "1.5", labelKey: "options.speechRate.veryFast" },
 ]
 
 export const speechPitchValues = [
-  { value: "0.5", label: "Very low" },
-  { value: "0.8", label: "Low" },
-  { value: "1.0", label: "Normal" },
-  { value: "1.2", label: "High" },
-  { value: "1.5", label: "Very high" },
+  { value: "0.5", labelKey: "options.speechPitch.veryLow" },
+  { value: "0.8", labelKey: "options.speechPitch.low" },
+  { value: "1.0", labelKey: "options.speechPitch.normal" },
+  { value: "1.2", labelKey: "options.speechPitch.high" },
+  { value: "1.5", labelKey: "options.speechPitch.veryHigh" },
 ]
 
 export const rowValues = [
@@ -249,50 +249,58 @@ export const defaultColValue = "6"
 export type ButtonVisibility = "Visible" | "Hidden"
 export const buttonVisibilityValues: {
   value: ButtonVisibility
-  label: string
+  labelKey: string
 }[] = [
-  { value: "Visible", label: "Visible" },
-  { value: "Hidden", label: "Hidden" },
+  { value: "Visible", labelKey: "options.visibility.visible" },
+  { value: "Hidden", labelKey: "options.visibility.hidden" },
 ]
 
 export const tileSpacingWidthThreshold = 1200
 export const tileSpacingValues = [
-  { value: "0", label: "None" },
-  { value: GAP.xs.toFixed(0), label: "Compact" },
-  { value: GAP.lg.toFixed(0), label: "Normal" },
-  { value: GAP.xl.toFixed(0), label: "Wide" },
+  { value: "0", labelKey: "options.tileSpacing.none" },
+  { value: GAP.xs.toFixed(0), labelKey: "options.tileSpacing.compact" },
+  { value: GAP.lg.toFixed(0), labelKey: "options.tileSpacing.normal" },
+  { value: GAP.xl.toFixed(0), labelKey: "options.tileSpacing.wide" },
 ]
 
 export const defaultTileSpacing = GAP.lg
 export const debounceValues = [
-  { value: undefined, label: "Off" },
-  { value: "0.10", label: "100ms" },
-  { value: "0.25", label: "250ms" },
-  { value: "0.50", label: "500ms" },
-  { value: "0.75", label: "750ms" },
-  { value: "1.00", label: "1 second" },
-  { value: "2.00", label: "2 seconds" },
+  { value: undefined, labelKey: "options.debounce.off" },
+  { value: "0.10", labelKey: "options.debounce.ms100" },
+  { value: "0.25", labelKey: "options.debounce.ms250" },
+  { value: "0.50", labelKey: "options.debounce.ms500" },
+  { value: "0.75", labelKey: "options.debounce.ms750" },
+  { value: "1.00", labelKey: "options.debounce.s1" },
+  { value: "2.00", labelKey: "options.debounce.s2" },
 ]
 
 export const defaultBackButton = "home"
 export type BackButton = "home" | "back" | "both"
-export const backButtonValues: { value: BackButton; label: string }[] = [
-  { value: "home", label: "Home" },
-  { value: "back", label: "Back" },
-  { value: "both", label: "Home and back" },
+export const backButtonValues: { value: BackButton; labelKey: string }[] = [
+  { value: "home", labelKey: "options.backButton.home" },
+  { value: "back", labelKey: "options.backButton.back" },
+  { value: "both", labelKey: "options.backButton.both" },
 ]
 
 export const preventExitHoldDuration = 2000
 export const preventExitTapCount = 5
-export const preventExitValues: { value: PreventExitOption; label: string }[] =
-  [
-    { value: undefined, label: "Off" },
-    {
-      value: "hold",
-      label: `Hold for ${preventExitHoldDuration / 1000} seconds`,
-    },
-    { value: "tap", label: `Tap ${preventExitTapCount} times` },
-  ]
+export const preventExitValues: {
+  value: PreventExitOption
+  labelKey: string
+  labelParams?: Record<string, number>
+}[] = [
+  { value: undefined, labelKey: "options.preventExit.off" },
+  {
+    value: "hold",
+    labelKey: "options.preventExit.hold",
+    labelParams: { seconds: preventExitHoldDuration / 1000 },
+  },
+  {
+    value: "tap",
+    labelKey: "options.preventExit.tap",
+    labelParams: { count: preventExitTapCount },
+  },
+]
 
 export const defaultImageMaxLength = 512
 export const imageMaxLengthValues = [256, 512, 1024, 2048].map((value) => ({

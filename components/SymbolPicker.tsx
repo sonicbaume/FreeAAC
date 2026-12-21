@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native"
+import { useTranslation } from "react-i18next"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
 import { searchSymbols } from "../utils/symbols"
@@ -100,6 +101,7 @@ export default function SymbolPicker({
   onSelect: (symbol: TileImage) => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const searchText = useSymbolSearchText()
   const { isPending, error, data } = useQuery({
     queryKey: ["symbols", searchText],
@@ -119,7 +121,11 @@ export default function SymbolPicker({
       style={{ marginBottom: bottomInset + 50 }}
       contentContainerStyle={{ alignItems: "center" }}
     >
-      {error && <Text style={styles.symbolAlert}>Error: {String(error)}</Text>}
+      {error && (
+        <Text style={styles.symbolAlert}>
+          {t("symbols.error", { error: String(error) })}
+        </Text>
+      )}
       {symbols && symbols.length > 0 && (
         <View style={styles.symbolContainer}>
           {symbols.map((s, index) => (
@@ -149,7 +155,7 @@ export default function SymbolPicker({
         />
       )}
       {data && data.length === 0 && (
-        <Text style={styles.symbolAlert}>No search results</Text>
+        <Text style={styles.symbolAlert}>{t("symbols.noResults")}</Text>
       )}
     </ScrollView>
   )
