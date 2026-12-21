@@ -2,7 +2,13 @@ import { Image } from "expo-image"
 import { Link } from "expo-router"
 import { X } from "lucide-react-native"
 import { useState } from "react"
-import { Platform, Pressable, StyleSheet, View } from "react-native"
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native"
 import {
   FONT_SIZE,
   FONT_WEIGHT,
@@ -21,6 +27,7 @@ let dismissedForSession = false
 
 export default function MobileAppBanner() {
   const theme = useTheme()
+  const { width } = useWindowDimensions()
   const [dismissed, setDismissed] = useState(dismissedForSession)
 
   if (Platform.OS !== "web" || dismissed) return null
@@ -35,7 +42,11 @@ export default function MobileAppBanner() {
       style={[
         styles.container,
         {
-          backgroundColor: theme.surfaceContainer,
+          backgroundColor: theme.surface,
+          shadowColor: theme.outlineVariant,
+          shadowOffset: { width: 0, height: 0 },
+          shadowRadius: 4,
+          marginTop: width > 750 ? "auto" : 0,
         },
       ]}
     >
@@ -98,8 +109,8 @@ const styles = StyleSheet.create({
     gap: GAP.md,
   },
   container: {
-    marginTop: "auto",
     borderRadius: RADIUS.lg,
+    borderWidth: 0,
     padding: PADDING.lg,
     gap: GAP.md,
     alignItems: "center",
