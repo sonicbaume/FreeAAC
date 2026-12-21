@@ -1,0 +1,400 @@
+{
+  "app": {
+    "name": "FreeAAC",
+    "description": "A free, open-source app for people who use Augmentative and Alternative Communication"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "rename": "Rename",
+    "yes": "Yes",
+    "add": "Add",
+    "back": "Back",
+    "create": "Create",
+    "none": "(none)",
+    "deleteItem": "Delete {{item}}",
+    "export": "Export",
+    "import": "Import"
+  },
+  "titles": {
+    "settings": "Settings",
+    "templates": "Templates",
+    "createBoard": "Create board",
+    "cloneVoice": "Clone voice"
+  },
+  "home": {
+    "myBoards": "My boards",
+    "viewTemplates": "View templates",
+    "createBoard": "Create board",
+    "importBoard": "Import board"
+  },
+  "errors": {
+    "rootPageNotFound": "Root page not found",
+    "couldNotFindRootPage": "Could not find root page",
+    "noRootInManifest": "No root in manifest",
+    "couldNotSavePageIdUndefined": "Could not save page - ID undefined",
+    "couldNotSavePageNoPath": "Could not save page - no path found",
+    "pageAlreadyExists": "Page already exists - please choose a different name",
+    "couldNotDeletePageNoPath": "Could not delete page - no path found",
+    "couldNotLoadManifest": "Could not load manifest",
+    "couldNotAddPageCurrentPageNotFound": "Could not add page - current page not found",
+    "couldNotFindPageId": "Could not find page ID",
+    "noBoardFound": "No board found",
+    "noNameProvided": "No name provided",
+    "unableToDownloadFile": "Unable to download file",
+    "unavailableOnPlatform": "Unavailable on this platform",
+    "couldNotFindDefaultPage": "Could not find default page",
+    "unknownFileExtension": "Unknown file extension: {{ext}}",
+    "noRootPageInManifest": "No root page in manifest",
+    "couldNotReadFileData": "Could not read file data",
+    "couldNotFindRootInManifest": "Could not find root in manifest",
+    "couldNotFindPathsInManifest": "Could not find paths in manifest",
+    "couldNotFindBoardsInManifest": "Could not find boards in manifest",
+    "couldNotLoadManifestNoBoards": "Could not load manifest - no boards listed",
+    "couldNotFindPageInManifest": "Could not find page in manifest",
+    "noRootPageFound": "No root page found",
+    "couldNotReadFile": "Could not read file",
+    "privateBrowsing": "This app does not work in private browsing mode",
+    "invalidFilepath": "Invalid filepath",
+    "noClonedVoiceSelected": "No cloned voice selected",
+    "clonedVoiceNotFound": "Cloned voice not found",
+    "failedToFetchSymbols": "Failed to fetch symbols",
+    "useAudioOutsideProvider": "useAudio must be used within an AudioProvider",
+    "invalidEncodedVoiceCodes": "Invalid encoded voice codes",
+    "voiceTranscriptEmpty": "Voice transcript is empty",
+    "voiceLanguageEmpty": "Voice language is empty",
+    "voiceCodesNonNegative": "Voice codes must be non-negative safe integers",
+    "invalidStoredVoice": "Invalid stored voice"
+  },
+  "pages": {
+    "defaultName": "Page {{number}}",
+    "addPage": "Add page",
+    "name": "Name",
+    "rows": "Rows",
+    "cols": "Cols",
+    "newBoardDefaultName": "New board"
+  },
+  "boards": {
+    "noBoardsFound": "No boards found",
+    "untitledBoard": "Untitled board",
+    "install": "Install ({{size}}MB)",
+    "installing": "Installing...",
+    "openOnLaunch": "Open on app launch",
+    "exportAsObz": "Export as .obz",
+    "renameBoard": "Rename board",
+    "deleteBoard": "Delete board",
+    "deleteConfirm": "Are you sure you want to delete {{name}}?",
+    "deleteConfirmGeneric": "Are you sure you want to delete?"
+  },
+  "messageWindow": {
+    "holdToExit": "Hold the button for {{seconds}} seconds to exit",
+    "tapToExit": "Tap the button {{count}} times to exit",
+    "setStartingPageConfirm": "Are you sure you want to set this as the starting page in this board?",
+    "deletePageConfirm": "Are you sure you want to delete this page?"
+  },
+  "pageOptions": {
+    "typeWord": "Type word",
+    "copyToClipboard": "Copy to clipboard",
+    "jumpToPage": "Jump to page",
+    "fullScreen": "Full screen",
+    "editBoard": "Edit board",
+    "settings": "Settings",
+    "typeWordPrompt": "Please type the word to add"
+  },
+  "tile": {
+    "symbol": "Symbol",
+    "settings": "Settings",
+    "vocalization": "Vocalization",
+    "navigate": "Navigate",
+    "background": "Background",
+    "border": "Border",
+    "text": "Text",
+    "visibility": "Visibility"
+  },
+  "symbols": {
+    "error": "Error: {{error}}",
+    "noResults": "No search results"
+  },
+  "dialogs": {
+    "renamePrompt": "Please enter a new name"
+  },
+  "colors": {
+    "salmon": "Salmon",
+    "pink": "Pink",
+    "cream": "Cream",
+    "paleGreen": "Pale Green",
+    "lightCyan": "Light Cyan",
+    "skyBlue": "Sky Blue",
+    "lightBlue": "Light Blue",
+    "lavender": "Lavender",
+    "lightGray": "Light Gray",
+    "darkRed": "Dark Red",
+    "orangeRed": "Orange Red",
+    "yellow": "Yellow",
+    "green": "Green",
+    "teal": "Teal",
+    "azure": "Azure",
+    "blue": "Blue",
+    "violet": "Violet",
+    "darkGray": "Dark Gray",
+    "black": "Black",
+    "current": "(current color)"
+  },
+  "feedback": {
+    "label": "Feedback",
+    "give": "Give feedback"
+  },
+  "ttsStatus": {
+    "status": "Status",
+    "ready": "Ready",
+    "loading": "Loading",
+    "downloading": "Downloading: {{percent}}%"
+  },
+  "settings": {
+    "language": {
+      "header": "Language",
+      "title": "App language",
+      "description": "Choose the language used in the app",
+      "system": "System default"
+    },
+    "speech": "Speech",
+    "display": "Display",
+    "interaction": "Interaction",
+    "images": "Images",
+    "backup": "Backup",
+    "logging": "Logging",
+    "about": "About",
+    "engine": {
+      "title": "Engine",
+      "description": "Text-to-speech engine",
+      "device": "🤖 System TTS",
+      "supertonic": "✨ Supertonic",
+      "kokoro": "✨ Kokoro",
+      "reverb": "✨ Reverb",
+      "cloned": "🎙️ Cloned voice"
+    },
+    "cloneVoice": {
+      "title": "Clone a voice",
+      "description": "Record a short sample to create your own voice",
+      "start": "Start"
+    },
+    "voice": {
+      "title": "Voice",
+      "description": "The speaker's voice"
+    },
+    "rate": {
+      "title": "Rate",
+      "description": "The rate of the speaker's speech"
+    },
+    "pitch": {
+      "title": "Pitch",
+      "description": "Pitch of the speaker's voice",
+      "preview": "This is the pitch of my voice"
+    },
+    "speakOnPress": {
+      "title": "Speak on press",
+      "description": "Speak every time a button is pressed"
+    },
+    "buttonView": {
+      "title": "Button view",
+      "description": "Choose what to display on the buttons",
+      "both": "Symbol and text",
+      "symbol": "Symbol only",
+      "text": "Text only"
+    },
+    "textPosition": {
+      "title": "Text position",
+      "description": "Choose whether the text appears above or below the symbol"
+    },
+    "messageWindowPosition": {
+      "title": "Message window position",
+      "description": "Choose where the message window appears"
+    },
+    "showBackspace": {
+      "title": "Show backspace",
+      "description": "Display a button to remove last word"
+    },
+    "showCopy": {
+      "title": "Show copy button",
+      "description": "Display a button to copy to clipboard"
+    },
+    "gridGap": {
+      "title": "Grid gap",
+      "description": "Space between tiles in the grid"
+    },
+    "backNavigation": {
+      "title": "Backwards navigation",
+      "description": "Which buttons to show"
+    },
+    "vocaliseLinks": {
+      "title": "Vocalise link buttons",
+      "description": "Speak when a link button is pressed"
+    },
+    "clearMessageOnPlay": {
+      "title": "Clear message on play",
+      "description": "Clear the message once it has been played"
+    },
+    "goHomeOnPress": {
+      "title": "Go home on press",
+      "description": "Go to the home page when a button is pressed"
+    },
+    "preventExit": {
+      "title": "Prevent board exit",
+      "description": "Avoid accidentally leaving the current board"
+    },
+    "debounce": {
+      "title": "Prevent double-taps",
+      "description": "Ignore subsequent touches for a time"
+    },
+    "resizeImages": {
+      "title": "Resize images",
+      "description": "Resize imported or captured images"
+    },
+    "imageFormat": {
+      "title": "Image format",
+      "description": "Format used when resizing images"
+    },
+    "imageMaxLength": {
+      "title": "Max length",
+      "description": "Longest side after resizing"
+    },
+    "exportPrefs": {
+      "title": "Export preferences",
+      "description": "Save user preferences to a file"
+    },
+    "importPrefs": {
+      "title": "Import preferences",
+      "description": "Restore user preferences from a file"
+    },
+    "logEvents": {
+      "title": "Log events",
+      "description": "Record a history of interactions"
+    },
+    "exportLogs": {
+      "title": "Export logs",
+      "description": "Download logs as an OBL file"
+    },
+    "deleteLogs": {
+      "title": "Delete logs",
+      "description": "Remove entire logging history",
+      "confirm": "Are you sure you want to delete your entire log history?"
+    },
+    "deleteVoiceConfirm": "Are you sure you want to delete \"{{name}}\"?",
+    "prefsImported": "Preferences imported",
+    "version": "Version {{version}}",
+    "visitProject": "Visit project page",
+    "feedbackSupport": "Feedback & support",
+    "privacyPolicy": "Privacy policy",
+    "copyright": "© Sonic Baume LTD 2026",
+    "license": "Released under AGPL v3",
+    "labels": {
+      "off": "Off",
+      "on": "On",
+      "below": "Below",
+      "above": "Above",
+      "bottom": "Bottom",
+      "top": "Top"
+    }
+  },
+  "options": {
+    "speechRate": {
+      "verySlow": "Very slow",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast",
+      "veryFast": "Very fast"
+    },
+    "speechPitch": {
+      "veryLow": "Very low",
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "veryHigh": "Very high"
+    },
+    "visibility": {
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "tileSpacing": {
+      "none": "None",
+      "compact": "Compact",
+      "normal": "Normal",
+      "wide": "Wide"
+    },
+    "debounce": {
+      "off": "Off",
+      "ms100": "100ms",
+      "ms250": "250ms",
+      "ms500": "500ms",
+      "ms750": "750ms",
+      "s1": "1 second",
+      "s2": "2 seconds"
+    },
+    "backButton": {
+      "home": "Home",
+      "back": "Back",
+      "both": "Home and back"
+    },
+    "preventExit": {
+      "off": "Off",
+      "hold": "Hold for {{seconds}} seconds",
+      "tap": "Tap {{count}} times"
+    }
+  },
+  "cloneVoice": {
+    "webUnavailable": "Voice cloning is only available on iOS and Android.",
+    "cloned": "Voice cloned",
+    "tryAgain": "Try again",
+    "back": "Back",
+    "downloadingModel": "Downloading voice model: {{percent}}%",
+    "loadingModel": "Loading voice model...",
+    "encoding": "Encoding your voice...",
+    "preparing": "Preparing...",
+    "customScript": "Custom script",
+    "customScriptPlaceholder": "Type the text you will read aloud...",
+    "scriptHint": "Select a script, or write your own, then record yourself reading it exactly as written.",
+    "privacyHint": "Your recording and cloned voice stay on this device and are never sent to any server.",
+    "startingRecording": "Starting recording",
+    "stopRecording": "Stop recording",
+    "loadingPreview": "Loading preview",
+    "stopPreview": "Stop preview",
+    "playRecording": "Play recording",
+    "recordAgain": "Record again",
+    "startRecording": "Start recording",
+    "timer": "{{duration}} / {{max}} s",
+    "recordedDuration": "Recorded {{seconds}} s",
+    "voiceName": "Voice name",
+    "voiceNamePlaceholder": "My voice",
+    "saveVoice": "Save voice",
+    "recordPrompt": "Record 5–15 seconds of clear speech",
+    "recordTooShort": "Record at least {{seconds}} second of speech",
+    "micPermission": "Microphone permission is required to record your voice",
+    "webRecorderError": "Voice recording is only available on iOS and Android",
+    "scriptEmpty": "Enter or choose a script to read",
+    "scriptTooLong": "Script is too long for a 20 second recording"
+  },
+  "tts": {
+    "voiceGender": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "voices": {
+      "de_female_standard": "🇩🇪 Female standard",
+      "de_male_standard": "🇩🇪 Male standard",
+      "en_female_narrator": "🇬🇧 Female narrator",
+      "en_female_whisper": "🇬🇧 Female whisper",
+      "en_male_angry": "🇬🇧 Male angry",
+      "en_male_narrator_1": "🇬🇧 Male narrator 1",
+      "en_male_narrator_2": "🇬🇧 Male narrator 2",
+      "es_male_standard_1": "🇪🇸 Male standard 1",
+      "es_male_standard_2": "🇪🇸 Male standard 2",
+      "fr_female_standard": "🇫🇷 Female standard",
+      "fr_male_standard": "🇫🇷 Male standard",
+      "it_male_expressive": "🇮🇹 Male expressive",
+      "it_male_standard": "🇮🇹 Male standard",
+      "pl_male_standard": "🇵🇱 Male standard",
+      "pt_female_standard": "🇵🇹 Female standard",
+      "pt_male_standard": "🇵🇹 Male standard"
+    }
+  }
+}

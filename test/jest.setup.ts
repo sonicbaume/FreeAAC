@@ -54,6 +54,15 @@ jest.mock("expo-file-system", () => {
   }
 })
 
+jest.mock("expo-localization", () => ({
+  getLocales: jest.fn(() => [
+    { languageTag: "en-US", languageCode: "en" },
+  ]),
+  useLocales: jest.fn(() => [
+    { languageTag: "en-US", languageCode: "en" },
+  ]),
+}))
+
 jest.mock("expo-image", () => ({
   Image: {
     prefetch: jest.fn(async () => true),

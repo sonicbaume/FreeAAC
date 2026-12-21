@@ -5,6 +5,7 @@ import {
   AudioManager,
   AudioRecorder,
 } from "react-native-audio-api"
+import i18n from "../../utils/i18n"
 import {
   concatFloat32,
   MAX_VOICE_SECONDS,
@@ -137,7 +138,9 @@ export const useVoiceRecorder = (): VoiceRecorder => {
     const seconds = audio.length / REVERB_SAMPLE_RATE
     setDuration(seconds)
     if (seconds < MIN_VOICE_SECONDS) {
-      setError(`Record at least ${MIN_VOICE_SECONDS} second of speech`)
+      setError(
+        i18n.t("cloneVoice.recordTooShort", { seconds: MIN_VOICE_SECONDS }),
+      )
       setRecordedAudio(undefined)
       setRecordedDuration(0)
       return
@@ -170,7 +173,7 @@ export const useVoiceRecorder = (): VoiceRecorder => {
       if (status !== "Granted") {
         startingRef.current = false
         setIsStarting(false)
-        setError("Microphone permission is required to record your voice")
+        setError(i18n.t("cloneVoice.micPermission"))
         return
       }
       configureRecordingSession()

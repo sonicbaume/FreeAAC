@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { useBoards, usePagesetActions } from "../../stores/boards"
 import { handleError } from "../../utils/error"
 import { BoardButton, TileImage } from "../../utils/types"
@@ -11,6 +12,7 @@ export type EditTile = {
 }
 
 export default function Board() {
+  const { t } = useTranslation()
   const { boardId } = useLocalSearchParams()
   const { replace } = useRouter()
   const { updateBoard } = usePagesetActions()
@@ -21,12 +23,12 @@ export default function Board() {
       try {
         const rootPage = boards.find((board) => board.id === boardId)?.rootPage
         if (rootPage) return replace(`/${boardId}/${rootPage}`)
-        throw new Error("Could not find root page")
+        throw new Error(t("errors.couldNotFindRootPage"))
       } catch (e) {
         handleError(e)
       }
     })()
-  }, [boardId, replace, updateBoard])
+  }, [boardId, boards, replace, t, updateBoard])
 
   return <></>
 }

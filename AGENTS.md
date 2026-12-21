@@ -16,14 +16,24 @@ Offline-first AAC app for Android/iOS/web. Expo SDK 55 + Expo Router, React Nati
 
 ## Architecture
 
-- Expo Router routes in `app/`: `/` board list, `/[boardId]` redirects to the manifest root, `/[boardId]/[pageId]` is the board UI; plus `create`, `settings`, `templates`, `privacy`.
+- Expo Router routes in `app/`: `/` board list, `/[boardId]` redirects to the manifest root, `/[boardId]/[pageId]` is the board UI; plus `create`, `settings`, `templates`, `clone-voice`.
 - Two storage layers: board metadata (ids, names, page list, edit mode, message window, logs) is in Zustand (`stores/boards.ts`) persisted to MMKV; page content is OBF files on disk managed by `utils/file.ts` and loaded per page. Don't put page grids in the store. See Open Board Format below.
-- Platform-split modules: `utils/io.ts` (web OPFS) / `utils/io.native.ts` (expo-file-system), and `utils/tts.ts` (web no-op) / `utils/tts.native.ts` (Kokoro via react-native-executorch). Metro prefers `.native.ts` on native; keep both halves in sync.
+- Platform-split modules: `utils/io.ts` (web OPFS) / `utils/io.native.ts` (expo-file-system), and `utils/tts.ts` (web no-op/System TTS only) / `utils/tts.native.ts` (on-device TTS via react-native-executorch). Metro prefers `.native.ts` on native; keep both halves in sync.
 - `@willwade/aac-processors` handles OBF/OBZ/other-format import/export, the page model (`AACPage`/`AACTree`), and OBL analytics. Import from its subpaths: `/browser`, `/analytics`, `/metrics`. See Open Board Format and Open Board Logging below.
-- Speech: device voice (`expo-speech`) or on-device Kokoro; playback and audio session live in `components/AudioController.tsx`.
+- Speech: device voice (`expo-speech`) or on-device Supertonic/Kokoro/Reverb/cloned voice via `react-native-executorch`; playback and audio session live in `components/AudioProvider.tsx`. The resolved app language is also the TTS language.
 - UI: use `useTheme()` and the `GAP`/`PADDING`/`FONT_SIZE`/`RADIUS`/`ICON_SIZE`/`MAX_WIDTH` constants from `utils/theme.ts`; app screens use `Button`/`Text` from `components/Styled.tsx`.
 - Import alias `@/*` maps to the repo root.
 - `metro.config.cjs` enables package exports and forces zustand to its CJS entry (Expo workaround); leave intact.
+
+## Internationalisation (i18n)
+
+- All user-facing strings go through `i18next`/`react-i18next` — never hardcode UI text. Use `const { t } = useTranslation()` in components/screens and `t("section.key")` in JSX; non-React modules (utils/stores/errors) use the shared `i18n.t(...)` instance from `utils/i18n.ts`.
+- Translations live in `locales/<locale>/common.json`; supported app locales are `en` (fallback), `de`, `es`, `fr`, `it`, `pl`, `pt`. Keep all locale files at key parity with `locales/en/common.json`. To add a locale: add `locales/<code>/common.json`, import/register it under `resources` in `utils/i18n.ts`, and add `{ code, label }` to `supportedLanguages`.
+- `utils/i18n.ts` creates the i18next instance with `initAsync: false`, `fallbackLng: "en"`, `defaultNS: "common"`, and namespaces `common` + `clone-scripts`. It resolves the device language with `expo-localization` (`getDeviceLanguage()`); tests mock `expo-localization` in `test/jest.setup.ts`.
+- The app language override is the `language` pref in `stores/prefs.ts` (`useLanguage`, `setLanguage`, `undefined` = system default). `setLanguage` and `importPrefs` call `applyLanguage()` to keep `i18n` in sync; don't add separate language state or a separate TTS language picker — the resolved app language (`language ?? getDeviceLanguage()`) is also the TTS language.
+- Voice clone scripts use a separate `clone-scripts` namespace in `locales/<locale>/clone-scripts.json` (`{ "scripts": ["..."] }`). Load them through `i18n.t("scripts", { ns: "clone-scripts", lng: language, returnObjects: true })` in `utils/voiceCloneScripts.ts`; script IDs are synthesized from language/index.
+- Keep Kokoro voice names unlocalized (metadata in `utils/ttsLabels.ts`); localized Reverb/Supertonic voice names come from `tts.voices`/`tts.voiceGender` and must be resolved dynamically (see `getModelVoices` in `utils/ttsModels.ts`), not cached at module load.
+- Don't import `utils/ttsModels.ts` (which imports `react-native-executorch`) from web-reachable modules; use the platform-split `utils/tts.ts`/`utils/tts.native.ts` exports instead. On web only System TTS is shown.
 
 ## Open Board Format (OBF/OBZ)
 

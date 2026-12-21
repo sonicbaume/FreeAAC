@@ -4,6 +4,7 @@ import {
   AACSemanticCategory,
   AACSemanticIntent,
 } from "@willwade/aac-processors/browser"
+import { useTranslation } from "react-i18next"
 import { ScrollView, StyleSheet, TextInput, View } from "react-native"
 import { ButtonVisibility, buttonVisibilityValues } from "../../utils/consts"
 import { FONT_SIZE, PADDING, RADIUS, useTheme } from "../../utils/theme"
@@ -27,6 +28,7 @@ export default function TileSettings({
   deleteTile: () => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const boards = useBoards()
   const pages = boards.find((b) => b.id === boardId)?.pages ?? []
   const pagePaths = pages.map((p) => {
@@ -83,7 +85,7 @@ export default function TileSettings({
         }}
       >
         <Text style={{ fontSize: 16, minWidth: 100, textAlign: "right" }}>
-          Vocalization
+          {t("tile.vocalization")}
         </Text>
         <TextInput
           value={button.message}
@@ -105,10 +107,13 @@ export default function TileSettings({
         }}
       >
         <Text style={{ fontSize: 16, minWidth: 100, textAlign: "right" }}>
-          Navigate
+          {t("tile.navigate")}
         </Text>
         <SheetPicker
-          items={[{ value: undefined, label: "(none)" }, ...pagePaths]}
+          items={[
+            { value: undefined, label: t("common.none") },
+            ...pagePaths,
+          ]}
           value={button.semanticAction?.targetId}
           onChange={setNavigation}
         />
@@ -122,7 +127,7 @@ export default function TileSettings({
         }}
       >
         <Text style={{ fontSize: 16, minWidth: 100, textAlign: "right" }}>
-          Background
+          {t("tile.background")}
         </Text>
         <ColorPicker
           color={button.style?.backgroundColor}
@@ -146,7 +151,7 @@ export default function TileSettings({
         }}
       >
         <Text style={{ fontSize: 16, minWidth: 100, textAlign: "right" }}>
-          Border
+          {t("tile.border")}
         </Text>
         <ColorPicker
           color={button.style?.borderColor}
@@ -170,7 +175,7 @@ export default function TileSettings({
         }}
       >
         <Text style={{ fontSize: 16, minWidth: 100, textAlign: "right" }}>
-          Text
+          {t("tile.text")}
         </Text>
         <ColorPicker
           color={button.style?.fontColor}
@@ -194,10 +199,13 @@ export default function TileSettings({
         }}
       >
         <Text style={{ fontSize: 16, minWidth: 100, textAlign: "right" }}>
-          Visibility
+          {t("tile.visibility")}
         </Text>
         <SheetPicker
-          items={buttonVisibilityValues}
+          items={buttonVisibilityValues.map(({ value, labelKey }) => ({
+            value,
+            label: t(labelKey),
+          }))}
           value={button.visibility ?? "Visible"}
           onChange={({ value, label }) =>
             setButton({

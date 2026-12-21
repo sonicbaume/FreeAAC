@@ -1,3 +1,4 @@
+import { useLocales } from "expo-localization"
 import * as Speech from "expo-speech"
 import { SpeechOptions } from "expo-speech"
 import {
@@ -16,9 +17,10 @@ import {
   AudioContext,
   AudioManager,
 } from "react-native-audio-api"
-import { useSpeechOptions } from "../stores/prefs"
+import { useLanguage, usePrefsActions, useSpeechOptions } from "../stores/prefs"
 import { handleError } from "../utils/error"
-import { useTts } from "../utils/tts"
+import i18n, { getDeviceLanguage } from "../utils/i18n"
+import { getAvailableEngines, useTts } from "../utils/tts"
 import { EncodeVoice, TtsChunk } from "../utils/types"
 
 /**
@@ -65,8 +67,27 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const runIdRef = useRef(0)
   const activeStopRef = useRef<(() => void) | undefined>(undefined)
   const speechOptions = useSpeechOptions()
+  const languagePref = useLanguage()
+  useLocales() // re-render when device language changes
+  const language = languagePref ?? getDeviceLanguage()
+  const { setSpeechOptions } = usePrefsActions()
+  const engine =
+    getAvailableEngines([speechOptions.engine], language).length > 0 ?
+      speechOptions.engine
+    : "device"
 
-  const model = useTts(speechOptions)
+  // handle device language changes
+  useEffect(() => {
+    if (engine !== speechOptions.engine) {
+      setSpeechOptions({ engine })
+    }
+  }, [engine, speechOptions.engine, setSpeechOptions])
+
+  const ttsOptions = useMemo(
+    () => ({ ...speechOptions, engine }),
+    [speechOptions, engine],
+  )
+  const model = useTts(ttsOptions, language)
 
   const cancelPlayback = useCallback(() => {
     runIdRef.current += 1
@@ -92,14 +113,13 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       let text = inputText.trim()
       if (!text) return
 
-      if (speechOptions.engine === "device") {
+      if (ttsOptions.engine === "device") {
         cancelPlayback()
         Speech.stop()
         if (text === "I") text = "i" // avoid "capital I" output
-        // `language` is the neural model language, not a device voice option.
         Speech.speak(text, {
-          ...speechOptions,
-          language: undefined,
+          ...ttsOptions,
+          language: languagePref,
           ...options,
         })
         return
@@ -151,7 +171,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
         for await (const chunk of model.synthesize(
           inputText,
-          speechOptions.rate,
+          ttsOptions.rate,
         )) {
           if (runIdRef.current !== runId) break
           await onNext(chunk)
@@ -170,7 +190,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [speechOptions, model, cancelPlayback],
+    [ttsOptions, languagePref, model, cancelPlayback],
   )
 
   const ttsStatus = useMemo<TtsStatus>(
@@ -228,7 +248,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 const useAudio = () => {
   const context = useContext(AudioPlaybackContext)
   if (!context) {
-    throw new Error("useAudio must be used within an AudioProvider")
+    throw new Error(i18n.t("errors.useAudioOutsideProvider"))
   }
   return context
 }

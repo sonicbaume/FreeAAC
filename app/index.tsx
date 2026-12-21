@@ -6,6 +6,7 @@ import {
   SquareArrowRightEnter,
 } from "lucide-react-native"
 import { useTransition } from "react"
+import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import {
@@ -33,6 +34,7 @@ configureReanimatedLogger({
 
 export default function Index() {
   const theme = useTheme()
+  const { t } = useTranslation()
   const router = useRouter()
   const { addBoard } = usePagesetActions()
   const [loading, startLoading] = useTransition()
@@ -61,7 +63,7 @@ export default function Index() {
               paddingBottom: PADDING.xl,
             }}
           >
-            My boards
+            {t("home.myBoards")}
           </Text>
           <BoardList />
           {loading && (
@@ -72,12 +74,14 @@ export default function Index() {
           <View style={{ gap: GAP.md }}>
             <Button variant="outline" onPress={() => router.push("/templates")}>
               <PackageOpen size={ICON_SIZE.md} color={theme.onSurface} />
-              <Text style={{ color: theme.onSurface }}>View templates</Text>
+              <Text style={{ color: theme.onSurface }}>
+                {t("home.viewTemplates")}
+              </Text>
             </Button>
             <Link href="/create" asChild>
               <Button variant="outline">
                 <FilePlusCorner size={ICON_SIZE.md} color={theme.onSurface} />
-                <Text>Create board</Text>
+                <Text>{t("home.createBoard")}</Text>
               </Button>
             </Link>
             <Button variant="outline" onPress={openFile}>
@@ -85,7 +89,7 @@ export default function Index() {
                 size={ICON_SIZE.md}
                 color={theme.onSurface}
               />
-              <Text>Import board</Text>
+              <Text>{t("home.importBoard")}</Text>
             </Button>
           </View>
         )}

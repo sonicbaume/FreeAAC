@@ -1,4 +1,5 @@
 import { SpeechOptions as ExpoSpeechOptions } from "expo-speech"
+import { Platform } from "react-native"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import {
@@ -7,6 +8,11 @@ import {
   defaultImageMaxLength,
   defaultTileSpacing,
 } from "../utils/consts"
+import {
+  applyLanguage,
+  supportedLanguages,
+  type LanguageCode,
+} from "../utils/i18n"
 import { zustandStorage } from "./middleware"
 
 export const buttonViewOptions = ["both", "symbol", "text"] as const
@@ -24,11 +30,10 @@ export type SpeechEngine = (typeof speechEngines)[number]
 export const imageFormats = ["webp", "jpeg", "png"] as const
 export type ImageFormat = (typeof imageFormats)[number]
 
-export interface SpeechOptions extends ExpoSpeechOptions {
+export interface SpeechOptions extends Omit<ExpoSpeechOptions, "language"> {
   pitch: number
   rate: number
   voice?: string
-  language?: string
   engine: SpeechEngine
 }
 
@@ -54,6 +59,7 @@ interface PrefsState {
   resizeImages: boolean
   imageFormat: ImageFormat
   imageMaxLength: number
+  language: string | undefined
   actions: {
     togglePlayOnPress: () => void
     setMessageWindowLocation: (location: "top" | "bottom") => void
@@ -74,8 +80,12 @@ interface PrefsState {
     toggleResizeImages: () => void
     setImageFormat: (format: ImageFormat) => void
     setImageMaxLength: (maxLength: number) => void
+    setLanguage: (language: string | undefined) => void
   }
 }
+
+const parseLanguage = (language: unknown): LanguageCode | undefined =>
+  supportedLanguages.find(({ code }) => code === language)?.code
 
 export const usePrefsStore = create<PrefsState>()(
   persist(
@@ -88,7 +98,6 @@ export const usePrefsStore = create<PrefsState>()(
         pitch: 1,
         rate: 1,
         voice: undefined,
-        language: undefined,
         engine: "device",
       },
       clearMessageOnPlay: false,
@@ -104,6 +113,7 @@ export const usePrefsStore = create<PrefsState>()(
       resizeImages: true,
       imageFormat: "webp",
       imageMaxLength: defaultImageMaxLength,
+      language: undefined,
       actions: {
         togglePlayOnPress: () => set({ playOnPress: !get().playOnPress }),
         setMessageWindowLocation: (location: "top" | "bottom") =>
@@ -124,8 +134,22 @@ export const usePrefsStore = create<PrefsState>()(
         setBackButton: (backButton: BackButton) => set({ backButton }),
         setDefaultBoardId: (defaultBoardId: string | undefined) =>
           set({ defaultBoardId }),
-        importPrefs: (prefs: unknown) =>
-          set(prefs as Partial<Omit<PrefsState, "actions">>),
+        importPrefs: (prefs: unknown) => {
+          const nextPrefs = {
+            ...(prefs as Partial<Omit<PrefsState, "actions">>),
+          }
+          if (nextPrefs.speechOptions) {
+            const speechOptions = {
+              ...nextPrefs.speechOptions,
+            } as Partial<SpeechOptions> & { language?: string }
+            delete speechOptions.language
+            if (Platform.OS === "web") speechOptions.engine = "device"
+            nextPrefs.speechOptions = speechOptions as SpeechOptions
+          }
+          nextPrefs.language = parseLanguage(nextPrefs.language)
+          set(nextPrefs)
+          applyLanguage(nextPrefs.language)
+        },
         setPreventExit: (preventExit?: PreventExitOption) =>
           set({ preventExit }),
         toggleVocaliseLinkButtons: () =>
@@ -133,6 +157,11 @@ export const usePrefsStore = create<PrefsState>()(
         toggleResizeImages: () => set({ resizeImages: !get().resizeImages }),
         setImageFormat: (imageFormat: ImageFormat) => set({ imageFormat }),
         setImageMaxLength: (imageMaxLength: number) => set({ imageMaxLength }),
+        setLanguage: (language: string | undefined) => {
+          const nextLanguage = parseLanguage(language)
+          applyLanguage(nextLanguage)
+          set({ language: nextLanguage })
+        },
       },
     }),
     {
@@ -142,9 +171,29 @@ export const usePrefsStore = create<PrefsState>()(
         Object.fromEntries(
           Object.entries(state).filter(([key]) => !["actions"].includes(key)),
         ),
+      merge: (persisted, current) => {
+        const persistedState = (persisted ?? {}) as Partial<PrefsState>
+        const persistedSpeechOptions = {
+          ...(persistedState.speechOptions ?? {}),
+        } as Partial<SpeechOptions> & { language?: string }
+        delete persistedSpeechOptions.language
+        const speechOptions = {
+          ...current.speechOptions,
+          ...persistedSpeechOptions,
+        }
+        return {
+          ...current,
+          ...persistedState,
+          language: parseLanguage(persistedState.language),
+          speechOptions,
+          actions: current.actions,
+        }
+      },
     },
   ),
 )
+
+applyLanguage(usePrefsStore.getState().language)
 
 export const useAllPrefs = () => usePrefsStore((s) => s)
 export const usePlayOnPress = () => usePrefsStore((s) => s.playOnPress)
@@ -168,4 +217,5 @@ export const useVocaliseLinkButtons = () =>
 export const useResizeImages = () => usePrefsStore((s) => s.resizeImages)
 export const useImageFormat = () => usePrefsStore((s) => s.imageFormat)
 export const useImageMaxLength = () => usePrefsStore((s) => s.imageMaxLength)
+export const useLanguage = () => usePrefsStore((s) => s.language)
 export const usePrefsActions = () => usePrefsStore((s) => s.actions)

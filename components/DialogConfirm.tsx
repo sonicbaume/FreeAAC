@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Modal, StyleSheet, View } from "react-native"
 import {
   FONT_SIZE,
@@ -13,9 +14,9 @@ export default function DialogConfirm({
   onConfirm,
   onCancel,
   visible,
-  message = "Are you sure you want to delete?",
-  cancelLabel = "Cancel",
-  confirmLabel = "Delete",
+  message,
+  cancelLabel,
+  confirmLabel,
 }: {
   onConfirm: () => void
   onCancel: () => void
@@ -25,6 +26,10 @@ export default function DialogConfirm({
   confirmLabel?: string
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
+  const dialogMessage = message ?? t("boards.deleteConfirmGeneric")
+  const cancelText = cancelLabel ?? t("common.cancel")
+  const confirmText = confirmLabel ?? t("common.delete")
   return (
     <Modal
       visible={visible}
@@ -43,18 +48,18 @@ export default function DialogConfirm({
               paddingVertical: PADDING.lg,
             }}
           >
-            {message}
+            {dialogMessage}
           </Text>
           <View style={{ display: "flex", flexDirection: "row", gap: GAP.lg }}>
             <Button variant="ghost" onPress={onCancel} style={{ flex: 1 }}>
-              <Text>{cancelLabel}</Text>
+              <Text>{cancelText}</Text>
             </Button>
             <Button
               variant="destructive"
               onPress={onConfirm}
               style={{ flex: 1 }}
             >
-              <Text style={{ color: theme.onError }}>{confirmLabel}</Text>
+              <Text style={{ color: theme.onError }}>{confirmText}</Text>
             </Button>
           </View>
         </View>

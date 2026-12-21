@@ -2,6 +2,7 @@ import { useDefaultBoardId, usePrefsActions } from "@/stores/prefs"
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { Pencil, SquareArrowRightExit, Star, Trash2 } from "lucide-react-native"
 import { useState, useTransition } from "react"
+import { useTranslation } from "react-i18next"
 import { ActivityIndicator } from "react-native"
 import { useBoards, usePagesetActions } from "../../stores/boards"
 import { handleError } from "../../utils/error"
@@ -19,6 +20,7 @@ export default function BoardOptions({
   boardId: string | undefined
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
   const boards = useBoards()
   const { removeBoard, updateBoard } = usePagesetActions()
   const { setDefaultBoardId } = usePrefsActions()
@@ -30,7 +32,7 @@ export default function BoardOptions({
   const board = boards.find((b) => b.id === boardId)
 
   const handleExport = async () => {
-    if (!board) return handleError("No board found")
+    if (!board) return handleError(t("errors.noBoardFound"))
     startExporting(async () => {
       await exportBoard(board.id, board.name, "obz")
       ref.current?.dismiss()
@@ -38,15 +40,15 @@ export default function BoardOptions({
   }
 
   const handleRename = (name: string | undefined) => {
-    if (!board) return handleError("No board found")
-    if (!name) return handleError("No name provided")
+    if (!board) return handleError(t("errors.noBoardFound"))
+    if (!name) return handleError(t("errors.noNameProvided"))
     updateBoard(board.id, { name })
     setShowRenameDialog(false)
     ref.current?.dismiss()
   }
 
   const handleDelete = async () => {
-    if (!board) return handleError("No board found")
+    if (!board) return handleError(t("errors.noBoardFound"))
     await deleteBoard(board.id)
     removeBoard(board.id)
     if (isDefaultBoard) setDefaultBoardId(undefined)
@@ -63,7 +65,7 @@ export default function BoardOptions({
         style={{ padding: PADDING.xl }}
       >
         <SheetItem
-          label="Open on app launch"
+          label={t("boards.openOnLaunch")}
           icon={
             <Star
               size={ICON_SIZE.lg}
@@ -79,7 +81,7 @@ export default function BoardOptions({
           }}
         />
         <SheetItem
-          label={`Export as .obz`}
+          label={t("boards.exportAsObz")}
           icon={
             isExporting ?
               <ActivityIndicator size="small" color={theme.onSurface} />
@@ -91,7 +93,7 @@ export default function BoardOptions({
           onPress={handleExport}
         />
         <SheetItem
-          label="Rename board"
+          label={t("boards.renameBoard")}
           icon={<Pencil size={ICON_SIZE.lg} color={theme.onSurface} />}
           onPress={() => {
             setShowRenameDialog(true)
@@ -99,7 +101,7 @@ export default function BoardOptions({
           }}
         />
         <SheetItem
-          label="Delete board"
+          label={t("boards.deleteBoard")}
           icon={<Trash2 size={ICON_SIZE.lg} color={theme.onSurface} />}
           onPress={() => {
             setShowDeleteDialog(true)
@@ -117,7 +119,7 @@ export default function BoardOptions({
         visible={showDeleteDialog}
         onCancel={() => setShowDeleteDialog(false)}
         onConfirm={handleDelete}
-        message={`Are you sure you want to delete ${board?.name}?`}
+        message={t("boards.deleteConfirm", { name: board?.name ?? "" })}
       />
     </>
   )
