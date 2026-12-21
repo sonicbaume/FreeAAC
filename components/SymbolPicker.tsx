@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Image } from "expo-image"
 import { Camera, Search, Upload } from "lucide-react-native"
+import { useEffect, useState } from "react"
 import {
   ActivityIndicator,
   Platform,
@@ -101,11 +102,18 @@ export default function SymbolPicker({
   onSelect: (symbol: TileImage) => void
 }) {
   const theme = useTheme()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const searchText = useSymbolSearchText()
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText)
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedSearchText(searchText), 300)
+    return () => clearTimeout(timeout)
+  }, [searchText])
   const { isPending, error, data } = useQuery({
-    queryKey: ["symbols", searchText],
-    queryFn: () => searchSymbols(searchText),
+    queryKey: ["symbols", debouncedSearchText, i18n.language],
+    queryFn: () => searchSymbols(debouncedSearchText),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
   })
   const insets = useSafeAreaInsets()
   const bottomInset = isIPad ? 0 : insets.bottom

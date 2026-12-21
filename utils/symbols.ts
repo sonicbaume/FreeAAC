@@ -2,84 +2,50 @@ import { nanoid } from "nanoid/non-secure"
 import i18n from "./i18n"
 import { TileImage } from "./types"
 
-const symbolApiUrls: Record<SymbolApi, string> = {
-  global: "https://globalsymbols.com/api/v1/labels/search",
+const symbolApiOrigin = "https://symbols.sensoryapphouse.com"
+const symbolSearchUrl = `${symbolApiOrigin}/api/v1/search`
+
+type SymbolSearchResponse = {
+  results: SymbolSearchResult[]
 }
 
-type SymbolApi = "global"
-type GlobalSymbolsResponse = {
-  id: number
-  text: string
-  text_diacritised: string
-  description: string
-  language: string
-  picto: {
-    id: number
-    symbolset_id: number
-    part_of_speech: string
-    image_url: string
-    native_format: string
-    adaptable: string
-    symbolset?: {
-      id: number
-      slug: string
-      name: string
-      publisher: string
-      publisher_url: string
-      status: string
-      licence: {
-        name: string
-        url: string
-        version: string
-        properties: string
-      }
-      featured_level: number
-    }
-  }
+type SymbolSearchResult = {
+  id: string
+  path: string
+  name: string
+  localizedName: string
+  category: string
+  localizedCategory: string
+  collection: string
+  sourceCollection: string
+  availableIn: string[]
+  mtime: string | null
+  svgUrl: string
+}
+
+const toAbsoluteUrl = (url: string) => {
+  if (url.startsWith("http://") || url.startsWith("https://")) return url
+  return `${symbolApiOrigin}${url.startsWith("/") ? "" : "/"}${url}`
 }
 
 export const searchSymbols = async (text: string): Promise<TileImage[]> => {
   if (!text) return []
-  const response = await fetch(
-    symbolApiUrls.global +
-      "?query=" +
-      encodeURIComponent(text) +
-      "&limit=50" +
-      "&expand=picto.symbolset",
-  )
+  const params = new URLSearchParams({
+    q: text,
+    lang: i18n.language?.split(/[-_]/)[0] ?? "en",
+    limit: "50",
+  })
+  const response = await fetch(`${symbolSearchUrl}?${params.toString()}`)
   if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
-  const data = (await response.json()) as GlobalSymbolsResponse[]
-  return data.map((item) => {
+  const data = (await response.json()) as SymbolSearchResponse
+  return (data.results ?? []).map((item) => {
+    const url = toAbsoluteUrl(item.svgUrl)
     return {
       id: nanoid(),
-      content_type: getMime(item.picto.native_format),
-      data_url: item.picto.image_url,
-      path: item.picto.image_url.split("/").at(-1) ?? "",
-      url: item.picto.image_url,
-      license: {
-        author_name: item.picto.symbolset?.publisher,
-        author_url: item.picto.symbolset?.publisher_url,
-        copyright_notice_url: item.picto.symbolset?.licence.url,
-        type: item.picto.symbolset?.licence.name,
-      },
+      content_type: "image/svg+xml",
+      data_url: url,
+      path: item.path.split("/").at(-1) ?? "",
+      url,
     }
   })
-}
-
-const getMime = (ext: string) => {
-  switch (ext) {
-    case "png":
-      return "image/png"
-    case "jpg":
-    case "jpeg":
-      return "image/jpeg"
-    case "gif":
-      return "image/gif"
-    case "svg":
-      return "image/svg+xml"
-    case "webp":
-      return "image/webp"
-    default:
-      return "image/png"
-  }
 }
