@@ -60,6 +60,39 @@ describe("searchSymbols", () => {
     expect(results[0].id).toBeTruthy()
   })
 
+  it("retries after Retry-After when rate limited", async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        headers: { get: () => "0" },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ results: [] }),
+      })
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await expect(searchSymbols("dog")).resolves.toEqual([])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("gives up after repeated rate-limit responses", async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: false,
+      status: 429,
+      headers: { get: () => "0" },
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await expect(searchSymbols("dog")).rejects.toThrow(
+      "Failed to fetch symbols",
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
   it("throws a translated error when the request fails", async () => {
     global.fetch = jest.fn(async () => ({
       ok: false,
