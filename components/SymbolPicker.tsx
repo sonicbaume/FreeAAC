@@ -83,6 +83,22 @@ export const SymbolSearchBar = ({
   )
 }
 
+const withDimensions = async (image: TileImage): Promise<TileImage> => {
+  if (image.width && image.height) return image
+  const source = image.url ?? image.data
+  if (!source) return image
+  try {
+    const loaded = await Image.loadAsync(source)
+    return {
+      ...image,
+      width: Math.round(loaded.width * loaded.scale),
+      height: Math.round(loaded.height * loaded.scale),
+    }
+  } catch {
+    return image
+  }
+}
+
 export default function SymbolPicker({
   onSelect,
   symbol,
@@ -146,7 +162,7 @@ export default function SymbolPicker({
               key={index}
               onPress={async () => {
                 try {
-                  onSelect(await fetchSymbolData(s))
+                  onSelect(await withDimensions(await fetchSymbolData(s)))
                 } catch (e) {
                   handleError(e)
                 }

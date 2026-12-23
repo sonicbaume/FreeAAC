@@ -62,11 +62,32 @@ const fetchWithRetry = async (url: string) => {
   }
 }
 
-const svgToDataUri = (svg: string) => {
-  const bytes = new TextEncoder().encode(svg)
+const getMimeTypeFromPath = (path: string) => {
+  const ext = path.split(/[?#]/)[0].split(".").pop()?.toLowerCase()
+  switch (ext) {
+    case "svg":
+      return "image/svg+xml"
+    case "webp":
+      return "image/webp"
+    case "png":
+      return "image/png"
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg"
+    case "gif":
+      return "image/gif"
+    default:
+      return "image/svg+xml"
+  }
+}
+
+const bytesToDataUri = (bytes: Uint8Array, mimeType: string) => {
   let binary = ""
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return `data:image/svg+xml;base64,${btoa(binary)}`
+  const chunkSize = 0x8000
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize))
+  }
+  return `data:${mimeType};base64,${btoa(binary)}`
 }
 
 const parseSvgDimensions = (svg: string) => {
@@ -100,11 +121,23 @@ export const fetchSymbolData = async (image: TileImage): Promise<TileImage> => {
   }
   const response = await fetchWithRetry(image.url)
   if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
-  const svg = await response.text()
-  const dimensions = parseSvgDimensions(svg)
+  const contentType = response.headers
+    ?.get?.("content-type")
+    ?.split(";")[0]
+    ?.trim()
+  const mimeType =
+    contentType?.startsWith("image/") ? contentType : (
+      getMimeTypeFromPath(image.path ?? image.url)
+    )
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  const dimensions =
+    mimeType === "image/svg+xml" ?
+      parseSvgDimensions(new TextDecoder().decode(bytes))
+    : {}
   return {
     ...image,
-    data: svgToDataUri(svg),
+    content_type: mimeType,
+    data: bytesToDataUri(bytes, mimeType),
     data_url: undefined,
     url: undefined,
     width: dimensions.width ?? image.width,
@@ -134,7 +167,7 @@ export const searchSymbols = async (
     const url = toAbsoluteUrl(item.svgUrl)
     return {
       id: nanoid(),
-      content_type: "image/svg+xml",
+      content_type: getMimeTypeFromPath(item.path),
       data_url: url,
       path: item.path.split("/").at(-1) ?? "",
       url,

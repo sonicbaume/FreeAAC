@@ -86,10 +86,12 @@ describe("searchSymbols", () => {
   it("stores fetched SVG symbols as embedded data", async () => {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><rect width="64" height="48"/></svg>'
+    const svgBytes = new TextEncoder().encode(svg)
     const fetchMock = jest.fn(async () => ({
       ok: true,
       status: 200,
-      text: async () => svg,
+      headers: { get: () => "image/svg+xml; charset=utf-8" },
+      arrayBuffer: async () => svgBytes.buffer,
     }))
     global.fetch = fetchMock as unknown as typeof fetch
 
@@ -102,13 +104,38 @@ describe("searchSymbols", () => {
     })
 
     expect(fetchMock).toHaveBeenCalledWith("https://example.com/symbol.svg")
+    expect(image.content_type).toBe("image/svg+xml")
     expect(image.data).toBe(
-      `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+      `data:image/svg+xml;base64,${Buffer.from(svgBytes).toString("base64")}`,
     )
     expect(image.url).toBeUndefined()
     expect(image.data_url).toBeUndefined()
     expect(image.width).toBe(64)
     expect(image.height).toBe(48)
+  })
+
+  it("stores fetched raster symbols with their actual mime type", async () => {
+    const webpBytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0x00])
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => "image/webp" },
+      arrayBuffer: async () => webpBytes.buffer,
+    })) as unknown as typeof fetch
+
+    const image = await fetchSymbolData({
+      id: "symbol-2",
+      content_type: "image/svg+xml",
+      path: "dog.webp",
+      url: "https://example.com/dog.webp",
+    })
+
+    expect(image.content_type).toBe("image/webp")
+    expect(image.data).toBe(
+      `data:image/webp;base64,${Buffer.from(webpBytes).toString("base64")}`,
+    )
+    expect(image.url).toBeUndefined()
+    expect(image.data_url).toBeUndefined()
   })
 
   it("throws when fetching symbol data fails", async () => {
