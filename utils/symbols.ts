@@ -50,6 +50,68 @@ const parseRetryAfter = (header: string | null | undefined) => {
   return defaultRetryDelayMs
 }
 
+const fetchWithRetry = async (url: string) => {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url)
+    if (response.status === 429 && attempt < maxRateLimitRetries) {
+      const retryAfter = response.headers?.get("Retry-After")
+      await wait(Math.min(parseRetryAfter(retryAfter), maxRetryDelayMs))
+      continue
+    }
+    return response
+  }
+}
+
+const svgToDataUri = (svg: string) => {
+  const bytes = new TextEncoder().encode(svg)
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return `data:image/svg+xml;base64,${btoa(binary)}`
+}
+
+const parseSvgDimensions = (svg: string) => {
+  const tag = svg.match(/<svg\b[^>]*>/i)?.[0]
+  if (!tag) return {}
+  const width = tag.match(/\bwidth\s*=\s*["']([\d.]+)(?:px)?["']/i)
+  const height = tag.match(/\bheight\s*=\s*["']([\d.]+)(?:px)?["']/i)
+  if (width && height) {
+    return {
+      width: Math.round(Number(width[1])),
+      height: Math.round(Number(height[1])),
+    }
+  }
+  const viewBox = tag.match(
+    /\bviewBox\s*=\s*["']\s*[-\d.]+[,\s]+[-\d.]+[,\s]+([-\d.]+)[,\s]+([-\d.]+)\s*["']/i,
+  )
+  if (viewBox) {
+    return {
+      width: Math.round(Number(viewBox[1])),
+      height: Math.round(Number(viewBox[2])),
+    }
+  }
+  return {}
+}
+
+export const fetchSymbolData = async (image: TileImage): Promise<TileImage> => {
+  if (image.data) return image
+  if (!image.url) return image
+  if (image.url.startsWith("data:")) {
+    return { ...image, data: image.url, data_url: undefined, url: undefined }
+  }
+  const response = await fetchWithRetry(image.url)
+  if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
+  const svg = await response.text()
+  const dimensions = parseSvgDimensions(svg)
+  return {
+    ...image,
+    data: svgToDataUri(svg),
+    data_url: undefined,
+    url: undefined,
+    width: dimensions.width ?? image.width,
+    height: dimensions.height ?? image.height,
+  }
+}
+
 export const searchSymbols = async (
   text: string,
   options: SymbolSearchOptions = {},
@@ -65,24 +127,17 @@ export const searchSymbols = async (
     adult: String(adult),
   })
   const url = `${symbolSearchUrl}?${params.toString()}`
-  for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url)
-    if (response.status === 429 && attempt < maxRateLimitRetries) {
-      const retryAfter = response.headers?.get("Retry-After")
-      await wait(Math.min(parseRetryAfter(retryAfter), maxRetryDelayMs))
-      continue
+  const response = await fetchWithRetry(url)
+  if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
+  const data = (await response.json()) as SymbolSearchResponse
+  return (data.results ?? []).map((item) => {
+    const url = toAbsoluteUrl(item.svgUrl)
+    return {
+      id: nanoid(),
+      content_type: "image/svg+xml",
+      data_url: url,
+      path: item.path.split("/").at(-1) ?? "",
+      url,
     }
-    if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
-    const data = (await response.json()) as SymbolSearchResponse
-    return (data.results ?? []).map((item) => {
-      const url = toAbsoluteUrl(item.svgUrl)
-      return {
-        id: nanoid(),
-        content_type: "image/svg+xml",
-        data_url: url,
-        path: item.path.split("/").at(-1) ?? "",
-        url,
-      }
-    })
-  }
+  })
 }

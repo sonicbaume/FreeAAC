@@ -136,9 +136,15 @@ export default function Page({
       if (!editMode && button.visibility && button.visibility === "Disabled") {
         return
       } else if (editMode) {
+        const imageId = button.parameters?.image_id
         setEditTile({
           button,
-          image: page.images?.find((i) => i.url === button.image),
+          image: page.images?.find(
+            (i) =>
+              (imageId && i.id === imageId) ||
+              i.url === button.image ||
+              i.data === button.image,
+          ),
           index,
         })
         setSymbolSearchText(button.label)
@@ -210,7 +216,7 @@ export default function Page({
     if (tile.button && tile.image) {
       tile.button = {
         ...tile.button,
-        image: tile.image.url ?? tile.image.data,
+        image: tile.image.data ?? tile.image.url ?? tile.image.data_url,
         parameters: { ...tile.button.parameters, image_id: tile.image.id },
       }
     }

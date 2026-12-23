@@ -19,7 +19,8 @@ import {
   useSymbolGender,
   useSymbolStyle,
 } from "../stores/prefs"
-import { searchSymbols } from "../utils/symbols"
+import { handleError } from "../utils/error"
+import { fetchSymbolData, searchSymbols } from "../utils/symbols"
 import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "../utils/theme"
 import { TileImage } from "../utils/types"
 import { Button, Text } from "./Styled"
@@ -82,22 +83,6 @@ export const SymbolSearchBar = ({
   )
 }
 
-const withDimensions = async (image: TileImage): Promise<TileImage> => {
-  if (image.width && image.height) return image
-  const source = image.url ?? image.data
-  if (!source) return image
-  try {
-    const loaded = await Image.loadAsync(source)
-    return {
-      ...image,
-      width: Math.round(loaded.width * loaded.scale),
-      height: Math.round(loaded.height * loaded.scale),
-    }
-  } catch {
-    return image
-  }
-}
-
 export default function SymbolPicker({
   onSelect,
   symbol,
@@ -139,7 +124,7 @@ export default function SymbolPicker({
   const bottomInset = isIPad ? 0 : insets.bottom
   const symbols =
     data && symbol ?
-      [symbol, ...data.filter((image) => image.url !== symbol.url)]
+      [symbol, ...data.filter((image) => image.id !== symbol.id)]
     : data ? data
     : symbol ? [symbol]
     : []
@@ -159,9 +144,15 @@ export default function SymbolPicker({
           {symbols.map((s, index) => (
             <Pressable
               key={index}
-              onPress={async () => onSelect(await withDimensions(s))}
+              onPress={async () => {
+                try {
+                  onSelect(await fetchSymbolData(s))
+                } catch (e) {
+                  handleError(e)
+                }
+              }}
               style={
-                symbol && s.url === symbol.url ?
+                symbol && s.id === symbol.id ?
                   { ...styles.selectedSymbol, outlineColor: theme.onSurface }
                 : undefined
               }

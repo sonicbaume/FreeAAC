@@ -1,4 +1,4 @@
-import { searchSymbols } from "../symbols"
+import { fetchSymbolData, searchSymbols } from "../symbols"
 
 const originalFetch = global.fetch
 
@@ -81,6 +81,48 @@ describe("searchSymbols", () => {
     expect(url.searchParams.get("style")).toBe("library_alien")
     expect(url.searchParams.get("gender")).toBe("female")
     expect(url.searchParams.get("adult")).toBe("true")
+  })
+
+  it("stores fetched SVG symbols as embedded data", async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><rect width="64" height="48"/></svg>'
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => svg,
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const image = await fetchSymbolData({
+      id: "symbol-1",
+      content_type: "image/svg+xml",
+      data_url: "https://example.com/symbol.svg",
+      path: "symbol.svg",
+      url: "https://example.com/symbol.svg",
+    })
+
+    expect(fetchMock).toHaveBeenCalledWith("https://example.com/symbol.svg")
+    expect(image.data).toBe(
+      `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+    )
+    expect(image.url).toBeUndefined()
+    expect(image.data_url).toBeUndefined()
+    expect(image.width).toBe(64)
+    expect(image.height).toBe(48)
+  })
+
+  it("throws when fetching symbol data fails", async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: false,
+      status: 500,
+    })) as unknown as typeof fetch
+
+    await expect(
+      fetchSymbolData({
+        id: "symbol-1",
+        url: "https://example.com/symbol.svg",
+      }),
+    ).rejects.toThrow("Failed to fetch symbols")
   })
 
   it("retries after Retry-After when rate limited", async () => {
