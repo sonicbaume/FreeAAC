@@ -1,9 +1,16 @@
 import { nanoid } from "nanoid/non-secure"
+import type { SymbolGender, SymbolStyle } from "../stores/prefs"
 import i18n from "./i18n"
 import { TileImage } from "./types"
 
 const symbolApiOrigin = "https://symbols.sensoryapphouse.com"
 const symbolSearchUrl = `${symbolApiOrigin}/api/v1/search`
+
+export type SymbolSearchOptions = {
+  style?: SymbolStyle
+  gender?: SymbolGender
+  adult?: boolean
+}
 const defaultRetryDelayMs = 1000
 const maxRetryDelayMs = 10_000
 const maxRateLimitRetries = 2
@@ -43,12 +50,19 @@ const parseRetryAfter = (header: string | null | undefined) => {
   return defaultRetryDelayMs
 }
 
-export const searchSymbols = async (text: string): Promise<TileImage[]> => {
+export const searchSymbols = async (
+  text: string,
+  options: SymbolSearchOptions = {},
+): Promise<TileImage[]> => {
   if (!text) return []
+  const { style = "all", gender = "all", adult = false } = options
   const params = new URLSearchParams({
     q: text,
     lang: i18n.language?.split(/[-_]/)[0] ?? "en",
     limit: "50",
+    style,
+    gender,
+    adult: String(adult),
   })
   const url = `${symbolSearchUrl}?${params.toString()}`
   for (let attempt = 0; ; attempt++) {

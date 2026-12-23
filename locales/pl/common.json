@@ -294,6 +294,21 @@
       "above": "Powyżej",
       "bottom": "Dół",
       "top": "Góra"
+    },
+    "symbols": "Symbole",
+    "symbolSearch": {
+      "style": {
+        "title": "Styl symboli",
+        "description": "Domyślny filtr stylu wyszukiwania symboli"
+      },
+      "gender": {
+        "title": "Płeć",
+        "description": "Domyślny filtr płci w wyszukiwaniu symboli"
+      },
+      "adult": {
+        "title": "18+ / anatomia",
+        "description": "Uwzględnij symbole 18+ i anatomiczne w wynikach wyszukiwania"
+      }
     }
   },
   "options": {
@@ -339,6 +354,55 @@
       "off": "Wyłączone",
       "hold": "Przytrzymaj przez {{seconds}} sekund",
       "tap": "Naciśnij {{count}} razy"
+    },
+    "symbolStyle": {
+      "all": "Wszystkie style",
+      "fluent": "Fluent",
+      "stick": "Fleximbols",
+      "animation": "Animacja",
+      "anime_png": "Anime PNG",
+      "dyvogra": "Dyvogra",
+      "generic": "Ogólny",
+      "picom_cartoon": "Kreskówka",
+      "picom_classic": "Klasyczny",
+      "picom_cute": "Uroczy",
+      "picom_realistic": "Realistyczny",
+      "plain": "Zwykły",
+      "pop_art": "Pop art",
+      "screenprint": "Sitodruk",
+      "simple": "Prosty",
+      "library_alien": "Obcy",
+      "library_anime": "Anime",
+      "library_basic_1": "Podstawowy 1",
+      "library_doll": "Lalka",
+      "library_kawaii": "Kawaii",
+      "library_monkey": "Małpa",
+      "library_monster": "Potwór",
+      "library_robot": "Robot",
+      "library_soccer": "Piłka nożna",
+      "library_teddy_bear": "Miś",
+      "library_wizard": "Czarodziej",
+      "library_wood": "Drewno",
+      "library_basic_svg": "Podstawowy SVG",
+      "picom_sommi": "Sommi",
+      "picom_sommi_clothed": "Sommi ubrany",
+      "picom_3d_cartoon": "Kreskówka 3D",
+      "picom_basic_2": "Podstawowy 2",
+      "picom_basic_3": "Podstawowy 3",
+      "picom_clay": "Glina",
+      "lv_high_contrast": "Wysoki kontrast",
+      "lv_cvi_paper": "Papier CVI",
+      "lv_cvi_screen": "Ekran CVI",
+      "tactile_swell": "Papier pęczniejący",
+      "tactile_index": "Indeks tłoczony",
+      "tactile_viewplus": "ViewPlus zmienna wysokość",
+      "tactile_monarch": "Monarch",
+      "tactile_dotpad": "Dot Pad"
+    },
+    "symbolGender": {
+      "all": "Wszystkie",
+      "male": "Męski",
+      "female": "Żeński"
     }
   },
   "cloneVoice": {

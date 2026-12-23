@@ -49,6 +49,9 @@ describe("searchSymbols", () => {
     expect(url.searchParams.get("q")).toBe("dog")
     expect(url.searchParams.get("lang")).toBe("en")
     expect(url.searchParams.get("limit")).toBe("50")
+    expect(url.searchParams.get("style")).toBe("all")
+    expect(url.searchParams.get("gender")).toBe("all")
+    expect(url.searchParams.get("adult")).toBe("false")
     expect(results).toHaveLength(1)
     expect(results[0]).toMatchObject({
       content_type: "image/svg+xml",
@@ -58,6 +61,26 @@ describe("searchSymbols", () => {
       url: "https://symbols.sensoryapphouse.com/api/v1/svg/fluent/03%20Diversity%20and%20Inclusion%2FDisability%2Fguide-dog.svg",
     })
     expect(results[0].id).toBeTruthy()
+  })
+
+  it("passes style, gender, and adult filters", async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ results: [] }),
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await searchSymbols("dog", {
+      style: "library_alien",
+      gender: "female",
+      adult: true,
+    })
+
+    const url = new URL((fetchMock.mock.calls[0] as unknown[])[0] as string)
+    expect(url.searchParams.get("style")).toBe("library_alien")
+    expect(url.searchParams.get("gender")).toBe("female")
+    expect(url.searchParams.get("adult")).toBe("true")
   })
 
   it("retries after Retry-After when rate limited", async () => {

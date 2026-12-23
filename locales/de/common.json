@@ -294,6 +294,21 @@
       "above": "Oben",
       "bottom": "Unten",
       "top": "Oben"
+    },
+    "symbols": "Symbole",
+    "symbolSearch": {
+      "style": {
+        "title": "Symbolstil",
+        "description": "Standard-Stilfilter für die Symbolsuche"
+      },
+      "gender": {
+        "title": "Geschlecht",
+        "description": "Standard-Geschlechtsfilter für die Symbolsuche"
+      },
+      "adult": {
+        "title": "18+ / Anatomie",
+        "description": "18+- und Anatomie-Symbole in die Suchergebnisse einbeziehen"
+      }
     }
   },
   "options": {
@@ -339,6 +354,55 @@
       "off": "Aus",
       "hold": "{{seconds}} Sekunden gedrückt halten",
       "tap": "{{count}} Mal tippen"
+    },
+    "symbolStyle": {
+      "all": "Alle Stile",
+      "fluent": "Fluent",
+      "stick": "Fleximbols",
+      "animation": "Animation",
+      "anime_png": "Anime PNG",
+      "dyvogra": "Dyvogra",
+      "generic": "Generisch",
+      "picom_cartoon": "Cartoon",
+      "picom_classic": "Klassisch",
+      "picom_cute": "Niedlich",
+      "picom_realistic": "Realistisch",
+      "plain": "Schlicht",
+      "pop_art": "Pop Art",
+      "screenprint": "Siebdruck",
+      "simple": "Einfach",
+      "library_alien": "Außerirdischer",
+      "library_anime": "Anime",
+      "library_basic_1": "Basis 1",
+      "library_doll": "Puppe",
+      "library_kawaii": "Kawaii",
+      "library_monkey": "Affe",
+      "library_monster": "Monster",
+      "library_robot": "Roboter",
+      "library_soccer": "Fußball",
+      "library_teddy_bear": "Teddybär",
+      "library_wizard": "Zauberer",
+      "library_wood": "Holz",
+      "library_basic_svg": "Basis-SVG",
+      "picom_sommi": "Sommi",
+      "picom_sommi_clothed": "Sommi bekleidet",
+      "picom_3d_cartoon": "3D-Cartoon",
+      "picom_basic_2": "Basis 2",
+      "picom_basic_3": "Basis 3",
+      "picom_clay": "Ton",
+      "lv_high_contrast": "Hoher Kontrast",
+      "lv_cvi_paper": "CVI-Papier",
+      "lv_cvi_screen": "CVI-Bildschirm",
+      "tactile_swell": "Schwellpapier",
+      "tactile_index": "Index geprägt",
+      "tactile_viewplus": "ViewPlus variable Höhe",
+      "tactile_monarch": "Monarch",
+      "tactile_dotpad": "Dot Pad"
+    },
+    "symbolGender": {
+      "all": "Alle",
+      "male": "Männlich",
+      "female": "Weiblich"
     }
   },
   "cloneVoice": {

@@ -14,6 +14,11 @@ import {
 import { useTranslation } from "react-i18next"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
+import {
+  useSymbolAdult,
+  useSymbolGender,
+  useSymbolStyle,
+} from "../stores/prefs"
 import { searchSymbols } from "../utils/symbols"
 import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "../utils/theme"
 import { TileImage } from "../utils/types"
@@ -104,14 +109,29 @@ export default function SymbolPicker({
   const theme = useTheme()
   const { t, i18n } = useTranslation()
   const searchText = useSymbolSearchText()
+  const symbolStyle = useSymbolStyle()
+  const symbolGender = useSymbolGender()
+  const symbolAdult = useSymbolAdult()
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText)
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedSearchText(searchText), 300)
     return () => clearTimeout(timeout)
   }, [searchText])
   const { isPending, error, data } = useQuery({
-    queryKey: ["symbols", debouncedSearchText, i18n.language],
-    queryFn: () => searchSymbols(debouncedSearchText),
+    queryKey: [
+      "symbols",
+      debouncedSearchText,
+      i18n.language,
+      symbolStyle,
+      symbolGender,
+      symbolAdult,
+    ],
+    queryFn: () =>
+      searchSymbols(debouncedSearchText, {
+        style: symbolStyle,
+        gender: symbolGender,
+        adult: symbolAdult,
+      }),
     staleTime: 5 * 60 * 1000,
     retry: false,
   })
