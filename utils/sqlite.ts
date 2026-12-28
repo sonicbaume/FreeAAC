@@ -1,3 +1,4 @@
+import * as SQLite from "expo-sqlite"
 import type {
   SqliteAdapter,
   SqliteAdapterOpenOptions,
@@ -5,12 +6,6 @@ import type {
   SqliteOpenResult,
   SqliteStatementAdapter,
 } from "@willwade/aac-processors/browser"
-import type {
-  SQLiteBindParams,
-  SQLiteBindValue,
-  SQLiteDatabase,
-  SQLiteStatement,
-} from "expo-sqlite"
 
 type SqliteInput = Parameters<SqliteAdapter["open"]>[0]
 
@@ -29,7 +24,7 @@ const toBytes = async (
   return new Uint8Array(input)
 }
 
-const normalizeParam = (value: unknown): SQLiteBindValue => {
+const normalizeParam = (value: unknown): SQLite.SQLiteBindValue => {
   if (value === undefined || value === null) return null
   if (typeof value === "boolean") return value ? 1 : 0
   if (typeof value === "bigint") return Number(value)
@@ -39,11 +34,13 @@ const normalizeParam = (value: unknown): SQLiteBindValue => {
   return String(value)
 }
 
-const normalizeParams = (params: unknown[]): SQLiteBindParams =>
+const normalizeParams = (params: unknown[]): SQLite.SQLiteBindParams =>
   params.map(normalizeParam)
 
-const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
-  const statements = new Set<SQLiteStatement>()
+const createDatabaseAdapter = (
+  db: SQLite.SQLiteDatabase,
+): SqliteDatabaseAdapter => {
+  const statements = new Set<SQLite.SQLiteStatement>()
 
   return {
     async prepare(sql: string): Promise<SqliteStatementAdapter> {
@@ -91,7 +88,6 @@ export const sqliteAdapter: SqliteAdapter = {
     options: SqliteAdapterOpenOptions = {},
   ): Promise<SqliteOpenResult> {
     const bytes = await toBytes(input, options)
-    const SQLite = await import("expo-sqlite")
     const db = await SQLite.deserializeDatabaseAsync(bytes)
     return { db: createDatabaseAdapter(db) }
   },
