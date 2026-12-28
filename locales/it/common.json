@@ -419,7 +419,7 @@
       },
       "voices": {
         "title": "Trova la tua voce",
-        "body": "Scegli tra le voci integrate del tuo dispositivo, una selezione delle ultime voci neurali, oppure clona la tua voce. Dati vocali e sintesi restano sul tuo dispositivo."
+        "body": "Scegli tra le voci integrate del tuo dispositivo, una selezione delle ultime voci neurali, oppure clona la tua voce. Tutto viene elaborato e archiviato localmente sul tuo dispositivo."
       },
       "customise": {
         "title": "Personalizzalo",

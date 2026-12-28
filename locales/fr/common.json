@@ -419,7 +419,7 @@
       },
       "voices": {
         "title": "Trouvez votre voix",
-        "body": "Choisissez parmi les voix intégrées de votre appareil, une sélection des dernières voix neuronales, ou clonez votre propre voix. La parole et les données vocales restent sur votre appareil."
+        "body": "Choisissez parmi les voix intégrées de votre appareil, une sélection des dernières voix neuronales, ou clonez votre propre voix. Tout est traité et stocké localement sur votre appareil."
       },
       "customise": {
         "title": "Personnalisez l'application",

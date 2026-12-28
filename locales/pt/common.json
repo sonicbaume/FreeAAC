@@ -419,7 +419,7 @@
       },
       "voices": {
         "title": "Encontre a sua voz",
-        "body": "Escolha entre as vozes integradas do seu dispositivo, uma seleção das vozes neuronais mais recentes ou clone a sua própria voz. A fala e os dados de voz ficam no seu dispositivo."
+        "body": "Escolha entre as vozes integradas do seu dispositivo, uma seleção das vozes neuronais mais recentes ou clone a sua própria voz. Tudo é processado e armazenado localmente no seu dispositivo."
       },
       "customise": {
         "title": "Personalize ao seu gosto",

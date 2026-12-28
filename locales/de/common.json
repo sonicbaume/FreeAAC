@@ -419,7 +419,7 @@
       },
       "voices": {
         "title": "Finde deine Stimme",
-        "body": "Wähle aus den integrierten Stimmen deines Geräts, einer Auswahl der neuesten neuronalen Stimmen oder kreiere deine eigene Stimme. Deine Sprach- und Stimmdaten bleiben auf deinem Gerät."
+        "body": "Wähle aus den integrierten Stimmen deines Geräts, einer Auswahl der neuesten neuronalen Stimmen oder kreiere deine eigene Stimme. Alles wird lokal auf deinem Gerät verarbeitet und gespeichert."
       },
       "customise": {
         "title": "Mach es zu deinem",

@@ -105,6 +105,7 @@ export default function IntroTour() {
               color: theme.onSurfaceVariant,
               textAlign: "center",
               lineHeight: FONT_SIZE.md * 1.4,
+              paddingHorizontal: PADDING.md,
             }}
           >
             {t(`introTour.slides.${slide.key}.body`)}
@@ -183,6 +184,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: GAP.md,
+    paddingVertical: GAP.md,
   },
   dot: {
     width: 8,

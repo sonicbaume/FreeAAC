@@ -419,7 +419,7 @@
       },
       "voices": {
         "title": "Find your voice",
-        "body": "Choose from your device's built-in voices, a selection of the latest neural voices, or clone your own voice. Your speech and voice data stay on your device."
+        "body": "Choose from your device's built-in voices, a selection of the latest neural voices, or clone your own voice. Everything is processed and stored locally on your device."
       },
       "customise": {
         "title": "Make it your own",
