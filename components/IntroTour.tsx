@@ -1,17 +1,16 @@
+import { Image } from "expo-image"
 import {
   LayoutGrid,
   LifeBuoy,
   LucideIcon,
   SlidersHorizontal,
-  Sparkles,
   Volume2,
   X,
 } from "lucide-react-native"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Linking, Modal, Pressable, StyleSheet, View } from "react-native"
+import { Modal, Pressable, StyleSheet, View } from "react-native"
 import { useIsFirstTime, usePrefsActions } from "../stores/prefs"
-import { feedbackUrl } from "../utils/consts"
 import {
   FONT_SIZE,
   FONT_WEIGHT,
@@ -26,11 +25,13 @@ import { Button, Text } from "./Styled"
 
 type Slide = {
   key: string
-  Icon: LucideIcon
+  Icon?: LucideIcon
 }
 
+const appIcon = require("../assets/images/icon-64x64.png")
+
 const slides: Slide[] = [
-  { key: "welcome", Icon: Sparkles },
+  { key: "welcome" },
   { key: "boards", Icon: LayoutGrid },
   { key: "voices", Icon: Volume2 },
   { key: "customise", Icon: SlidersHorizontal },
@@ -55,11 +56,6 @@ export default function IntroTour() {
     setIndex(0)
   }
 
-  const openSupport = () => {
-    dismiss()
-    void Linking.openURL(feedbackUrl)
-  }
-
   return (
     <Modal
       visible={isFirstTime}
@@ -73,33 +69,26 @@ export default function IntroTour() {
           style={{ ...styles.dialog, backgroundColor: theme.surfaceContainer }}
         >
           <View style={styles.topRow}>
-            <Text
-              style={{
-                fontSize: FONT_SIZE.sm,
-                color: theme.onSurfaceVariant,
-              }}
-            >
-              {t("introTour.step", {
-                current: index + 1,
-                total: slides.length,
-              })}
-            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("introTour.dismiss")}
+              focusable={false}
+              tabIndex={-1}
               hitSlop={8}
               onPress={dismiss}
             >
               <X size={ICON_SIZE.lg} color={theme.onSurface} />
             </Pressable>
           </View>
-          <View
-            style={{
-              ...styles.iconContainer,
-              backgroundColor: theme.primaryContainer,
-            }}
-          >
-            <Icon size={ICON_SIZE.xxl} color={theme.onPrimaryContainer} />
+          <View style={styles.hero}>
+            {Icon ?
+              <Icon size={ICON_SIZE.xxl} color={theme.primary} />
+            : <Image
+                source={appIcon}
+                style={styles.appIcon}
+                contentFit="contain"
+              />
+            }
           </View>
           <Text
             style={{
@@ -133,16 +122,6 @@ export default function IntroTour() {
               />
             ))}
           </View>
-          {isLast && (
-            <Button
-              variant="outline"
-              onPress={openSupport}
-              style={{ width: "100%" }}
-            >
-              <LifeBuoy size={ICON_SIZE.md} color={theme.onSurface} />
-              <Text>{t("introTour.visitSupport")}</Text>
-            </Button>
-          )}
           <View style={styles.actions}>
             {index > 0 && (
               <Button
@@ -189,15 +168,15 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
   },
-  iconContainer: {
-    alignSelf: "center",
-    width: 72,
-    height: 72,
-    borderRadius: RADIUS.round,
+  hero: {
     alignItems: "center",
     justifyContent: "center",
+  },
+  appIcon: {
+    width: ICON_SIZE.xxl,
+    height: ICON_SIZE.xxl,
   },
   dots: {
     flexDirection: "row",

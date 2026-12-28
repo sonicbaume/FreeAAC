@@ -405,31 +405,29 @@
   },
   "introTour": {
     "dismiss": "Zamknij samouczek",
-    "step": "Krok {{current}} z {{total}}",
     "back": "Wstecz",
     "next": "Dalej",
     "getStarted": "Zaczynamy",
-    "visitSupport": "Pomoc i opinie",
     "slides": {
       "welcome": {
         "title": "Witamy w FreeAAC",
-        "body": "FreeAAC to darmowa aplikacja komunikacyjna o otwartym kodzie źródłowym, która działa offline na Androidzie, iOS i w przeglądarce. Nie wymaga konta ani subskrypcji."
+        "body": "FreeAAC to darmowa aplikacja komunikacyjna o otwartym kodzie źródłowym na Androida, iOS i web. Nie wymaga konta ani subskrypcji, a Twoje dane pozostają na Twoim urządzeniu."
       },
       "boards": {
         "title": "Tablice dopasowane do potrzeb",
         "body": "Zainstaluj gotowy szablon, zaimportuj tablice z innych aplikacji AAC lub utwórz własną. Stukaj kafelki, aby układać wiadomość, a następnie stuknij wiadomość, aby ją wypowiedzieć."
       },
       "voices": {
-        "title": "Naturalne głosy na Twoim urządzeniu",
-        "body": "Użyj wbudowanego głosu urządzenia lub pobierz głosy neuronowe na urządzenie. Na Androidzie i iOS możesz nawet sklonować własny głos. Mowa i dane głosowe pozostają na Twoim urządzeniu."
+        "title": "Znajdź swój głos",
+        "body": "Wybierz spośród wbudowanych głosów urządzenia, wyboru najnowszych głosów neuronowych lub sklonuj własny głos. Mowa i dane głosowe pozostają na Twoim urządzeniu."
       },
       "customise": {
         "title": "Dostosuj do siebie",
-        "body": "Otwórz Ustawienia, aby zmienić wygląd kafelków, kolory, odstępy siatki, reakcję na dotyk i język. Eksportuj tablice i preferencje, aby zrobić kopię zapasową lub przenieść je na inne urządzenie."
+        "body": "Dostosuj wygląd kafelków, kolory, odstępy siatki, reakcję na dotyk i język. Eksportuj tablice i preferencje, aby zrobić kopię zapasową lub przenieść je na inne urządzenie."
       },
       "help": {
         "title": "Pomoc i opinie",
-        "body": "Odwiedź stronę pomocy, aby przeczytać artykuły pomocy, zgłosić problem lub zaproponować funkcję. Możesz też w każdej chwili stuknąć przycisk Opinie, aby podzielić się pomysłem."
+        "body": "W każdej chwili stuknij przycisk Opinie w rogu, aby zaproponować funkcję lub zgłosić błąd. Strona pomocy zawiera również artykuły, które pomogą Ci zacząć."
       }
     }
   }

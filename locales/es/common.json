@@ -405,31 +405,29 @@
   },
   "introTour": {
     "dismiss": "Cerrar recorrido",
-    "step": "Paso {{current}} de {{total}}",
     "back": "Atrás",
     "next": "Siguiente",
     "getStarted": "Empezar",
-    "visitSupport": "Ayuda y comentarios",
     "slides": {
       "welcome": {
         "title": "Te damos la bienvenida a FreeAAC",
-        "body": "FreeAAC es una app de comunicación gratuita y de código abierto que funciona sin conexión en Android, iOS y la web. No necesitas cuenta ni suscripción."
+        "body": "FreeAAC es una app de comunicación gratuita y de código abierto para Android, iOS y la web. No necesitas cuenta ni suscripción y tus datos permanecen en tu dispositivo."
       },
       "boards": {
         "title": "Tableros adaptados a tus necesidades",
         "body": "Instala una plantilla lista para usar, importa tableros de otras apps AAC o crea el tuyo. Toca los botones para construir un mensaje y luego toca el mensaje para escucharlo."
       },
       "voices": {
-        "title": "Voces naturales en tu dispositivo",
-        "body": "Usa la voz integrada de tu dispositivo o descarga voces neuronales en el dispositivo. En Android e iOS también puedes clonar tu propia voz. El habla y los datos de voz permanecen en tu dispositivo."
+        "title": "Encuentra tu voz",
+        "body": "Elige entre las voces integradas de tu dispositivo, una selección de las voces neuronales más recientes o clona tu propia voz. El habla y los datos de voz permanecen en tu dispositivo."
       },
       "customise": {
         "title": "Hazlo tuyo",
-        "body": "Abre Ajustes para cambiar la apariencia de los botones, los colores, el espacio de la cuadrícula, el comportamiento al tocar y el idioma. Exporta tableros y preferencias para hacer copias o pasarlos a otro dispositivo."
+        "body": "Personaliza la apariencia de los botones, los colores, el espacio de la cuadrícula, el comportamiento al tocar y el idioma. Exporta tableros y preferencias para hacer copias o pasarlos a otro dispositivo."
       },
       "help": {
         "title": "Ayuda y comentarios",
-        "body": "Visita el sitio de soporte para ver artículos de ayuda, informar de un problema o pedir una función. También puedes tocar el botón Comentarios cuando quieras compartir una idea."
+        "body": "En cualquier momento, toca el botón Comentarios en la esquina para sugerir una función o informar de un error. El sitio de soporte también contiene artículos de ayuda para empezar."
       }
     }
   }

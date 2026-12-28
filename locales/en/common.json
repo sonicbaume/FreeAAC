@@ -405,31 +405,29 @@
   },
   "introTour": {
     "dismiss": "Dismiss tour",
-    "step": "Step {{current}} of {{total}}",
     "back": "Back",
     "next": "Next",
     "getStarted": "Get started",
-    "visitSupport": "Help & feedback",
     "slides": {
       "welcome": {
         "title": "Welcome to FreeAAC",
-        "body": "FreeAAC is a free, open-source communication app that works offline on Android, iOS, and the web. No account or subscription is needed."
+        "body": "FreeAAC is a free and open-source communication app for Android, iOS, and web. No account or subscription is needed and your data stays on your device."
       },
       "boards": {
         "title": "Boards that fit your needs",
         "body": "Install a ready-made template board, import boards from other AAC apps, or create your own. Tap tiles to build a message, then tap the message to speak it."
       },
       "voices": {
-        "title": "Natural voices, on your device",
-        "body": "Use your device's built-in voice or download on-device neural voices. On Android and iOS, you can even clone your own voice. Your speech and voice data stay on your device."
+        "title": "Find your voice",
+        "body": "Choose from your device's built-in voices, a selection of the latest neural voices, or clone your own voice. Your speech and voice data stay on your device."
       },
       "customise": {
         "title": "Make it your own",
-        "body": "Open Settings to adjust button appearance, colours, grid spacing, touch behaviour, and language. Export boards and preferences to back them up or move them to another device."
+        "body": "Customise your button appearance, colours, grid spacing, touch behaviour, and language. Export boards and preferences to back them up or move them to another device."
       },
       "help": {
         "title": "Help and feedback",
-        "body": "Visit the support site for help articles, to report a problem, or to request a feature. You can also tap the Feedback button whenever you want to share an idea."
+        "body": "At any point, tap the Feedback button in the corner to suggest a feature or report a bug. The support site also contains help articles to get you up and running."
       }
     }
   }

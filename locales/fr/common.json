@@ -405,31 +405,29 @@
   },
   "introTour": {
     "dismiss": "Fermer la visite",
-    "step": "Étape {{current}} sur {{total}}",
     "back": "Retour",
     "next": "Suivant",
     "getStarted": "Commencer",
-    "visitSupport": "Aide et commentaires",
     "slides": {
       "welcome": {
         "title": "Bienvenue dans FreeAAC",
-        "body": "FreeAAC est une application de communication gratuite et open source qui fonctionne hors ligne sur Android, iOS et le web. Aucun compte ni abonnement n'est nécessaire."
+        "body": "FreeAAC est une application de communication gratuite et open source pour Android, iOS et le web. Aucun compte ni abonnement n'est nécessaire et vos données restent sur votre appareil."
       },
       "boards": {
         "title": "Des tableaux adaptés à vos besoins",
         "body": "Installez un modèle prêt à l'emploi, importez des tableaux d'autres applications AAC ou créez le vôtre. Appuyez sur les boutons pour composer un message, puis appuyez sur le message pour le lire à voix haute."
       },
       "voices": {
-        "title": "Des voix naturelles sur votre appareil",
-        "body": "Utilisez la voix intégrée de votre appareil ou téléchargez des voix neuronales sur l'appareil. Sur Android et iOS, vous pouvez même cloner votre propre voix. La parole et les données vocales restent sur votre appareil."
+        "title": "Trouvez votre voix",
+        "body": "Choisissez parmi les voix intégrées de votre appareil, une sélection des dernières voix neuronales, ou clonez votre propre voix. La parole et les données vocales restent sur votre appareil."
       },
       "customise": {
         "title": "Personnalisez l'application",
-        "body": "Ouvrez les Paramètres pour ajuster l'apparence des boutons, les couleurs, l'espacement de la grille, le comportement tactile et la langue. Exportez les tableaux et les préférences pour les sauvegarder ou les déplacer vers un autre appareil."
+        "body": "Personnalisez l'apparence des boutons, les couleurs, l'espacement de la grille, le comportement tactile et la langue. Exportez les tableaux et les préférences pour les sauvegarder ou les déplacer vers un autre appareil."
       },
       "help": {
         "title": "Aide et commentaires",
-        "body": "Visitez le site d'assistance pour consulter les articles d'aide, signaler un problème ou proposer une fonctionnalité. Vous pouvez aussi appuyer sur le bouton Commentaires à tout moment pour partager une idée."
+        "body": "À tout moment, appuyez sur le bouton Commentaires dans le coin pour suggérer une fonctionnalité ou signaler un bug. Le site d'assistance contient aussi des articles d'aide pour vous aider à démarrer."
       }
     }
   }

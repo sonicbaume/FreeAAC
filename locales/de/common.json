@@ -405,31 +405,29 @@
   },
   "introTour": {
     "dismiss": "Tour schließen",
-    "step": "Schritt {{current}} von {{total}}",
     "back": "Zurück",
     "next": "Weiter",
     "getStarted": "Loslegen",
-    "visitSupport": "Hilfe und Feedback",
     "slides": {
       "welcome": {
         "title": "Willkommen bei FreeAAC",
-        "body": "FreeAAC ist eine kostenlose Open-Source-Kommunikations-App, die offline auf Android, iOS und im Web funktioniert. Es sind kein Konto und kein Abonnement erforderlich."
+        "body": "FreeAAC ist eine kostenlose Open-Source-Kommunikations-App für Android, iOS und das Web. Es sind kein Konto und kein Abonnement erforderlich und deine Daten bleiben auf deinem Gerät."
       },
       "boards": {
         "title": "Boards, die zu deinen Bedürfnissen passen",
         "body": "Installiere eine vorhandene Vorlage, importiere Boards aus anderen AAC-Apps oder erstelle dein eigenes. Tippe auf Kacheln, um eine Nachricht zu erstellen, und tippe dann auf die Nachricht, um sie zu sprechen."
       },
       "voices": {
-        "title": "Natürliche Stimmen auf deinem Gerät",
-        "body": "Nutze die integrierte Stimme deines Geräts oder lade neuronale Stimmen auf dein Gerät herunter. Auf Android und iOS kannst du sogar deine eigene Stimme klonen. Sprache und Stimmdaten bleiben auf deinem Gerät."
+        "title": "Finde deine Stimme",
+        "body": "Wähle aus den integrierten Stimmen deines Geräts, einer Auswahl der neuesten neuronalen Stimmen oder kreiere deine eigene Stimme. Deine Sprach- und Stimmdaten bleiben auf deinem Gerät."
       },
       "customise": {
         "title": "Mach es zu deinem",
-        "body": "Öffne die Einstellungen, um die Darstellung der Kacheln, Farben, Rasterabstand, Tippverhalten und Sprache anzupassen. Exportiere Boards und Einstellungen, um sie zu sichern oder auf ein anderes Gerät zu übertragen."
+        "body": "Passe das Erscheinungsbild deiner Kacheln, Farben, Rasterabstand, Tippverhalten und Sprache an. Exportiere Boards und Einstellungen, um sie zu sichern oder auf ein anderes Gerät zu übertragen."
       },
       "help": {
         "title": "Hilfe und Feedback",
-        "body": "Auf der Support-Website findest du Hilfeartikel und kannst Probleme melden oder Funktionen vorschlagen. Tippe jederzeit auf die Feedback-Schaltfläche, um eine Idee zu teilen."
+        "body": "Tippe jederzeit auf die Feedback-Schaltfläche in der Ecke, um eine Funktion vorzuschlagen oder einen Fehler zu melden. Auf der Support-Website findest du außerdem Hilfeartikel, die dir den Einstieg erleichtern."
       }
     }
   }
