@@ -5,7 +5,6 @@ import {
   AACTree,
   getProcessor,
   ObfProcessor,
-  SnapProcessor,
 } from "@willwade/aac-processors/browser"
 import { OblUtil } from "@willwade/aac-processors/metrics"
 import * as DocumentPicker from "expo-document-picker"
@@ -345,30 +344,11 @@ export const loadBoard = async (
   ext = "obf",
 ): Promise<BoardTree> => {
   const extension = ext.toLowerCase().replace(/^\./, "")
-  if (extension === "sub.zip") {
-    const zipBytes =
-      typeof input === "string" ?
-        await fileAdapter.readBinaryFromInput(input)
-      : input
-    const JSZip = (await import("jszip")).default
-    const zip = await JSZip.loadAsync(zipBytes)
-    const spsName = Object.keys(zip.files).find(
-      (name) => !zip.files[name].dir && name.toLowerCase().endsWith(".sps"),
-    )
-    if (!spsName) throw new Error("No .sps file found in .sub.zip archive")
-    return await loadBoard(await zip.files[spsName].async("uint8array"), "sps")
-  }
-  let tree: AACTree
-  if (extension === "spb" || extension === "sps") {
-    const processor = new SnapProcessor(null, { fileAdapter, sqliteAdapter })
-    tree = await processor.loadIntoTree(input)
-  } else {
-    const processor = getProcessor(`.${extension}`, {
-      fileAdapter,
-      sqliteAdapter,
-    })
-    tree = await processor.loadIntoTree(input)
-  }
+  const processor = getProcessor(`.${extension}`, {
+    fileAdapter,
+    sqliteAdapter,
+  })
+  const tree = await processor.loadIntoTree(input)
   const boardTree = tree as unknown as BoardTree
   ensureValidBoardRoot(boardTree)
   preloadTreeImages(tree)

@@ -8112,7 +8112,6 @@ __metadata:
     jest: "npm:^29.7.0"
     jest-expo: "npm:~57.0.3"
     jiti: "npm:^2.6.1"
-    jszip: "npm:^3.10.1"
     lucide-react-native: "npm:^0.577.0"
     nanoid: "npm:^5.1.6"
     prettier: "npm:3.8.1"
