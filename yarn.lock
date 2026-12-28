@@ -4145,15 +4145,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/xml2js@npm:^0.4.14":
-  version: 0.4.14
-  resolution: "@types/xml2js@npm:0.4.14"
-  dependencies:
-    "@types/node": "npm:*"
-  checksum: 10c0/06776e7f7aec55a698795e60425417caa7d7db3ff680a7b4ccaae1567c5fec28ff49b9975e9a0d74ff4acb8f4a43730501bbe64f9f761d784c6476ba4db12e13
-  languageName: node
-  linkType: hard
-
 "@types/yargs-parser@npm:*":
   version: 21.0.3
   resolution: "@types/yargs-parser@npm:21.0.3"
@@ -4470,11 +4461,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@willwade/aac-processors@npm:0.4.0":
-  version: 0.4.0
-  resolution: "@willwade/aac-processors@npm:0.4.0"
+"@willwade/aac-processors@portal:../AACProcessors-nodejs::locator=freeaac%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@willwade/aac-processors@portal:../AACProcessors-nodejs::locator=freeaac%40workspace%3A."
   dependencies:
-    "@types/xml2js": "npm:^0.4.14"
     adm-zip: "npm:^0.5.16"
     axios: "npm:^1.11.0"
     better-sqlite3: "npm:^12.5.0"
@@ -4484,35 +4474,11 @@ __metadata:
     jszip: "npm:^3.10.1"
     plist: "npm:^3.1.0"
     sql.js: "npm:^1.14.1"
-    xml2js: "npm:^0.6.2"
     yauzl: "npm:^3.2.0"
   bin:
-    aac-processors: dist/cli/index.js
-  checksum: 10c0/987fc3cc51039ba753e385eb96e4eb06d16452e279929176eaa2f7c8b4786d0e76567010f1581531a1be0b2f275bb4f14cb2632112b10ccaef41acbe79390b3d
+    aac-processors: ./dist/cli/index.js
   languageName: node
-  linkType: hard
-
-"@willwade/aac-processors@patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch":
-  version: 0.4.0
-  resolution: "@willwade/aac-processors@patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch::version=0.4.0&hash=2a60a0"
-  dependencies:
-    "@types/xml2js": "npm:^0.4.14"
-    adm-zip: "npm:^0.5.16"
-    axios: "npm:^1.11.0"
-    better-sqlite3: "npm:^12.5.0"
-    commander: "npm:^14.0.3"
-    exceljs: "npm:^4.4.0"
-    fast-xml-parser: "npm:^5.2.0"
-    jszip: "npm:^3.10.1"
-    plist: "npm:^3.1.0"
-    sql.js: "npm:^1.14.1"
-    xml2js: "npm:^0.6.2"
-    yauzl: "npm:^3.2.0"
-  bin:
-    aac-processors: dist/cli/index.js
-  checksum: 10c0/100fbc64e614dade25f4e460358233cbe9bff1e6e4b921bc6ea7e0f6b9c26c528d61f8ee5ae048650619d8dbdfee7d4e64a12c3da90a900942517be0e8cdaa1a
-  languageName: node
-  linkType: hard
+  linkType: soft
 
 "@xmldom/xmldom@npm:^0.8.8":
   version: 0.8.15
@@ -5030,6 +4996,13 @@ __metadata:
   dependencies:
     possible-typed-array-names: "npm:^1.0.0"
   checksum: 10c0/d07226ef4f87daa01bd0fe80f8f310982e345f372926da2e5296aecc25c41cab440916bbaa4c5e1034b453af3392f67df5961124e4b586df1e99793a1374bdb2
+  languageName: node
+  linkType: hard
+
+"await-lock@npm:^2.2.2":
+  version: 2.2.2
+  resolution: "await-lock@npm:2.2.2"
+  checksum: 10c0/bedf00dad44c6325a655bf3bd523ab9e1ce41023da6a8c379990c76ac1d942ac7e5301627ab84ba37917ab5247506ba429b7f6e4bf77074093f255571b9ad5ee
   languageName: node
   linkType: hard
 
@@ -7665,6 +7638,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-sqlite@npm:~57.0.7":
+  version: 57.0.7
+  resolution: "expo-sqlite@npm:57.0.7"
+  dependencies:
+    await-lock: "npm:^2.2.2"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/0237a7448eef55611d624d8f901dd6d3cfa7dd4857b4a2c22f150bf957a00acfe1279f5f8d07c5e2bcf756c901bc9545ecc45c008620130757f645e98714dd10
+  languageName: node
+  linkType: hard
+
 "expo-status-bar@npm:~57.0.1":
   version: 57.0.1
   resolution: "expo-status-bar@npm:57.0.1"
@@ -8089,7 +8075,7 @@ __metadata:
     "@types/jest": "npm:^29.5.14"
     "@types/node": "npm:^26.6.5"
     "@types/react": "npm:~19.2.10"
-    "@willwade/aac-processors": "patch:@willwade/aac-processors@npm%3A0.4.0#~/.yarn/patches/@willwade-aac-processors-npm-0.4.0-a0164ec445.patch"
+    "@willwade/aac-processors": "portal:../AACProcessors-nodejs"
     eslint: "npm:^9.0.0"
     eslint-config-expo: "npm:~57.0.2"
     eslint-config-prettier: "npm:^10.1.8"
@@ -8116,6 +8102,7 @@ __metadata:
     expo-sharing: "npm:~57.0.23"
     expo-speech: "npm:~57.0.3"
     expo-splash-screen: "npm:~57.0.10"
+    expo-sqlite: "npm:~57.0.7"
     expo-status-bar: "npm:~57.0.1"
     expo-symbols: "npm:~57.0.3"
     expo-system-ui: "npm:~57.0.4"
@@ -15447,16 +15434,6 @@ __metadata:
     sax: "npm:>=0.6.0"
     xmlbuilder: "npm:~11.0.0"
   checksum: 10c0/db1ad659210eda4b77929aa692271308ec7e04830112161b8c707f3bcc7138947409c8461ae5c8bcb36b378d62594a8d1cb78770ff5c3dc46a68c67a0838b486
-  languageName: node
-  linkType: hard
-
-"xml2js@npm:^0.6.2":
-  version: 0.6.2
-  resolution: "xml2js@npm:0.6.2"
-  dependencies:
-    sax: "npm:>=0.6.0"
-    xmlbuilder: "npm:~11.0.0"
-  checksum: 10c0/e98a84e9c172c556ee2c5afa0fc7161b46919e8b53ab20de140eedea19903ed82f7cd5b1576fb345c84f0a18da1982ddf65908129b58fc3d7cbc658ae232108f
   languageName: node
   linkType: hard
 
