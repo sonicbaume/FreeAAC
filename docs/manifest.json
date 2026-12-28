@@ -1,0 +1,374 @@
+{
+  "site": "FreeAAC Help Center",
+  "defaultLocale": "en",
+  "categories": [
+    {
+      "order": 1,
+      "slug": "getting-started",
+      "name": "Getting started",
+      "description": "First launch, installation, and your first conversation with FreeAAC.",
+      "icon": "RocketLaunchIcon",
+      "id": "kb_category_01may7ay5jfzx99xy55vdt3qze"
+    },
+    {
+      "order": 2,
+      "slug": "boards-communication",
+      "name": "Boards & communication",
+      "description": "Everyday use of boards, pages, the message window, and safe board settings.",
+      "icon": "ChatBubbleLeftRightIcon",
+      "id": "kb_category_01may7b20wfzx99xyy6vxsessc"
+    },
+    {
+      "order": 3,
+      "slug": "editing-boards",
+      "name": "Editing boards",
+      "description": "Create and customise boards, tiles, pages, symbols, and images.",
+      "icon": "PencilSquareIcon",
+      "id": "kb_category_01may7b254fzx99xzd0m87ac1g"
+    },
+    {
+      "order": 4,
+      "slug": "voices-speech",
+      "name": "Voices & speech",
+      "description": "Choose voices, download neural models, clone your voice, and control speech.",
+      "icon": "SpeakerWaveIcon",
+      "id": "kb_category_01may7b26pfzx99xzvcapvmzmm"
+    },
+    {
+      "order": 5,
+      "slug": "settings-data",
+      "name": "Settings & data",
+      "description": "Display, interaction, language, backups, event logging, and privacy.",
+      "icon": "Cog6ToothIcon",
+      "id": "kb_category_01may7b2aqfzx99y0a4x3a2y0r"
+    },
+    {
+      "order": 6,
+      "slug": "troubleshooting",
+      "name": "Troubleshooting",
+      "description": "Fix common problems and get support.",
+      "icon": "LifebuoyIcon",
+      "id": "kb_category_01may7b2chfzx99y0tj3qxh8m4"
+    },
+    {
+      "order": 7,
+      "id": "kb_category_01ma8c0q4wfk481fzfynw8fcer",
+      "slug": "legal",
+      "name": "Legal",
+      "description": "Legal information and privacy policy.",
+      "icon": "ScaleIcon"
+    }
+  ],
+  "articles": [
+    {
+      "slug": "what-is-freeaac",
+      "title": "What is FreeAAC?",
+      "description": "FreeAAC is a free, open-source, offline-first AAC app for Android, iOS, and the web.",
+      "category": "getting-started",
+      "file": "01-getting-started/what-is-freeaac.md",
+      "status": "published",
+      "id": "article_01may7bh4hfzx99y1fy2zzg8rj",
+      "url": "https://support.free-aac.org/hc/en/articles/2-what-is-freeaac"
+    },
+    {
+      "slug": "install-freeaac",
+      "title": "Install and open FreeAAC",
+      "description": "Install FreeAAC on the web, Android, or iOS, and learn what works offline.",
+      "category": "getting-started",
+      "file": "01-getting-started/install-freeaac.md",
+      "status": "published",
+      "id": "article_01may7bwx5fzx99y1tnnkeyq1h",
+      "url": "https://support.free-aac.org/hc/en/articles/3-install-freeaac"
+    },
+    {
+      "slug": "quick-start-template",
+      "title": "Quick start: communicate with a template board",
+      "description": "Install a template board, build a message, speak it, and make basic adjustments.",
+      "category": "getting-started",
+      "file": "01-getting-started/quick-start-template.md",
+      "status": "published",
+      "id": "article_01may7bwz9fzx99y2c0nghamjj",
+      "url": "https://support.free-aac.org/hc/en/articles/4-quick-start-template"
+    },
+    {
+      "slug": "board-screen-tour",
+      "title": "Tour of the board screen",
+      "description": "Learn what the message window, header controls, three-dot menu, and tile grid do.",
+      "category": "getting-started",
+      "file": "01-getting-started/board-screen-tour.md",
+      "status": "published",
+      "id": "article_01may7bx1jfzx99y2x9cb0cn2t",
+      "url": "https://support.free-aac.org/hc/en/articles/5-board-screen-tour"
+    },
+    {
+      "slug": "manage-boards",
+      "title": "Create, open and manage boards",
+      "description": "Install templates, create blank boards, import boards, and use board options.",
+      "category": "boards-communication",
+      "file": "02-boards-communication/manage-boards.md",
+      "status": "published",
+      "id": "article_01may7bx3qfzx99y3daq7t10zj",
+      "url": "https://support.free-aac.org/hc/en/articles/6-manage-boards"
+    },
+    {
+      "slug": "navigate-pages",
+      "title": "Navigate pages and boards",
+      "description": "Use link tiles, Home and Back, Jump to page, starting pages, and page deletion.",
+      "category": "boards-communication",
+      "file": "02-boards-communication/navigate-pages.md",
+      "status": "published",
+      "id": "article_01may7bx61fzx99y3srbfv51d5",
+      "url": "https://support.free-aac.org/hc/en/articles/7-navigate-pages"
+    },
+    {
+      "slug": "message-window",
+      "title": "Build sentences in the message window",
+      "description": "Add words, speak sentences, backspace, clear, copy, and type custom words.",
+      "category": "boards-communication",
+      "file": "02-boards-communication/message-window.md",
+      "status": "published",
+      "id": "article_01may7bxa0fzx99y4d1dyp3tdr",
+      "url": "https://support.free-aac.org/hc/en/articles/8-message-window"
+    },
+    {
+      "slug": "accessibility-features",
+      "title": "Accessibility features",
+      "description": "Prevent accidental exits and double taps, and choose navigation buttons and speech protections.",
+      "category": "boards-communication",
+      "file": "02-boards-communication/accessibility-features.md",
+      "status": "published",
+      "id": "article_01may7bxbxfzx99y4v3pdynpew",
+      "url": "https://support.free-aac.org/hc/en/articles/9-accessibility-features"
+    },
+    {
+      "slug": "edit-tiles",
+      "title": "Enter edit mode and manage tiles",
+      "description": "Add, edit, delete, and drag tiles, and search for symbols or add images.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/edit-tiles.md",
+      "status": "published",
+      "id": "article_01may7bxe9fzx99y5ejqqqatb5",
+      "url": "https://support.free-aac.org/hc/en/articles/10-edit-tiles"
+    },
+    {
+      "slug": "tile-labels",
+      "title": "Edit tile labels, speech and visibility",
+      "description": "Change the tile label, vocalization, and visibility setting.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/tile-labels.md",
+      "status": "published",
+      "id": "article_01may7bxgnfzx99y5vyy46ywyz",
+      "url": "https://support.free-aac.org/hc/en/articles/11-tile-labels"
+    },
+    {
+      "slug": "tile-styling-layout",
+      "title": "Change tile styling and layout",
+      "description": "Set background, border, and text colours, and adjust grid spacing and page size.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/tile-styling-layout.md",
+      "status": "published",
+      "id": "article_01may7bxjwfzx99y693n2169v7",
+      "url": "https://support.free-aac.org/hc/en/articles/12-tile-styling-layout"
+    },
+    {
+      "slug": "link-tiles",
+      "title": "Link a tile to another page",
+      "description": "Create link tiles, make them speak, remove links, and test navigation.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/link-tiles.md",
+      "status": "published",
+      "id": "article_01may7bxmmfzx99y6vhk63s8sd",
+      "url": "https://support.free-aac.org/hc/en/articles/13-link-tiles"
+    },
+    {
+      "slug": "manage-pages",
+      "title": "Manage pages in a board",
+      "description": "Add, rename, delete, and set the starting page in a board.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/manage-pages.md",
+      "status": "published",
+      "id": "article_01may7bxpgfzx99y78tqrwvm10",
+      "url": "https://support.free-aac.org/hc/en/articles/14-manage-pages"
+    },
+    {
+      "slug": "import-export-boards",
+      "title": "Import and export boards",
+      "description": "Import .obf/.obz boards, export boards as .obz, and know what is preserved.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/import-export-boards.md",
+      "status": "published",
+      "id": "article_01may7bxt7fzx99y7vxscgmmx4",
+      "url": "https://support.free-aac.org/hc/en/articles/15-import-export-boards"
+    },
+    {
+      "slug": "custom-images",
+      "title": "Add photos and custom images",
+      "description": "Use the camera or image picker, and configure image resizing, format, and max length.",
+      "category": "editing-boards",
+      "file": "03-editing-boards/custom-images.md",
+      "status": "published",
+      "id": "article_01may7bxvxfzx99y8c55kyt95q",
+      "url": "https://support.free-aac.org/hc/en/articles/16-custom-images"
+    },
+    {
+      "slug": "choose-voice",
+      "title": "Choose a voice and speech engine",
+      "description": "Compare System TTS and on-device neural engines, and choose voice, rate, and pitch.",
+      "category": "voices-speech",
+      "file": "04-voices-speech/choose-voice.md",
+      "status": "published",
+      "id": "article_01may7bxy9fzx99y8t6smy7gpa",
+      "url": "https://support.free-aac.org/hc/en/articles/17-choose-voice"
+    },
+    {
+      "slug": "clone-voice",
+      "title": "Clone your own voice",
+      "description": "Record a script on Android or iOS and save a private on-device cloned voice.",
+      "category": "voices-speech",
+      "file": "04-voices-speech/clone-voice.md",
+      "status": "published",
+      "id": "article_01may7by02fzx99y983nxa7b8s",
+      "url": "https://support.free-aac.org/hc/en/articles/18-clone-voice"
+    },
+    {
+      "slug": "speech-behaviour",
+      "title": "Control when and how FreeAAC speaks",
+      "description": "Use Speak on press, message playback, link vocalisation, clear on play, and go home on press.",
+      "category": "voices-speech",
+      "file": "04-voices-speech/speech-behaviour.md",
+      "status": "published",
+      "id": "article_01may7by2bfzx99y9xs43r222x",
+      "url": "https://support.free-aac.org/hc/en/articles/19-speech-behaviour"
+    },
+    {
+      "slug": "display-settings",
+      "title": "Display and accessibility settings",
+      "description": "Adjust button view, text position, message window position, buttons, grid gap, and navigation.",
+      "category": "settings-data",
+      "file": "05-settings-data/display-settings.md",
+      "status": "published",
+      "id": "article_01may7by4jfzx99yac2fgxzrzt",
+      "url": "https://support.free-aac.org/hc/en/articles/20-display-settings"
+    },
+    {
+      "slug": "interaction-settings",
+      "title": "Interaction settings",
+      "description": "Configure link vocalisation, clear on play, go home on press, exit protection, and debounce.",
+      "category": "settings-data",
+      "file": "05-settings-data/interaction-settings.md",
+      "status": "published",
+      "id": "article_01may7by6rfzx99yaya5tfg2p8",
+      "url": "https://support.free-aac.org/hc/en/articles/21-interaction-settings"
+    },
+    {
+      "slug": "app-language",
+      "title": "Change the app language",
+      "description": "Choose the app language, understand how it controls TTS, and use system default.",
+      "category": "settings-data",
+      "file": "05-settings-data/app-language.md",
+      "status": "published",
+      "id": "article_01may7byaffzx99ybb7mv2qgvt",
+      "url": "https://support.free-aac.org/hc/en/articles/22-app-language"
+    },
+    {
+      "slug": "backup-preferences",
+      "title": "Back up and restore preferences",
+      "description": "Export and import FreeAAC preferences as JSON and know what is included.",
+      "category": "settings-data",
+      "file": "05-settings-data/backup-preferences.md",
+      "status": "published",
+      "id": "article_01may7bycsfzx99ybvp5t5twkr",
+      "url": "https://support.free-aac.org/hc/en/articles/23-backup-preferences"
+    },
+    {
+      "slug": "event-logging",
+      "title": "Event logging and OBL export",
+      "description": "Opt in to interaction logging, export .obl files, delete history, and handle logs privately.",
+      "category": "settings-data",
+      "file": "05-settings-data/event-logging.md",
+      "status": "published",
+      "id": "article_01may7byemfzx99yca1yjm11se",
+      "url": "https://support.free-aac.org/hc/en/articles/24-event-logging"
+    },
+    {
+      "slug": "data-and-transfer",
+      "title": "Data, privacy and transfer",
+      "description": "Understand local storage, move boards between devices, and learn what uses the internet.",
+      "category": "settings-data",
+      "file": "05-settings-data/data-and-transfer.md",
+      "status": "published",
+      "id": "article_01may7bygffzx99ycwz847bn3d",
+      "url": "https://support.free-aac.org/hc/en/articles/25-data-and-transfer"
+    },
+    {
+      "slug": "troubleshoot-speech",
+      "title": "Speech and voice model problems",
+      "description": "Fix no sound, missing voices, neural model download/load issues, and rate/pitch problems.",
+      "category": "troubleshooting",
+      "file": "06-troubleshooting/troubleshoot-speech.md",
+      "status": "published",
+      "id": "article_01may7byj3fzx99ydazyj6kmwz",
+      "url": "https://support.free-aac.org/hc/en/articles/26-troubleshoot-speech"
+    },
+    {
+      "slug": "troubleshoot-voice-cloning",
+      "title": "Voice cloning problems",
+      "description": "Fix microphone permissions, recording length, script errors, and encoding failures.",
+      "category": "troubleshooting",
+      "file": "06-troubleshooting/troubleshoot-voice-cloning.md",
+      "status": "published",
+      "id": "article_01may7bykrfzx99ydtfpnp6qfx",
+      "url": "https://support.free-aac.org/hc/en/articles/27-troubleshoot-voice-cloning"
+    },
+    {
+      "slug": "troubleshoot-boards",
+      "title": "Board import, export and page problems",
+      "description": "Troubleshoot failed imports, missing links, broken pages, and exports.",
+      "category": "troubleshooting",
+      "file": "06-troubleshooting/troubleshoot-boards.md",
+      "status": "published",
+      "id": "article_01may7byndfzx99yedd86vzc1p",
+      "url": "https://support.free-aac.org/hc/en/articles/28-troubleshoot-boards"
+    },
+    {
+      "slug": "troubleshoot-images",
+      "title": "Symbol search and image problems",
+      "description": "Fix symbol search errors, picker/camera issues, and oversized images.",
+      "category": "troubleshooting",
+      "file": "06-troubleshooting/troubleshoot-images.md",
+      "status": "published",
+      "id": "article_01may7byq7fzx99yesajt6s60a",
+      "url": "https://support.free-aac.org/hc/en/articles/29-troubleshoot-images"
+    },
+    {
+      "slug": "troubleshoot-web",
+      "title": "Web app and offline problems",
+      "description": "Fix private browsing, installation, offline use, and missing web data issues.",
+      "category": "troubleshooting",
+      "file": "06-troubleshooting/troubleshoot-web.md",
+      "status": "published",
+      "id": "article_01may7byttfzx99yfcxdhmv4af",
+      "url": "https://support.free-aac.org/hc/en/articles/30-troubleshoot-web"
+    },
+    {
+      "slug": "support",
+      "title": "Report a bug or request a feature",
+      "description": "Use the support site, include useful details, and protect personal data when posting.",
+      "category": "troubleshooting",
+      "file": "06-troubleshooting/support.md",
+      "status": "published",
+      "id": "article_01may7bywvfzx99yftzv0wtcqx",
+      "url": "https://support.free-aac.org/hc/en/articles/31-support"
+    },
+    {
+      "id": "article_01ma8bytaafk481fx3wy86cfrj",
+      "slug": "privacy-policy",
+      "title": "Privacy Policy",
+      "description": null,
+      "category": "legal",
+      "file": "legal/privacy-policy.md",
+      "status": "published",
+      "url": "https://support.free-aac.org/hc/en/articles/1-privacy-policy"
+    }
+  ]
+}
