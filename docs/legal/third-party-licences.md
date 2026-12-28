@@ -2,38 +2,36 @@ FreeAAC is built with the following open-source production dependencies from `pa
 
 | Package | License |
 | --- | --- |
-| `expo` (covers `expo`, `expo-*`, and `@expo/*` packages) | MIT |
-| `@react-navigation` (covers `@react-navigation/native`, `@react-navigation/bottom-tabs`, and `@react-navigation/elements`) | MIT |
-| `@gorhom/bottom-sheet` | MIT |
-| `@lodev09/react-native-true-sheet` | MIT |
-| `@mgcrea/react-native-dnd` | MIT |
-| `@tanstack/react-query` | MIT |
-| `@willwade/aac-processors` | GPL-3.0 |
-| `events` | MIT |
-| `i18next` | MIT |
-| `lucide-react-native` | ISC |
-| `nanoid` | MIT |
-| `react` | MIT |
-| `react-dom` | MIT |
-| `react-i18next` | MIT |
-| `react-native` | MIT |
-| `react-native-audio-api` | MIT |
-| `react-native-blob-util` | MIT |
-| `react-native-executorch` | MIT |
-| `react-native-gesture-handler` | MIT |
-| `react-native-mmkv` | MIT |
-| `react-native-nitro-modules` | MIT |
-| `react-native-reanimated` | MIT |
-| `react-native-safe-area-context` | MIT |
-| `react-native-screens` | MIT |
-| `react-native-svg` | MIT |
-| `react-native-toast-message` | MIT |
-| `react-native-web` | MIT |
-| `react-native-worklets` | MIT |
-| `timers` | MIT |
-| `zustand` | MIT |
-
-`@willwade/aac-processors` is licensed under GPL-3.0 according to its included `LICENSE` file (its `package.json` metadata lists MIT).
+| [`expo`](https://github.com/expo/expo) (covers `expo`, `expo-*`, and `@expo/*` packages) | MIT |
+| [`@react-navigation`](https://github.com/react-navigation/react-navigation) (covers `@react-navigation/native`, `@react-navigation/bottom-tabs`, and `@react-navigation/elements`) | MIT |
+| [`@gorhom/bottom-sheet`](https://github.com/gorhom/react-native-bottom-sheet) | MIT |
+| [`@lodev09/react-native-true-sheet`](https://github.com/lodev09/react-native-true-sheet) | MIT |
+| [`@mgcrea/react-native-dnd`](https://github.com/mgcrea/react-native-dnd) | MIT |
+| [`@tanstack/react-query`](https://github.com/TanStack/query) | MIT |
+| [`@willwade/aac-processors`](https://github.com/AACTools/AACProcessors-nodejs) | GPL-3.0 |
+| [`events`](https://github.com/Gozala/events) | MIT |
+| [`i18next`](https://github.com/i18next/i18next) | MIT |
+| [`lucide-react-native`](https://github.com/lucide-icons/lucide) | ISC |
+| [`nanoid`](https://github.com/ai/nanoid) | MIT |
+| [`react`](https://github.com/facebook/react) | MIT |
+| [`react-dom`](https://github.com/facebook/react) | MIT |
+| [`react-i18next`](https://github.com/i18next/react-i18next) | MIT |
+| [`react-native`](https://github.com/react/react-native) | MIT |
+| [`react-native-audio-api`](https://github.com/software-mansion/react-native-audio-api) | MIT |
+| [`react-native-blob-util`](https://github.com/RonRadtke/react-native-blob-util) | MIT |
+| [`react-native-executorch`](https://github.com/software-mansion/react-native-executorch) | MIT |
+| [`react-native-gesture-handler`](https://github.com/software-mansion/react-native-gesture-handler) | MIT |
+| [`react-native-mmkv`](https://github.com/mrousavy/react-native-mmkv) | MIT |
+| [`react-native-nitro-modules`](https://github.com/mrousavy/nitro) | MIT |
+| [`react-native-reanimated`](https://github.com/software-mansion/react-native-reanimated) | MIT |
+| [`react-native-safe-area-context`](https://github.com/AppAndFlow/react-native-safe-area-context) | MIT |
+| [`react-native-screens`](https://github.com/software-mansion/react-native-screens) | MIT |
+| [`react-native-svg`](https://github.com/software-mansion/react-native-svg) | MIT |
+| [`react-native-toast-message`](https://github.com/calintamas/react-native-toast-message) | MIT |
+| [`react-native-web`](https://github.com/necolas/react-native-web) | MIT |
+| [`react-native-worklets`](https://github.com/software-mansion/react-native-reanimated) | MIT |
+| [`timers`](https://github.com/popomore/timers) | MIT |
+| [`zustand`](https://github.com/pmndrs/zustand) | MIT |
 
 ## MIT License
 
