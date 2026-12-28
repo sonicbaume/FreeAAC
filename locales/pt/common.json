@@ -402,5 +402,35 @@
     "dismiss": "Fechar o banner da aplicação móvel",
     "appStore": "Transferir na App Store",
     "googlePlay": "Obter no Google Play"
+  },
+  "introTour": {
+    "dismiss": "Fechar tour",
+    "step": "Passo {{current}} de {{total}}",
+    "back": "Voltar",
+    "next": "Seguinte",
+    "getStarted": "Começar",
+    "visitSupport": "Ajuda e feedback",
+    "slides": {
+      "welcome": {
+        "title": "Bem-vindo ao FreeAAC",
+        "body": "O FreeAAC é uma aplicação de comunicação gratuita e de código aberto que funciona offline no Android, iOS e na web. Não precisa de conta nem subscrição."
+      },
+      "boards": {
+        "title": "Pranchas adequadas às suas necessidades",
+        "body": "Instale um modelo pronto a usar, importe pranchas de outras aplicações AAC ou crie a sua. Toque nas caselas para construir uma mensagem e depois toque na mensagem para a ouvir."
+      },
+      "voices": {
+        "title": "Vozes naturais no seu dispositivo",
+        "body": "Use a voz integrada do dispositivo ou transfira vozes neuronais para o dispositivo. No Android e iOS pode até clonar a sua própria voz. A fala e os dados de voz ficam no seu dispositivo."
+      },
+      "customise": {
+        "title": "Personalize ao seu gosto",
+        "body": "Abra as Configurações para ajustar o aspeto das caselas, as cores, o espaçamento da grelha, o comportamento ao toque e o idioma. Exporte pranchas e preferências para as guardar ou passar para outro dispositivo."
+      },
+      "help": {
+        "title": "Ajuda e feedback",
+        "body": "Visite o site de suporte para ver artigos de ajuda, comunicar um problema ou pedir uma funcionalidade. Também pode tocar no botão Feedback quando quiser partilhar uma ideia."
+      }
+    }
   }
 }

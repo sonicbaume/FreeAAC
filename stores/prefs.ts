@@ -60,6 +60,7 @@ interface PrefsState {
   imageFormat: ImageFormat
   imageMaxLength: number
   language: string | undefined
+  isFirstTime: boolean
   actions: {
     togglePlayOnPress: () => void
     setMessageWindowLocation: (location: "top" | "bottom") => void
@@ -81,6 +82,7 @@ interface PrefsState {
     setImageFormat: (format: ImageFormat) => void
     setImageMaxLength: (maxLength: number) => void
     setLanguage: (language: string | undefined) => void
+    setIsFirstTime: (isFirstTime: boolean) => void
   }
 }
 
@@ -114,6 +116,7 @@ export const usePrefsStore = create<PrefsState>()(
       imageFormat: "webp",
       imageMaxLength: defaultImageMaxLength,
       language: undefined,
+      isFirstTime: true,
       actions: {
         togglePlayOnPress: () => set({ playOnPress: !get().playOnPress }),
         setMessageWindowLocation: (location: "top" | "bottom") =>
@@ -147,6 +150,8 @@ export const usePrefsStore = create<PrefsState>()(
             nextPrefs.speechOptions = speechOptions as SpeechOptions
           }
           nextPrefs.language = parseLanguage(nextPrefs.language)
+          if (typeof nextPrefs.isFirstTime !== "boolean")
+            delete nextPrefs.isFirstTime
           set(nextPrefs)
           applyLanguage(nextPrefs.language)
         },
@@ -162,6 +167,7 @@ export const usePrefsStore = create<PrefsState>()(
           applyLanguage(nextLanguage)
           set({ language: nextLanguage })
         },
+        setIsFirstTime: (isFirstTime: boolean) => set({ isFirstTime }),
       },
     }),
     {
@@ -185,6 +191,10 @@ export const usePrefsStore = create<PrefsState>()(
           ...current,
           ...persistedState,
           language: parseLanguage(persistedState.language),
+          isFirstTime:
+            typeof persistedState.isFirstTime === "boolean" ?
+              persistedState.isFirstTime
+            : current.isFirstTime,
           speechOptions,
           actions: current.actions,
         }
@@ -218,4 +228,5 @@ export const useResizeImages = () => usePrefsStore((s) => s.resizeImages)
 export const useImageFormat = () => usePrefsStore((s) => s.imageFormat)
 export const useImageMaxLength = () => usePrefsStore((s) => s.imageMaxLength)
 export const useLanguage = () => usePrefsStore((s) => s.language)
+export const useIsFirstTime = () => usePrefsStore((s) => s.isFirstTime)
 export const usePrefsActions = () => usePrefsStore((s) => s.actions)
