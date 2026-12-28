@@ -345,30 +345,23 @@ export const loadBoard = async (
   ext = "obf",
 ): Promise<BoardTree> => {
   const extension = ext.toLowerCase().replace(/^\./, "")
+  if (extension === "sub.zip") {
+    const zipBytes =
+      typeof input === "string" ?
+        await fileAdapter.readBinaryFromInput(input)
+      : input
+    const JSZip = (await import("jszip")).default
+    const zip = await JSZip.loadAsync(zipBytes)
+    const spsName = Object.keys(zip.files).find(
+      (name) => !zip.files[name].dir && name.toLowerCase().endsWith(".sps"),
+    )
+    if (!spsName) throw new Error("No .sps file found in .sub.zip archive")
+    return await loadBoard(await zip.files[spsName].async("uint8array"), "sps")
+  }
   let tree: AACTree
-  if (extension === "spb" || extension === "sps" || extension === "sub.zip") {
-    let source = input
-    let tempDir: string | undefined
-    if (extension === "sub.zip" && typeof input !== "string") {
-      tempDir = await fileAdapter.mkTempDir(`snap-${nanoid()}-`)
-      source = fileAdapter.join(tempDir, "input.sub.zip")
-      await fileAdapter.writeBinaryToPath(source, input)
-    }
-    try {
-      const processor = new SnapProcessor(null, { fileAdapter, sqliteAdapter })
-      tree = await processor.loadIntoTree(source)
-    } finally {
-      if (tempDir) {
-        try {
-          await fileAdapter.removePath(tempDir, {
-            recursive: true,
-            force: true,
-          })
-        } catch {
-          // Ignore temp cleanup errors.
-        }
-      }
-    }
+  if (extension === "spb" || extension === "sps") {
+    const processor = new SnapProcessor(null, { fileAdapter, sqliteAdapter })
+    tree = await processor.loadIntoTree(input)
   } else {
     const processor = getProcessor(`.${extension}`, {
       fileAdapter,
