@@ -41,7 +41,6 @@ OBF/OBL format and file-handling details live in [specs/AGENTS.md](specs/AGENTS.
 
 - Help-centre articles live in `docs/<category>/<slug>.md` with metadata in `docs/manifest.json` (Quackback category/article IDs, slugs, titles, descriptions, URLs). The markdown files contain article content only (no H1); internal links use absolute Quackback URLs.
 - `docs/` is synced with the Quackback help centre at `support.free-aac.org`. Edit the markdown and manifest, then push changes through the Quackback MCP tools (create/update and publish articles) and store any returned IDs/URLs in the manifest. If an article is edited directly in Quackback, pull it back into `docs/` before re-uploading so edits are not lost.
-- `docs/legal/privacy-policy.md` mirrors the existing Quackback Privacy Policy article; pull it from Quackback before changing it.
 
 ## Gotchas
 
