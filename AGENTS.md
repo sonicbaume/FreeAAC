@@ -37,6 +37,12 @@ OBF/OBL format and file-handling details live in [specs/AGENTS.md](specs/AGENTS.
 - Keep Kokoro voice names unlocalized (metadata in `utils/ttsLabels.ts`); localized Reverb/Supertonic voice names come from `tts.voices`/`tts.voiceGender` and must be resolved dynamically (see `getModelVoices` in `utils/ttsModels.ts`), not cached at module load.
 - Don't import `utils/ttsModels.ts` (which imports `react-native-executorch`) from web-reachable modules; use the platform-split `utils/tts.ts`/`utils/tts.native.ts` exports instead. On web only device/System TTS is shown.
 
+## Documentation
+
+- Help-centre articles live in `docs/<category>/<slug>.md` with metadata in `docs/manifest.json` (Quackback category/article IDs, slugs, titles, descriptions, URLs). The markdown files contain article content only (no H1); internal links use absolute Quackback URLs.
+- `docs/` is synced with the Quackback help centre at `support.free-aac.org`. Edit the markdown and manifest, then push changes through the Quackback MCP tools (create/update and publish articles) and store any returned IDs/URLs in the manifest. If an article is edited directly in Quackback, pull it back into `docs/` before re-uploading so edits are not lost.
+- `docs/legal/privacy-policy.md` mirrors the existing Quackback Privacy Policy article; pull it from Quackback before changing it.
+
 ## Gotchas
 
 - Generated/gitignored, do not edit or commit: `android/`, `ios/`, `.expo/` (including typed-route types in `.expo/types/router.d.ts`), `dist/`, `expo-env.d.ts`. Root `.apk`/`.zip` files are local artifacts.
