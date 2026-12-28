@@ -13,6 +13,41 @@ export const getHomePageId = (tree: BoardTree): string => {
   return defaultPageId
 }
 
+export const ensureValidBoardRoot = (tree: BoardTree): void => {
+  const missingRootId = tree.rootId
+  if (missingRootId && tree.pages[missingRootId]) return
+
+  const pages = Object.values(tree.pages)
+  if (pages.length === 0) return
+  const dashboardId = tree.metadata?.dashboardId
+  const fallback =
+    pages.find(
+      (page) => page.id !== dashboardId && (page.buttons?.length ?? 0) > 0,
+    ) ??
+    pages.find((page) => page.id !== dashboardId) ??
+    pages[0]
+
+  tree.rootId = fallback.id
+  tree.metadata = { ...tree.metadata, defaultHomePageId: fallback.id }
+  if (!missingRootId) return
+
+  for (const page of pages) {
+    for (const button of page.buttons ?? []) {
+      if (button.targetPageId === missingRootId)
+        button.targetPageId = fallback.id
+      const action = button.semanticAction
+      if (action?.targetId === missingRootId) {
+        action.targetId = fallback.id
+        const navFallback = action.fallback as
+          | { targetPageId?: string }
+          | undefined
+        if (navFallback?.targetPageId === missingRootId)
+          navFallback.targetPageId = fallback.id
+      }
+    }
+  }
+}
+
 export const generateNewButton = (pageId: string): BoardButton => {
   return {
     id: `${pageId}::${nanoid()}`,
@@ -36,8 +71,7 @@ export const generateNewPage = (
   const grid = Array(rows)
     .fill(null)
     .map(() => Array(cols).fill(undefined))
-  const name =
-    pageName || i18n.t("pages.defaultName", { number: numPages + 1 })
+  const name = pageName || i18n.t("pages.defaultName", { number: numPages + 1 })
   return {
     id: uuid(),
     name,

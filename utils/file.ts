@@ -23,6 +23,7 @@ import { ImageFormat, usePrefsStore } from "../stores/prefs"
 import { preloadTreeImages } from "./cache"
 import i18n from "./i18n"
 import { appName, RESIZE_COMPRESS } from "./consts"
+import { ensureValidBoardRoot } from "./boards"
 import { sqliteAdapter } from "./sqlite"
 import {
   getFileFromDocument,
@@ -375,8 +376,10 @@ export const loadBoard = async (
     })
     tree = await processor.loadIntoTree(input)
   }
+  const boardTree = tree as unknown as BoardTree
+  ensureValidBoardRoot(boardTree)
   preloadTreeImages(tree)
-  return tree as unknown as BoardTree
+  return boardTree
 }
 
 export const saveBoard = async (id: string, tree: BoardTree) => {
