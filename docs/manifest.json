@@ -369,6 +369,16 @@
       "file": "legal/privacy-policy.md",
       "status": "published",
       "url": "https://support.free-aac.org/hc/en/articles/1-privacy-policy"
+    },
+    {
+      "id": "article_01may7twt3fzx99zbmzr1vpcex",
+      "slug": "third-party-licences",
+      "title": "Third-party licences",
+      "description": "Open-source dependencies used by FreeAAC and their licences.",
+      "category": "legal",
+      "file": "legal/third-party-licences.md",
+      "status": "published",
+      "url": "https://support.free-aac.org/hc/en/articles/32-third-party-licences"
     }
   ]
 }
