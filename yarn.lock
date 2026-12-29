@@ -4581,9 +4581,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@willwade/aac-processors@github:sonicbaume/AACProcessors-nodejs#feature/validator-zip-adapter":
-  version: 0.0.0-development
-  resolution: "@willwade/aac-processors@https://github.com/sonicbaume/AACProcessors-nodejs.git#commit=2936ccdc69d7ca037ce304f7d7cc58a4b57d52f3"
+"@willwade/aac-processors@portal:../AACProcessors-nodejs::locator=freeaac%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@willwade/aac-processors@portal:../AACProcessors-nodejs::locator=freeaac%40workspace%3A."
   dependencies:
     adm-zip: "npm:^0.5.16"
     axios: "npm:^1.11.0"
@@ -4597,9 +4597,8 @@ __metadata:
     yauzl: "npm:^3.2.0"
   bin:
     aac-processors: ./dist/cli/index.js
-  checksum: 10c0/beb56dca083fdc50c2d94ebdceadfd51d270ad2e4907fc7dd6a993efbdf5a0c044093437e76be590dd95846754172fc4efc44bb17b34235e7d9087e27fc7f38d
   languageName: node
-  linkType: hard
+  linkType: soft
 
 "@xmldom/xmldom@npm:^0.8.8":
   version: 0.8.15
@@ -8198,7 +8197,7 @@ __metadata:
     "@types/jest": "npm:^29.5.14"
     "@types/node": "npm:^26.6.5"
     "@types/react": "npm:~19.2.10"
-    "@willwade/aac-processors": "github:sonicbaume/AACProcessors-nodejs#feature/validator-zip-adapter"
+    "@willwade/aac-processors": "portal:../AACProcessors-nodejs"
     babel-preset-expo: "npm:~57.0.15"
     eslint: "npm:^9.0.0"
     eslint-config-expo: "npm:~57.0.2"
