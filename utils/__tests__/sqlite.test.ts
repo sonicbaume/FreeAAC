@@ -68,7 +68,7 @@ describe("expo-sqlite adapter", () => {
     )
   })
 
-  it("wraps statements and normalizes bind parameters", async () => {
+  it("wraps statements and forwards bind parameters as an array", async () => {
     const rows = [{ id: 1 }]
     mock.statement.executeAsync.mockResolvedValueOnce({
       lastInsertRowId: 7,
@@ -78,12 +78,16 @@ describe("expo-sqlite adapter", () => {
     })
     const result = await sqliteAdapter.open(new Uint8Array())
     const statement = await result.db.prepare("SELECT * FROM Page WHERE Id = ?")
-    const all = await statement.all(1, undefined, true, 3n)
+    const all = await statement.all(1, undefined, true)
 
     expect(mock.db.prepareAsync).toHaveBeenCalledWith(
       "SELECT * FROM Page WHERE Id = ?",
     )
-    expect(mock.statement.executeAsync).toHaveBeenCalledWith([1, null, 1, 3])
+    expect(mock.statement.executeAsync).toHaveBeenCalledWith([
+      1,
+      undefined,
+      true,
+    ])
     expect(all).toEqual(rows)
   })
 

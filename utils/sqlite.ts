@@ -7,7 +7,6 @@ import type {
 } from "@willwade/aac-processors/browser"
 import type {
   SQLiteBindParams,
-  SQLiteBindValue,
   SQLiteDatabase,
   SQLiteStatement,
 } from "expo-sqlite"
@@ -29,19 +28,6 @@ const toBytes = async (
   return new Uint8Array(input)
 }
 
-const normalizeParam = (value: unknown): SQLiteBindValue => {
-  if (value === undefined || value === null) return null
-  if (typeof value === "boolean") return value ? 1 : 0
-  if (typeof value === "bigint") return Number(value)
-  if (typeof value === "string" || typeof value === "number") return value
-  if (value instanceof Uint8Array) return value
-  if (value instanceof ArrayBuffer) return new Uint8Array(value)
-  return String(value)
-}
-
-const normalizeParams = (params: unknown[]): SQLiteBindParams =>
-  params.map(normalizeParam)
-
 const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
   const statements = new Set<SQLiteStatement>()
 
@@ -52,15 +38,21 @@ const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
       let finalized = false
       return {
         async all(...params: unknown[]) {
-          const result = await statement.executeAsync(normalizeParams(params))
+          const result = await statement.executeAsync(
+            params as SQLiteBindParams,
+          )
           return await result.getAllAsync()
         },
         async get(...params: unknown[]) {
-          const result = await statement.executeAsync(normalizeParams(params))
+          const result = await statement.executeAsync(
+            params as SQLiteBindParams,
+          )
           return (await result.getFirstAsync()) ?? undefined
         },
         async run(...params: unknown[]) {
-          const result = await statement.executeAsync(normalizeParams(params))
+          const result = await statement.executeAsync(
+            params as SQLiteBindParams,
+          )
           return {
             changes: result.changes,
             lastInsertRowId: result.lastInsertRowId,
