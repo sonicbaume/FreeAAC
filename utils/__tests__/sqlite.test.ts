@@ -69,12 +69,16 @@ describe("expo-sqlite adapter", () => {
   })
 
   it("wraps statements and forwards bind parameters as an array", async () => {
-    const rows = [{ id: 1 }]
+    const rows = [{ id: 1, data: new Uint8Array([1]) }]
+    const getAllAsync = jest.fn(async () => rows)
     mock.statement.executeAsync.mockResolvedValueOnce({
       lastInsertRowId: 7,
       changes: 2,
-      getAllAsync: async () => rows,
+      getAllAsync,
       getFirstAsync: async () => rows[0],
+      async *[Symbol.asyncIterator]() {
+        for (const row of rows) yield row
+      },
     })
     const result = await sqliteAdapter.open(new Uint8Array())
     const statement = await result.db.prepare("SELECT * FROM Page WHERE Id = ?")
@@ -88,6 +92,7 @@ describe("expo-sqlite adapter", () => {
       undefined,
       true,
     ])
+    expect(getAllAsync).not.toHaveBeenCalled()
     expect(all).toEqual(rows)
   })
 

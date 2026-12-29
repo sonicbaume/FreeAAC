@@ -41,7 +41,14 @@ const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
           const result = await statement.executeAsync(
             params as SQLiteBindParams,
           )
-          return await result.getAllAsync()
+          // Iterate rows so each BLOB is copied out of wa-sqlite's volatile
+          // WASM memory before stepping to the next row. getAllAsync() reads
+          // remaining rows in memory first, which aliases/overwrites BLOB views.
+          const rows: unknown[] = []
+          for await (const row of result) {
+            rows.push(row)
+          }
+          return rows
         },
         async get(...params: unknown[]) {
           const result = await statement.executeAsync(
