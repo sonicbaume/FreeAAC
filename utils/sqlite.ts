@@ -49,6 +49,7 @@ const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
     async prepare(sql: string): Promise<SqliteStatementAdapter> {
       const statement = await db.prepareAsync(sql)
       statements.add(statement)
+      let finalized = false
       return {
         async all(...params: unknown[]) {
           const result = await statement.executeAsync(normalizeParams(params))
@@ -65,6 +66,12 @@ const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
             lastInsertRowId: result.lastInsertRowId,
             lastInsertRowid: result.lastInsertRowId,
           }
+        },
+        async finalize() {
+          if (finalized) return
+          finalized = true
+          statements.delete(statement)
+          await statement.finalizeAsync()
         },
       }
     },

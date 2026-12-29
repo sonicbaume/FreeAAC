@@ -121,4 +121,18 @@ describe("expo-sqlite adapter", () => {
     expect(mock.statement.finalizeAsync).toHaveBeenCalled()
     expect(mock.db.closeAsync).toHaveBeenCalled()
   })
+
+  it("finalizes prepared statements explicitly and idempotently", async () => {
+    const result = await sqliteAdapter.open(new Uint8Array())
+    const statement = await result.db.prepare("SELECT 1")
+
+    await statement.finalize?.()
+    expect(mock.statement.finalizeAsync).toHaveBeenCalledTimes(1)
+
+    await statement.finalize?.()
+    expect(mock.statement.finalizeAsync).toHaveBeenCalledTimes(1)
+
+    await result.db.close()
+    expect(mock.statement.finalizeAsync).toHaveBeenCalledTimes(1)
+  })
 })
