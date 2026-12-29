@@ -121,6 +121,14 @@ describe("ensureValidBoardRoot", () => {
     expect(tree.rootId).toBe("p1")
   })
 
+  it("repairs a stale default home page when the root is valid", () => {
+    const tree = makeTree({ p1: { id: "p1", buttons: [] } }, "p1")
+    tree.metadata.defaultHomePageId = "missing"
+    ensureValidBoardRoot(tree)
+    expect(tree.rootId).toBe("p1")
+    expect(tree.metadata.defaultHomePageId).toBe("p1")
+  })
+
   it("falls back to the first non-dashboard page with buttons when the root is missing", () => {
     const targetButton = {
       id: "btn",
@@ -150,5 +158,27 @@ describe("ensureValidBoardRoot", () => {
       (targetButton.semanticAction.fallback as { targetPageId?: string })
         .targetPageId,
     ).toBe("main")
+  })
+
+  it("repairs a stale action fallback even when the action target is valid", () => {
+    const targetButton = {
+      id: "btn",
+      targetPageId: "main",
+      semanticAction: {
+        targetId: "main",
+        fallback: { targetPageId: "missing" },
+      },
+    }
+    const tree = makeTree(
+      { main: { id: "main", buttons: [targetButton] } },
+      "missing",
+    )
+
+    ensureValidBoardRoot(tree)
+
+    expect(tree.rootId).toBe("main")
+    expect(targetButton.targetPageId).toBe("main")
+    expect(targetButton.semanticAction.targetId).toBe("main")
+    expect(targetButton.semanticAction.fallback.targetPageId).toBe("main")
   })
 })
