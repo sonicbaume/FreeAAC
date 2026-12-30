@@ -4581,9 +4581,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@willwade/aac-processors@portal:../AACProcessors-nodejs::locator=freeaac%40workspace%3A.":
-  version: 0.0.0-use.local
-  resolution: "@willwade/aac-processors@portal:../AACProcessors-nodejs::locator=freeaac%40workspace%3A."
+"@willwade/aac-processors@github:sonicbaume/AACProcessors-nodejs#fix/touchchat-embedded-images":
+  version: 0.0.0-development
+  resolution: "@willwade/aac-processors@https://github.com/sonicbaume/AACProcessors-nodejs.git#commit=cef6bf8beee874c81e48e155d0e57e8f5eda1913"
   dependencies:
     adm-zip: "npm:^0.5.16"
     axios: "npm:^1.11.0"
@@ -4597,8 +4597,9 @@ __metadata:
     yauzl: "npm:^3.2.0"
   bin:
     aac-processors: ./dist/cli/index.js
+  checksum: 10c0/f858da7987bb0bfdd515866472621765204cce60afe57dd780713890e041822e6ca26ffa0a948b0e9ec9bdf96d922306f624cc97eb41a7ea6963dce58c006f91
   languageName: node
-  linkType: soft
+  linkType: hard
 
 "@xmldom/xmldom@npm:^0.8.8":
   version: 0.8.15
@@ -8197,7 +8198,7 @@ __metadata:
     "@types/jest": "npm:^29.5.14"
     "@types/node": "npm:^26.6.5"
     "@types/react": "npm:~19.2.10"
-    "@willwade/aac-processors": "portal:../AACProcessors-nodejs"
+    "@willwade/aac-processors": "github:sonicbaume/AACProcessors-nodejs#fix/touchchat-embedded-images"
     babel-preset-expo: "npm:~57.0.15"
     eslint: "npm:^9.0.0"
     eslint-config-expo: "npm:~57.0.2"
