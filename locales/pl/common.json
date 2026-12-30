@@ -402,5 +402,33 @@
     "dismiss": "Zamknij baner aplikacji mobilnej",
     "appStore": "Pobierz z App Store",
     "googlePlay": "Pobierz z Google Play"
+  },
+  "introTour": {
+    "dismiss": "Zamknij samouczek",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "getStarted": "Zaczynamy",
+    "slides": {
+      "welcome": {
+        "title": "Witamy w FreeAAC",
+        "body": "FreeAAC to darmowa aplikacja komunikacyjna o otwartym kodzie źródłowym na Androida, iOS i web. Nie wymaga konta ani subskrypcji, a Twoje dane pozostają na Twoim urządzeniu."
+      },
+      "boards": {
+        "title": "Tablice dopasowane do potrzeb",
+        "body": "Zainstaluj gotowy szablon, zaimportuj tablice z innych aplikacji AAC lub utwórz własną. Stukaj kafelki, aby układać wiadomość, a następnie stuknij wiadomość, aby ją wypowiedzieć."
+      },
+      "voices": {
+        "title": "Znajdź swój głos",
+        "body": "Wybierz spośród wbudowanych głosów urządzenia, wyboru najnowszych głosów neuronowych lub sklonuj własny głos. Wszystko jest przetwarzane i przechowywane lokalnie na Twoim urządzeniu."
+      },
+      "customise": {
+        "title": "Dostosuj do siebie",
+        "body": "Dostosuj wygląd kafelków, kolory, odstępy siatki, reakcję na dotyk i język. Eksportuj tablice i preferencje, aby zrobić kopię zapasową lub przenieść je na inne urządzenie."
+      },
+      "help": {
+        "title": "Pomoc i opinie",
+        "body": "W każdej chwili stuknij przycisk Opinie w rogu, aby zaproponować funkcję lub zgłosić błąd. Strona pomocy zawiera również artykuły, które pomogą Ci zacząć."
+      }
+    }
   }
 }
