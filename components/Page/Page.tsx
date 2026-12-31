@@ -139,12 +139,15 @@ export default function Page({
         const imageId = button.parameters?.image_id
         setEditTile({
           button,
-          image: page.images?.find(
-            (i) =>
-              (imageId && i.id === imageId) ||
-              i.url === button.image ||
-              i.data === button.image,
-          ),
+          image:
+            imageId || button.image ?
+              page.images?.find(
+                (i) =>
+                  (imageId && i.id === imageId) ||
+                  (button.image &&
+                    (i.url === button.image || i.data === button.image)),
+              )
+            : undefined,
           index,
         })
         setSymbolSearchText(button.label)
