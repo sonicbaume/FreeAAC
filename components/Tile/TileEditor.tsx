@@ -12,6 +12,7 @@ import {
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   StyleSheet,
@@ -25,11 +26,7 @@ import { usePagesetActions } from "../../stores/boards"
 import { handleError } from "../../utils/error"
 import { selectImage } from "../../utils/file"
 import { fetchSymbolData } from "../../utils/symbols"
-import { useKeyboardOpen } from "../../utils/useKeyboardOpen"
-import {
-  resetWindowScroll,
-  useLockDocumentScroll,
-} from "../../utils/useLockDocumentScroll"
+import { useLockDocumentScroll } from "../../utils/useLockDocumentScroll"
 import {
   FONT_SIZE,
   GAP,
@@ -158,12 +155,7 @@ export default function TileEditor({
   }
   const [tab, setTab] = useState<Tab>("symbol")
   const [labelFocused, setLabelFocused] = useState(false)
-  const [searchFocused, setSearchFocused] = useState(false)
-  const [searchActive, setSearchActive] = useState(false)
-  const { isKeyboardOpen: keyboardOpen, viewportHeight } = useKeyboardOpen(
-    windowHeight,
-    () => setSearchActive(false),
-  )
+  const [contentAreaHeight, setContentAreaHeight] = useState(windowHeight)
   const labelInputRef = useRef<TextInput>(null)
   const selectionRequestRef = useRef(0)
 
@@ -175,30 +167,9 @@ export default function TileEditor({
 
   useLockDocumentScroll(!!button)
 
-  const selectTab = (newTab: Tab) => {
-    if (newTab !== "symbol") {
-      setSearchFocused(false)
-      setSearchActive(false)
-    }
-    setTab(newTab)
-  }
-
-  const handleSearchFocusChange = (focused: boolean) => {
-    setSearchFocused(focused)
-    if (focused) {
-      setSearchActive(true)
-      if (Platform.OS === "web") {
-        resetWindowScroll()
-        requestAnimationFrame(resetWindowScroll)
-      }
-    } else if (!keyboardOpen) setSearchActive(false)
-  }
-
   const handleDismiss = () => {
     selectionRequestRef.current += 1
     setLabelFocused(false)
-    setSearchFocused(false)
-    setSearchActive(false)
     onClose()
   }
 
@@ -274,9 +245,9 @@ export default function TileEditor({
   const sheetTop = layoutHeight - sheetHeight
   const contentHeight = Math.max(
     0,
-    Math.min(sheetHeight, viewportHeight - sheetTop),
+    Math.min(sheetHeight, windowHeight - sheetTop),
   )
-  const hidePreview = searchActive && keyboardOpen
+  const compact = contentAreaHeight < 560
 
   return (
     <TrueSheet
@@ -285,147 +256,148 @@ export default function TileEditor({
       scrollable={Platform.OS !== "web"}
       onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={handleDismiss}
-      draggable={!searchFocused}
       backgroundColor={theme.surface}
       footer={
         Platform.OS !== "web" && tab === "symbol" ?
-          <SymbolSearchBar onFocusChange={handleSearchFocusChange} />
+          <SymbolSearchBar />
         : undefined
       }
     >
       {button && (
-        <View
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          keyboardVerticalOffset={sheetTop}
           style={
             Platform.OS === "web" ? { height: contentHeight } : { flex: 1 }
           }
         >
-          {!hidePreview && (
-            <>
+          <View
+            style={{ flex: 1 }}
+            onLayout={(event) =>
+              setContentAreaHeight(event.nativeEvent.layout.height)
+            }
+          >
+            <View
+              style={{
+                paddingHorizontal: PADDING.lg,
+                paddingTop: PADDING.lg,
+                backgroundColor: theme.surfaceContainer,
+              }}
+            >
               <View
                 style={{
-                  paddingHorizontal: PADDING.lg,
-                  paddingTop: PADDING.lg,
-                  backgroundColor: theme.surfaceContainer,
+                  ...styles.preview,
+                  ...(compact ? styles.compactPreview : {}),
+                  backgroundColor: previewBackground,
+                  ...(previewBorderColor ?
+                    {
+                      borderColor: previewBorderColor,
+                      borderWidth: previewBorderWidth,
+                      borderStyle: "solid",
+                    }
+                  : {}),
                 }}
               >
-                <View
-                  style={{
-                    ...styles.preview,
-                    backgroundColor: previewBackground,
-                    ...(previewBorderColor ?
-                      {
-                        borderColor: previewBorderColor,
-                        borderWidth: previewBorderWidth,
-                        borderStyle: "solid",
-                      }
-                    : {}),
-                  }}
+                <Button
+                  variant="primary"
+                  onPress={() => ref.current?.dismiss()}
+                  style={styles.saveButton}
                 >
+                  <Check size={ICON_SIZE.md} color={theme.onPrimary} />
+                  <Text style={{ color: theme.onPrimary }}>
+                    {t("common.save")}
+                  </Text>
+                </Button>
+                <View style={styles.previewButtons}>
                   <Button
                     variant="primary"
-                    onPress={() => ref.current?.dismiss()}
-                    style={styles.saveButton}
+                    onPress={() => onSelectImage(true)}
+                    style={styles.cornerButton}
                   >
-                    <Check size={ICON_SIZE.md} color={theme.onPrimary} />
-                    <Text style={{ color: theme.onPrimary }}>
-                      {t("common.save")}
-                    </Text>
+                    <Camera size={ICON_SIZE.md} color={theme.onPrimary} />
                   </Button>
-                  <View style={styles.previewButtons}>
-                    <Button
-                      variant="primary"
-                      onPress={() => onSelectImage(true)}
-                      style={styles.cornerButton}
-                    >
-                      <Camera size={ICON_SIZE.md} color={theme.onPrimary} />
-                    </Button>
-                    <Button
-                      variant="primary"
-                      onPress={() => onSelectImage(false)}
-                      style={styles.cornerButton}
-                    >
-                      <Upload size={ICON_SIZE.md} color={theme.onPrimary} />
-                    </Button>
-                  </View>
-                  {previewUri && (
-                    <TileImage uri={previewUri} style={styles.previewImage} />
-                  )}
-                  <View style={styles.previewLabelContainer}>
-                    <TextInput
-                      ref={labelInputRef}
-                      onFocus={() => setLabelFocused(true)}
-                      onBlur={() => setLabelFocused(false)}
-                      value={button.label}
-                      onChangeText={(label) => {
-                        setButton(
-                          (current) =>
-                            current ?
-                              {
-                                ...current,
-                                label,
-                                message: label,
-                                semanticAction:
-                                  current.semanticAction ?
-                                    { ...current.semanticAction, text: label }
-                                  : undefined,
-                              }
-                            : current,
-                          (currentImage) => currentImage,
-                        )
-                        setSymbolSearchText(label)
-                      }}
-                      style={{
-                        ...styles.previewInput,
-                        backgroundColor: previewBackground,
-                        borderColor:
-                          labelFocused ? "#555555" : (
-                            "rgba(128, 128, 128, 0.35)"
-                          ),
-                        boxShadow:
-                          labelFocused ?
-                            "0 0 0 2px rgba(85, 85, 85, 0.25)"
-                          : "0 0 4px rgba(0, 0, 0, 0.15)",
-                        color: previewTextColor,
-                        fontSize: button.style?.fontSize ?? FONT_SIZE.lg,
-                        outlineWidth: 0,
-                        outlineColor: "#555555",
-                        ...webOutlineReset,
-                      }}
-                      placeholderTextColor="#666"
-                    />
-                  </View>
+                  <Button
+                    variant="primary"
+                    onPress={() => onSelectImage(false)}
+                    style={styles.cornerButton}
+                  >
+                    <Upload size={ICON_SIZE.md} color={theme.onPrimary} />
+                  </Button>
+                </View>
+                {!compact && previewUri && (
+                  <TileImage uri={previewUri} style={styles.previewImage} />
+                )}
+                <View style={styles.previewLabelContainer}>
+                  <TextInput
+                    ref={labelInputRef}
+                    onFocus={() => setLabelFocused(true)}
+                    onBlur={() => setLabelFocused(false)}
+                    value={button.label}
+                    onChangeText={(label) => {
+                      setButton(
+                        (current) =>
+                          current ?
+                            {
+                              ...current,
+                              label,
+                              message: label,
+                              semanticAction:
+                                current.semanticAction ?
+                                  { ...current.semanticAction, text: label }
+                                : undefined,
+                            }
+                          : current,
+                        (currentImage) => currentImage,
+                      )
+                      setSymbolSearchText(label)
+                    }}
+                    style={{
+                      ...styles.previewInput,
+                      backgroundColor: previewBackground,
+                      borderColor:
+                        labelFocused ? "#555555" : "rgba(128, 128, 128, 0.35)",
+                      boxShadow:
+                        labelFocused ?
+                          "0 0 0 2px rgba(85, 85, 85, 0.25)"
+                        : "0 0 4px rgba(0, 0, 0, 0.15)",
+                      color: previewTextColor,
+                      fontSize: button.style?.fontSize ?? FONT_SIZE.lg,
+                      outlineWidth: 0,
+                      outlineColor: "#555555",
+                      ...webOutlineReset,
+                    }}
+                    placeholderTextColor="#666"
+                  />
                 </View>
               </View>
-              <TabSelector tab={tab} setTab={selectTab} />
-            </>
-          )}
-          <View style={{ flex: 1 }}>
-            {tab === "symbol" && (
-              <SymbolPicker symbol={image} onSelect={onSelectSymbol} />
-            )}
-            {tab === "style" && (
-              <TileStyleSettings
-                button={button}
-                setButton={(newButton) =>
-                  setButton(newButton, (currentImage) => currentImage)
-                }
-              />
-            )}
-            {tab === "actions" && (
-              <TileActionsSettings
-                boardId={boardId}
-                button={button}
-                setButton={(newButton) =>
-                  setButton(newButton, (currentImage) => currentImage)
-                }
-                deleteTile={deleteTile}
-              />
-            )}
+            </View>
+            <TabSelector tab={tab} setTab={setTab} />
+            <View style={{ flex: 1 }}>
+              {tab === "symbol" && (
+                <SymbolPicker symbol={image} onSelect={onSelectSymbol} />
+              )}
+              {tab === "style" && (
+                <TileStyleSettings
+                  button={button}
+                  setButton={(newButton) =>
+                    setButton(newButton, (currentImage) => currentImage)
+                  }
+                />
+              )}
+              {tab === "actions" && (
+                <TileActionsSettings
+                  boardId={boardId}
+                  button={button}
+                  setButton={(newButton) =>
+                    setButton(newButton, (currentImage) => currentImage)
+                  }
+                  deleteTile={deleteTile}
+                />
+              )}
+            </View>
+            {tab === "symbol" && Platform.OS === "web" && <SymbolSearchBar />}
           </View>
-          {tab === "symbol" && Platform.OS === "web" && (
-            <SymbolSearchBar onFocusChange={handleSearchFocusChange} />
-          )}
-        </View>
+        </KeyboardAvoidingView>
       )}
     </TrueSheet>
   )
@@ -438,6 +410,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     position: "relative",
     justifyContent: "flex-end",
+  },
+  compactPreview: {
+    height: 100,
   },
   previewImage: {
     flex: 1,

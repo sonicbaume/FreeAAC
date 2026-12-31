@@ -1,7 +1,13 @@
+/**
+ * Prevents iOS Safari from scrolling/panning the page when the keyboard opens
+ * while a modal sheet is open. Without this, the fixed sheet can shift upward
+ * and leave part of the UI off-screen; we pin the document to the viewport and
+ * reset any visual-viewport scroll until the sheet closes.
+ */
 import { useEffect } from "react"
 import { Platform } from "react-native"
 
-export const resetWindowScroll = () => {
+const resetWindowScroll = () => {
   if (typeof window === "undefined") return
   if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0)
 }
@@ -37,8 +43,12 @@ export const useLockDocumentScroll = (locked: boolean) => {
     body.style.overflow = "hidden"
     html.style.overflow = "hidden"
     resetWindowScroll()
+    window.visualViewport?.addEventListener("scroll", resetWindowScroll)
+    window.visualViewport?.addEventListener("resize", resetWindowScroll)
 
     return () => {
+      window.visualViewport?.removeEventListener("scroll", resetWindowScroll)
+      window.visualViewport?.removeEventListener("resize", resetWindowScroll)
       bodyStyleKeys.forEach((key, index) => {
         body.style[key] = previousBodyStyles[index]
       })

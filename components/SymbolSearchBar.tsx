@@ -6,11 +6,7 @@ import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "../utils/theme"
 
 export const symbolSearchBarHeight = 50
 
-export const SymbolSearchBar = ({
-  onFocusChange,
-}: {
-  onFocusChange?: (focused: boolean) => void
-}) => {
+export const SymbolSearchBar = () => {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
   const bottomInset = Platform.OS === "web" ? 0 : insets.bottom
@@ -33,8 +29,6 @@ export const SymbolSearchBar = ({
         />
         <TextInput
           value={symbolSearchText}
-          onFocus={() => onFocusChange?.(true)}
-          onBlur={() => onFocusChange?.(false)}
           onChangeText={setSymbolSearchText}
           style={{
             ...styles.input,
