@@ -91,6 +91,7 @@ export default function SymbolPicker({
   const {
     data,
     error,
+    isLoading,
     isPending,
     fetchNextPage,
     hasNextPage,
@@ -189,7 +190,13 @@ export default function SymbolPicker({
         : undefined
       }
       ListEmptyComponent={
-        !isPending && !error && debouncedSearchText.trim().length > 0 ?
+        isLoading ?
+          <ActivityIndicator
+            style={styles.symbolAlert}
+            size="large"
+            color={theme.onSurface}
+          />
+        : !isPending && !error && debouncedSearchText.trim().length > 0 ?
           <Text style={styles.symbolAlert}>{t("symbols.noResults")}</Text>
         : undefined
       }
