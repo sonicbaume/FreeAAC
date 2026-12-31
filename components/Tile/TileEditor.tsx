@@ -1,4 +1,5 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
+import { Image } from "expo-image"
 import { useLocalSearchParams } from "expo-router"
 import {
   Camera,
@@ -8,7 +9,7 @@ import {
   Upload,
   Zap,
 } from "lucide-react-native"
-import { useEffect, useRef, useState } from "react"
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Keyboard,
@@ -24,6 +25,7 @@ import { EditTile } from "../../app/[boardId]"
 import { usePagesetActions } from "../../stores/boards"
 import { handleError } from "../../utils/error"
 import { selectImage } from "../../utils/file"
+import { fetchSymbolData } from "../../utils/symbols"
 import {
   FONT_SIZE,
   GAP,
@@ -39,6 +41,27 @@ import TileImage from "./TileImage"
 import { TileActionsSettings, TileStyleSettings } from "./TileSettings"
 
 type Tab = "symbol" | "style" | "actions"
+
+type ValueOrUpdater<T> = T | ((current: T) => T)
+
+const resolveUpdater = <T,>(value: ValueOrUpdater<T>, current: T): T =>
+  typeof value === "function" ? (value as (current: T) => T)(current) : value
+
+const withDimensions = async (image: TileImageData): Promise<TileImageData> => {
+  if (image.width && image.height) return image
+  const source = image.url ?? image.data
+  if (!source) return image
+  try {
+    const loaded = await Image.loadAsync(source)
+    return {
+      ...image,
+      width: Math.round(loaded.width * loaded.scale),
+      height: Math.round(loaded.height * loaded.scale),
+    }
+  } catch {
+    return image
+  }
+}
 
 const sheetDetent = 0.95
 
@@ -105,7 +128,7 @@ export default function TileEditor({
 }: {
   ref: React.RefObject<TrueSheet | null>
   tile: EditTile | undefined
-  setTile: (tile: EditTile) => void
+  setTile: Dispatch<SetStateAction<EditTile | undefined>>
   onClose: () => void
 }) {
   const theme = useTheme()
@@ -125,21 +148,30 @@ export default function TileEditor({
   const button = tile?.button
   const image = tile?.image
   const setButton = (
-    newButton: BoardButton | undefined,
-    newImage: TileImageData | undefined,
+    newButton: ValueOrUpdater<BoardButton | undefined>,
+    newImage: ValueOrUpdater<TileImageData | undefined>,
   ) => {
-    if (tile)
-      setTile({
-        button: newButton,
-        image: newImage,
-        index: tile.index,
-      })
+    setTile((current) => {
+      if (!current) return current
+      return {
+        ...current,
+        button: resolveUpdater(newButton, current.button),
+        image: resolveUpdater(newImage, current.image),
+      }
+    })
   }
   const [tab, setTab] = useState<Tab>("symbol")
   const [labelFocused, setLabelFocused] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
   const [keyboardOpen, setKeyboardOpen] = useState(false)
   const labelInputRef = useRef<TextInput>(null)
+  const selectionRequestRef = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      selectionRequestRef.current += 1
+    }
+  }, [])
 
   useEffect(() => {
     if (Platform.OS !== "web") {
@@ -180,6 +212,7 @@ export default function TileEditor({
   }
 
   const handleDismiss = () => {
+    selectionRequestRef.current += 1
     setLabelFocused(false)
     setSearchFocused(false)
     setKeyboardOpen(false)
@@ -191,11 +224,51 @@ export default function TileEditor({
     ref.current?.dismiss()
   }
 
+  const applyImageToTile = (
+    targetIndex: number,
+    targetButtonId: string,
+    newImage: TileImageData,
+    requestId: number,
+  ) => {
+    setTile((current) => {
+      if (
+        selectionRequestRef.current !== requestId ||
+        !current?.button ||
+        current.index !== targetIndex ||
+        current.button.id !== targetButtonId
+      ) {
+        return current
+      }
+      return {
+        ...current,
+        image: newImage,
+      }
+    })
+  }
+
   const onSelectImage = async (takePhoto: boolean) => {
-    if (!button) return
+    const targetIndex = tile?.index
+    const targetButtonId = button?.id
+    if (targetIndex === undefined || !targetButtonId) return
+    const requestId = ++selectionRequestRef.current
     try {
       const newImage = await selectImage(takePhoto)
-      if (newImage) setButton(button, newImage)
+      if (newImage) {
+        applyImageToTile(targetIndex, targetButtonId, newImage, requestId)
+      }
+    } catch (e) {
+      handleError(e)
+    }
+  }
+
+  const onSelectSymbol = async (symbol: TileImageData) => {
+    const targetIndex = tile?.index
+    const targetButtonId = button?.id
+    if (targetIndex === undefined || !targetButtonId) return
+    const requestId = ++selectionRequestRef.current
+    try {
+      const newImage = await withDimensions(await fetchSymbolData(symbol))
+      applyImageToTile(targetIndex, targetButtonId, newImage, requestId)
     } catch (e) {
       handleError(e)
     }
@@ -237,119 +310,129 @@ export default function TileEditor({
             Platform.OS === "web" ? { height: contentHeight } : { flex: 1 }
           }
         >
-          {!hidePreview && <>
-            <View
-              style={{
-                paddingHorizontal: PADDING.lg,
-                paddingTop: PADDING.lg,
-                backgroundColor: theme.surfaceContainer,
-              }}
-            >
+          {!hidePreview && (
+            <>
               <View
                 style={{
-                  ...styles.preview,
-                  backgroundColor: previewBackground,
-                  ...(previewBorderColor ?
-                    {
-                      borderColor: previewBorderColor,
-                      borderWidth: previewBorderWidth,
-                      borderStyle: "solid",
-                    }
-                  : {}),
+                  paddingHorizontal: PADDING.lg,
+                  paddingTop: PADDING.lg,
+                  backgroundColor: theme.surfaceContainer,
                 }}
               >
-                <Button
-                  variant="primary"
-                  onPress={() => ref.current?.dismiss()}
-                  style={styles.saveButton}
+                <View
+                  style={{
+                    ...styles.preview,
+                    backgroundColor: previewBackground,
+                    ...(previewBorderColor ?
+                      {
+                        borderColor: previewBorderColor,
+                        borderWidth: previewBorderWidth,
+                        borderStyle: "solid",
+                      }
+                    : {}),
+                  }}
                 >
-                  <Check size={ICON_SIZE.md} color={theme.onPrimary} />
-                  <Text style={{ color: theme.onPrimary }}>
-                    {t("common.save")}
-                  </Text>
-                </Button>
-                <View style={styles.previewButtons}>
                   <Button
                     variant="primary"
-                    onPress={() => onSelectImage(true)}
-                    style={styles.cornerButton}
+                    onPress={() => ref.current?.dismiss()}
+                    style={styles.saveButton}
                   >
-                    <Camera size={ICON_SIZE.md} color={theme.onPrimary} />
+                    <Check size={ICON_SIZE.md} color={theme.onPrimary} />
+                    <Text style={{ color: theme.onPrimary }}>
+                      {t("common.save")}
+                    </Text>
                   </Button>
-                  <Button
-                    variant="primary"
-                    onPress={() => onSelectImage(false)}
-                    style={styles.cornerButton}
-                  >
-                    <Upload size={ICON_SIZE.md} color={theme.onPrimary} />
-                  </Button>
-                </View>
-                {previewUri && (
-                  <TileImage uri={previewUri} style={styles.previewImage} />
-                )}
-                <View style={styles.previewLabelContainer}>
-                  <TextInput
-                    ref={labelInputRef}
-                    onFocus={() => setLabelFocused(true)}
-                    onBlur={() => setLabelFocused(false)}
-                    value={button.label}
-                    onChangeText={(label) => {
-                      if (!button) return
-                      setButton(
-                        {
-                          ...button,
-                          label,
-                          message: label,
-                          semanticAction:
-                            button.semanticAction ?
-                              { ...button.semanticAction, text: label }
-                            : undefined,
-                        },
-                        image,
-                      )
-                      setSymbolSearchText(label)
-                    }}
-                    style={{
-                      ...styles.previewInput,
-                      backgroundColor: previewBackground,
-                      borderColor:
-                        labelFocused ? "#555555" : "rgba(128, 128, 128, 0.35)",
-                      boxShadow:
-                        labelFocused ?
-                          "0 0 0 2px rgba(85, 85, 85, 0.25)"
-                        : "0 0 4px rgba(0, 0, 0, 0.15)",
-                      color: previewTextColor,
-                      fontSize: button.style?.fontSize ?? FONT_SIZE.lg,
-                      outlineWidth: 0,
-                      outlineColor: "#555555",
-                      ...webOutlineReset,
-                    }}
-                    placeholderTextColor="#666"
-                  />
+                  <View style={styles.previewButtons}>
+                    <Button
+                      variant="primary"
+                      onPress={() => onSelectImage(true)}
+                      style={styles.cornerButton}
+                    >
+                      <Camera size={ICON_SIZE.md} color={theme.onPrimary} />
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onPress={() => onSelectImage(false)}
+                      style={styles.cornerButton}
+                    >
+                      <Upload size={ICON_SIZE.md} color={theme.onPrimary} />
+                    </Button>
+                  </View>
+                  {previewUri && (
+                    <TileImage uri={previewUri} style={styles.previewImage} />
+                  )}
+                  <View style={styles.previewLabelContainer}>
+                    <TextInput
+                      ref={labelInputRef}
+                      onFocus={() => setLabelFocused(true)}
+                      onBlur={() => setLabelFocused(false)}
+                      value={button.label}
+                      onChangeText={(label) => {
+                        setButton(
+                          (current) =>
+                            current ?
+                              {
+                                ...current,
+                                label,
+                                message: label,
+                                semanticAction:
+                                  current.semanticAction ?
+                                    { ...current.semanticAction, text: label }
+                                  : undefined,
+                              }
+                            : current,
+                          (currentImage) => currentImage,
+                        )
+                        setSymbolSearchText(label)
+                      }}
+                      style={{
+                        ...styles.previewInput,
+                        backgroundColor: previewBackground,
+                        borderColor:
+                          labelFocused ? "#555555" : (
+                            "rgba(128, 128, 128, 0.35)"
+                          ),
+                        boxShadow:
+                          labelFocused ?
+                            "0 0 0 2px rgba(85, 85, 85, 0.25)"
+                          : "0 0 4px rgba(0, 0, 0, 0.15)",
+                        color: previewTextColor,
+                        fontSize: button.style?.fontSize ?? FONT_SIZE.lg,
+                        outlineWidth: 0,
+                        outlineColor: "#555555",
+                        ...webOutlineReset,
+                      }}
+                      placeholderTextColor="#666"
+                    />
+                  </View>
                 </View>
               </View>
-            </View>
-          <TabSelector tab={tab} setTab={selectTab} />
-          </>}
+              <TabSelector tab={tab} setTab={selectTab} />
+            </>
+          )}
           <View style={{ flex: 1 }}>
             {tab === "symbol" && (
               <SymbolPicker
                 label={button.label}
                 symbol={image}
-                onSelect={(newImage) => setButton({ ...button }, newImage)}
+                onSelect={onSelectSymbol}
               />
             )}
             {tab === "style" && (
               <TileStyleSettings
                 button={button}
-                setButton={(newButton) => setButton(newButton, image)}
+                setButton={(newButton) =>
+                  setButton(newButton, (currentImage) => currentImage)
+                }
               />
             )}
             {tab === "actions" && (
               <TileActionsSettings
                 boardId={boardId}
                 button={button}
-                setButton={(newButton) => setButton(newButton, image)}
+                setButton={(newButton) =>
+                  setButton(newButton, (currentImage) => currentImage)
+                }
                 deleteTile={deleteTile}
               />
             )}
