@@ -237,7 +237,7 @@ export default function TileEditor({
             Platform.OS === "web" ? { height: contentHeight } : { flex: 1 }
           }
         >
-          {!hidePreview && (
+          {!hidePreview && <>
             <View
               style={{
                 paddingHorizontal: PADDING.lg,
@@ -329,8 +329,8 @@ export default function TileEditor({
                 </View>
               </View>
             </View>
-          )}
           <TabSelector tab={tab} setTab={selectTab} />
+          </>}
           <View style={{ flex: 1 }}>
             {tab === "symbol" && (
               <SymbolPicker
