@@ -172,7 +172,7 @@ export const searchSymbols = async (
   text: string,
   options: SymbolSearchOptions = {},
 ): Promise<TileImage[]> => {
-  if (!text) return []
+  if (!text.trim()) return []
   const {
     style = "all",
     gender = "all",
