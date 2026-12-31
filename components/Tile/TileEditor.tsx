@@ -40,7 +40,7 @@ import { TileActionsSettings, TileStyleSettings } from "./TileSettings"
 
 type Tab = "symbol" | "style" | "actions"
 
-const sheetDetent = 0.9
+const sheetDetent = 0.95
 
 const webOutlineReset =
   Platform.OS === "web" ?
@@ -210,8 +210,12 @@ export default function TileEditor({
   const previewTextColor =
     button?.style?.fontColor ??
     (button?.style?.backgroundColor ? "#000" : theme.onSurface)
-  const sheetHeight = windowHeight * sheetDetent
-  const sheetTop = windowHeight - sheetHeight
+  const layoutHeight =
+    Platform.OS === "web" && typeof window !== "undefined" ?
+      window.innerHeight
+    : windowHeight
+  const sheetHeight = layoutHeight * sheetDetent
+  const sheetTop = layoutHeight - sheetHeight
   const contentHeight = Math.max(
     0,
     Math.min(sheetHeight, viewportHeight - sheetTop),
@@ -224,6 +228,7 @@ export default function TileEditor({
       detents={[sheetDetent]}
       onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={handleDismiss}
+      draggable={!searchFocused}
       backgroundColor={theme.surface}
     >
       {button && (
