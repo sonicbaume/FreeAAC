@@ -12,7 +12,6 @@ import {
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
-  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
@@ -26,6 +25,7 @@ import { usePagesetActions } from "../../stores/boards"
 import { handleError } from "../../utils/error"
 import { selectImage } from "../../utils/file"
 import { fetchSymbolData } from "../../utils/symbols"
+import { useKeyboardOpen } from "../../utils/useKeyboardOpen"
 import {
   resetWindowScroll,
   useLockDocumentScroll,
@@ -139,15 +139,6 @@ export default function TileEditor({
   const theme = useTheme()
   const { t } = useTranslation()
   const { height: windowHeight } = useWindowDimensions()
-  const [viewportHeight, setViewportHeight] = useState(() =>
-    (
-      Platform.OS === "web" &&
-      typeof window !== "undefined" &&
-      window.visualViewport
-    ) ?
-      window.visualViewport.height
-    : windowHeight,
-  )
   const { boardId } = useLocalSearchParams()
   const { setSymbolSearchText } = usePagesetActions()
   const button = tile?.button
@@ -169,7 +160,10 @@ export default function TileEditor({
   const [labelFocused, setLabelFocused] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
   const [searchActive, setSearchActive] = useState(false)
-  const [keyboardOpen, setKeyboardOpen] = useState(false)
+  const { isKeyboardOpen: keyboardOpen, viewportHeight } = useKeyboardOpen(
+    windowHeight,
+    () => setSearchActive(false),
+  )
   const labelInputRef = useRef<TextInput>(null)
   const selectionRequestRef = useRef(0)
 
@@ -181,46 +175,11 @@ export default function TileEditor({
 
   useLockDocumentScroll(!!button)
 
-  useEffect(() => {
-    if (Platform.OS !== "web") {
-      const show = Keyboard.addListener("keyboardDidShow", () =>
-        setKeyboardOpen(true),
-      )
-      const hide = Keyboard.addListener("keyboardDidHide", () => {
-        setKeyboardOpen(false)
-        setSearchActive(false)
-      })
-      return () => {
-        show.remove()
-        hide.remove()
-      }
-    }
-    if (typeof window === "undefined") return
-    const update = () => {
-      resetWindowScroll()
-      const height = window.visualViewport?.height ?? window.innerHeight
-      setViewportHeight(height)
-      const isCoarsePointer =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(pointer: coarse)").matches
-      const nextKeyboardOpen =
-        isCoarsePointer &&
-        (height < window.innerHeight - 100 ||
-          height < window.screen.height * 0.75)
-      setKeyboardOpen(nextKeyboardOpen)
-      if (!nextKeyboardOpen) setSearchActive(false)
-    }
-    const target = window.visualViewport ?? window
-    target.addEventListener("resize", update)
-    window.visualViewport?.addEventListener("scroll", resetWindowScroll)
-    return () => {
-      target.removeEventListener("resize", update)
-      window.visualViewport?.removeEventListener("scroll", resetWindowScroll)
-    }
-  }, [])
-
   const selectTab = (newTab: Tab) => {
-    if (newTab !== "symbol") setSearchFocused(false)
+    if (newTab !== "symbol") {
+      setSearchFocused(false)
+      setSearchActive(false)
+    }
     setTab(newTab)
   }
 
@@ -240,7 +199,6 @@ export default function TileEditor({
     setLabelFocused(false)
     setSearchFocused(false)
     setSearchActive(false)
-    setKeyboardOpen(false)
     onClose()
   }
 
