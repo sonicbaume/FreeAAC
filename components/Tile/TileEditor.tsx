@@ -144,10 +144,8 @@ export default function TileEditor({
       setViewportHeight(window.visualViewport?.height ?? window.innerHeight)
     const target = window.visualViewport ?? window
     target.addEventListener("resize", update)
-    window.visualViewport?.addEventListener("scroll", update)
     return () => {
       target.removeEventListener("resize", update)
-      window.visualViewport?.removeEventListener("scroll", update)
     }
   }, [])
 
@@ -188,6 +186,7 @@ export default function TileEditor({
       detents={[sheetDetent]}
       onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={onClose}
+      draggable={false}
       backgroundColor={theme.surface}
     >
       {button && (

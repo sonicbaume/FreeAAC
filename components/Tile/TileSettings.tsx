@@ -5,7 +5,15 @@ import {
   AACSemanticIntent,
 } from "@willwade/aac-processors/browser"
 import { useTranslation } from "react-i18next"
-import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native"
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  TextInput,
+  View,
+  ViewStyle,
+} from "react-native"
 import { FONT_SIZE, PADDING, RADIUS, useTheme } from "../../utils/theme"
 import { BoardButton } from "../../utils/types"
 import ColorPicker from "../ColorPicker"
@@ -14,6 +22,11 @@ import { Text } from "../Styled"
 import TileDelete from "./TileDelete"
 
 type PageOption = { value: string | undefined; label: string }
+
+const touchScrollStyle =
+  Platform.OS === "web" ?
+    ({ touchAction: "pan-y" } as unknown as ViewStyle)
+  : {}
 
 const rowStyle = {
   display: "flex" as const,
@@ -41,7 +54,7 @@ export function TileStyleSettings({
   return (
     <ScrollView
       nestedScrollEnabled
-      style={{ flex: 1 }}
+      style={{ flex: 1, ...touchScrollStyle }}
       contentContainerStyle={{ display: "flex", gap: 20, padding: 20 }}
     >
       <View style={rowStyle}>
@@ -171,7 +184,7 @@ export function TileActionsSettings({
   return (
     <ScrollView
       nestedScrollEnabled
-      style={{ flex: 1 }}
+      style={{ flex: 1, ...touchScrollStyle }}
       contentContainerStyle={{ display: "flex", gap: 20, padding: 20 }}
     >
       <View style={rowStyle}>

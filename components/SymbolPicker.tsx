@@ -6,10 +6,12 @@ import { useTranslation } from "react-i18next"
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
   View,
+  ViewStyle,
 } from "react-native"
 import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
 import {
@@ -25,6 +27,10 @@ import { Text } from "./Styled"
 
 const searchBarHeight = 50
 const symbolPageSize = 25
+const touchScrollStyle =
+  Platform.OS === "web" ?
+    ({ touchAction: "pan-y" } as unknown as ViewStyle)
+  : {}
 
 export const SymbolSearchBar = () => {
   const theme = useTheme()
@@ -140,7 +146,7 @@ export default function SymbolPicker({
   return (
     <FlatList
       nestedScrollEnabled
-      style={{ flex: 1 }}
+      style={{ flex: 1, ...touchScrollStyle }}
       contentContainerStyle={styles.symbolList}
       columnWrapperStyle={styles.symbolRow}
       data={results}
