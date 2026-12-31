@@ -41,6 +41,7 @@ export function TileStyleSettings({
   return (
     <ScrollView
       nestedScrollEnabled
+      style={{ flex: 1 }}
       contentContainerStyle={{ display: "flex", gap: 20, padding: 20 }}
     >
       <View style={rowStyle}>
@@ -170,6 +171,7 @@ export function TileActionsSettings({
   return (
     <ScrollView
       nestedScrollEnabled
+      style={{ flex: 1 }}
       contentContainerStyle={{ display: "flex", gap: 20, padding: 20 }}
     >
       <View style={rowStyle}>

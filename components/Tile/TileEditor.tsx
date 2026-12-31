@@ -1,7 +1,14 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { useLocalSearchParams } from "expo-router"
-import { Camera, Check, Upload } from "lucide-react-native"
-import { useRef, useState } from "react"
+import {
+  Camera,
+  Check,
+  Palette,
+  Shapes,
+  Upload,
+  Zap,
+} from "lucide-react-native"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Platform,
@@ -32,12 +39,20 @@ import { TileActionsSettings, TileStyleSettings } from "./TileSettings"
 
 type Tab = "symbol" | "style" | "actions"
 
+const sheetDetent = 1
+
 const webOutlineReset =
   Platform.OS === "web" ?
     ({ outlineStyle: "none" } as unknown as TextStyle)
   : {}
 
 const tabs: Tab[] = ["symbol", "style", "actions"]
+
+const tabIcons = {
+  symbol: Shapes,
+  style: Palette,
+  actions: Zap,
+} as const
 
 const TabSelector = ({
   tab,
@@ -57,26 +72,26 @@ const TabSelector = ({
     <View
       style={{ flexDirection: "row", backgroundColor: theme.surfaceContainer }}
     >
-      {tabs.map((item) => (
-        <Pressable
-          key={item}
-          style={{
-            ...styles.tabButton,
-            borderBottomColor: tab === item ? theme.onSurface : theme.outline,
-            borderBottomWidth: tab === item ? 2 : 1,
-          }}
-          onPress={() => setTab(item)}
-        >
-          <Text
+      {tabs.map((item) => {
+        const Icon = tabIcons[item]
+        const color = tab === item ? theme.onSurface : theme.outline
+        return (
+          <Pressable
+            key={item}
             style={{
-              ...styles.tabButtonText,
-              color: tab === item ? theme.onSurface : theme.outline,
+              ...styles.tabButton,
+              borderBottomColor: color,
+              borderBottomWidth: tab === item ? 2 : 1,
             }}
+            onPress={() => setTab(item)}
           >
-            {labels[item]}
-          </Text>
-        </Pressable>
-      ))}
+            <Icon size={ICON_SIZE.md} color={color} />
+            <Text style={{ ...styles.tabButtonText, color }}>
+              {labels[item]}
+            </Text>
+          </Pressable>
+        )
+      })}
     </View>
   )
 }
@@ -95,6 +110,15 @@ export default function TileEditor({
   const theme = useTheme()
   const { t } = useTranslation()
   const { height: windowHeight } = useWindowDimensions()
+  const [viewportHeight, setViewportHeight] = useState(() =>
+    (
+      Platform.OS === "web" &&
+      typeof window !== "undefined" &&
+      window.visualViewport
+    ) ?
+      window.visualViewport.height
+    : windowHeight,
+  )
   const { boardId } = useLocalSearchParams()
   const { setSymbolSearchText } = usePagesetActions()
   const button = tile?.button
@@ -113,6 +137,19 @@ export default function TileEditor({
   const [tab, setTab] = useState<Tab>("symbol")
   const [labelFocused, setLabelFocused] = useState(false)
   const labelInputRef = useRef<TextInput>(null)
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return
+    const update = () =>
+      setViewportHeight(window.visualViewport?.height ?? window.innerHeight)
+    const target = window.visualViewport ?? window
+    target.addEventListener("resize", update)
+    window.visualViewport?.addEventListener("scroll", update)
+    return () => {
+      target.removeEventListener("resize", update)
+      window.visualViewport?.removeEventListener("scroll", update)
+    }
+  }, [])
 
   const deleteTile = () => {
     setButton(undefined, undefined)
@@ -138,25 +175,31 @@ export default function TileEditor({
   const previewTextColor =
     button?.style?.fontColor ??
     (button?.style?.backgroundColor ? "#000" : theme.onSurface)
+  const sheetHeight = windowHeight * sheetDetent
+  const sheetTop = windowHeight - sheetHeight
+  const contentHeight = Math.max(
+    0,
+    Math.min(sheetHeight, viewportHeight - sheetTop),
+  )
 
   return (
     <TrueSheet
       ref={ref}
-      detents={[0.9]}
+      detents={[sheetDetent]}
       onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={onClose}
       backgroundColor={theme.surface}
-      footer={tab === "symbol" ? <SymbolSearchBar /> : undefined}
     >
       {button && (
         <View
           style={
-            Platform.OS === "web" ? { height: windowHeight * 0.9 } : { flex: 1 }
+            Platform.OS === "web" ? { height: contentHeight } : { flex: 1 }
           }
         >
           <View
             style={{
-              padding: PADDING.lg,
+              paddingHorizontal: PADDING.lg,
+              paddingTop: PADDING.lg,
               backgroundColor: theme.surfaceContainer,
             }}
           >
@@ -245,27 +288,30 @@ export default function TileEditor({
             </View>
           </View>
           <TabSelector tab={tab} setTab={setTab} />
-          {tab === "symbol" && (
-            <SymbolPicker
-              label={button.label}
-              symbol={image}
-              onSelect={(newImage) => setButton({ ...button }, newImage)}
-            />
-          )}
-          {tab === "style" && (
-            <TileStyleSettings
-              button={button}
-              setButton={(newButton) => setButton(newButton, image)}
-            />
-          )}
-          {tab === "actions" && (
-            <TileActionsSettings
-              boardId={boardId}
-              button={button}
-              setButton={(newButton) => setButton(newButton, image)}
-              deleteTile={deleteTile}
-            />
-          )}
+          <View style={{ flex: 1 }}>
+            {tab === "symbol" && (
+              <SymbolPicker
+                label={button.label}
+                symbol={image}
+                onSelect={(newImage) => setButton({ ...button }, newImage)}
+              />
+            )}
+            {tab === "style" && (
+              <TileStyleSettings
+                button={button}
+                setButton={(newButton) => setButton(newButton, image)}
+              />
+            )}
+            {tab === "actions" && (
+              <TileActionsSettings
+                boardId={boardId}
+                button={button}
+                setButton={(newButton) => setButton(newButton, image)}
+                deleteTile={deleteTile}
+              />
+            )}
+          </View>
+          {tab === "symbol" && <SymbolSearchBar />}
         </View>
       )}
     </TrueSheet>
@@ -321,8 +367,10 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
+    flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    gap: GAP.xs,
     height: 40,
   },
   tabButtonText: {

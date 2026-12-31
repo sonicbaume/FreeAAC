@@ -233,7 +233,6 @@ const styles = StyleSheet.create({
   },
   symbolList: {
     padding: PADDING.xl,
-    paddingBottom: PADDING.xl + searchBarHeight,
     gap: GAP.lg,
     flexGrow: 1,
   },
