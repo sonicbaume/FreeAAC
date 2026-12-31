@@ -1,9 +1,17 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet"
 import { useLocalSearchParams } from "expo-router"
-import { Check } from "lucide-react-native"
-import { useState } from "react"
+import { Camera, Check, Upload } from "lucide-react-native"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native"
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  TextStyle,
+  useWindowDimensions,
+  View,
+} from "react-native"
 import { EditTile } from "../../app/[boardId]"
 import { usePagesetActions } from "../../stores/boards"
 import { handleError } from "../../utils/error"
@@ -16,12 +24,20 @@ import {
   RADIUS,
   useTheme,
 } from "../../utils/theme"
-import { BoardButton, TileImage } from "../../utils/types"
-import { Text } from "../Styled"
+import { BoardButton, TileImage as TileImageData } from "../../utils/types"
+import { Button, Text } from "../Styled"
 import SymbolPicker, { SymbolSearchBar } from "../SymbolPicker"
-import TileSettings from "./TileSettings"
+import TileImage from "./TileImage"
+import { TileActionsSettings, TileStyleSettings } from "./TileSettings"
 
-type Tab = "settings" | "symbol"
+type Tab = "symbol" | "style" | "actions"
+
+const webOutlineReset =
+  Platform.OS === "web" ?
+    ({ outlineStyle: "none" } as unknown as TextStyle)
+  : {}
+
+const tabs: Tab[] = ["symbol", "style", "actions"]
 
 const TabSelector = ({
   tab,
@@ -32,45 +48,35 @@ const TabSelector = ({
 }) => {
   const theme = useTheme()
   const { t } = useTranslation()
+  const labels: Record<Tab, string> = {
+    symbol: t("tile.symbol"),
+    style: t("tile.style"),
+    actions: t("tile.actions"),
+  }
   return (
     <View
       style={{ flexDirection: "row", backgroundColor: theme.surfaceContainer }}
     >
-      <Pressable
-        style={{
-          ...styles.tabButton,
-          borderBottomColor: tab === "symbol" ? theme.onSurface : theme.outline,
-          borderBottomWidth: tab === "symbol" ? 2 : 1,
-        }}
-        onPress={() => setTab("symbol")}
-      >
-        <Text
+      {tabs.map((item) => (
+        <Pressable
+          key={item}
           style={{
-            ...styles.tabButtonText,
-            color: tab === "symbol" ? theme.onSurface : theme.outline,
+            ...styles.tabButton,
+            borderBottomColor: tab === item ? theme.onSurface : theme.outline,
+            borderBottomWidth: tab === item ? 2 : 1,
           }}
+          onPress={() => setTab(item)}
         >
-          {t("tile.symbol")}
-        </Text>
-      </Pressable>
-      <Pressable
-        style={{
-          ...styles.tabButton,
-          borderBottomColor:
-            tab === "settings" ? theme.onSurface : theme.outline,
-          borderBottomWidth: tab === "settings" ? 2 : 1,
-        }}
-        onPress={() => setTab("settings")}
-      >
-        <Text
-          style={{
-            ...styles.tabButtonText,
-            color: tab === "settings" ? theme.onSurface : theme.outline,
-          }}
-        >
-          {t("tile.settings")}
-        </Text>
-      </Pressable>
+          <Text
+            style={{
+              ...styles.tabButtonText,
+              color: tab === item ? theme.onSurface : theme.outline,
+            }}
+          >
+            {labels[item]}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   )
 }
@@ -87,13 +93,15 @@ export default function TileEditor({
   onClose: () => void
 }) {
   const theme = useTheme()
+  const { t } = useTranslation()
+  const { height: windowHeight } = useWindowDimensions()
   const { boardId } = useLocalSearchParams()
   const { setSymbolSearchText } = usePagesetActions()
   const button = tile?.button
   const image = tile?.image
   const setButton = (
     newButton: BoardButton | undefined,
-    newImage: TileImage | undefined,
+    newImage: TileImageData | undefined,
   ) => {
     if (tile)
       setTile({
@@ -103,6 +111,8 @@ export default function TileEditor({
       })
   }
   const [tab, setTab] = useState<Tab>("symbol")
+  const [labelFocused, setLabelFocused] = useState(false)
+  const labelInputRef = useRef<TextInput>(null)
 
   const deleteTile = () => {
     setButton(undefined, undefined)
@@ -112,82 +122,148 @@ export default function TileEditor({
   const onSelectImage = async (takePhoto: boolean) => {
     if (!button) return
     try {
-      const image = await selectImage(takePhoto)
-      if (image) setButton(button, image)
+      const newImage = await selectImage(takePhoto)
+      if (newImage) setButton(button, newImage)
     } catch (e) {
       handleError(e)
     }
   }
 
+  const previewUri =
+    image?.data ?? image?.url ?? image?.data_url ?? button?.image
+  const previewBackground =
+    button?.style?.backgroundColor ?? theme.surfaceContainer
+  const previewBorderColor = button?.style?.borderColor
+  const previewBorderWidth = button?.style?.borderWidth ?? 2
+  const previewTextColor =
+    button?.style?.fontColor ??
+    (button?.style?.backgroundColor ? "#000" : theme.onSurface)
+
   return (
     <TrueSheet
       ref={ref}
-      detents={Platform.OS === "web" ? [0.75] : [0.5, 0.75, 1]}
+      detents={[0.9]}
+      onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={onClose}
       backgroundColor={theme.surface}
-      scrollable
-      footer={
-        tab === "symbol" ?
-          <SymbolSearchBar
-            onSelectImage={() => onSelectImage(false)}
-            onTakePhoto={() => onSelectImage(true)}
-          />
-        : undefined
-      }
+      footer={tab === "symbol" ? <SymbolSearchBar /> : undefined}
     >
       {button && (
-        <View style={{ flex: 1 }}>
+        <View
+          style={
+            Platform.OS === "web" ? { height: windowHeight * 0.9 } : { flex: 1 }
+          }
+        >
           <View
             style={{
-              ...styles.labelContainer,
-              padding: PADDING.xl,
+              padding: PADDING.lg,
               backgroundColor: theme.surfaceContainer,
             }}
           >
-            <TextInput
-              value={button?.label}
-              onChangeText={(label) => {
-                if (!button) return
-                setButton(
-                  {
-                    ...button,
-                    label,
-                    message: label,
-                    semanticAction:
-                      button.semanticAction ?
-                        { ...button.semanticAction, text: label }
-                      : undefined,
-                  },
-                  image,
-                )
-                setSymbolSearchText(label)
-              }}
+            <View
               style={{
-                ...styles.input,
-                ...styles.inputBorder,
-                backgroundColor: theme.surface,
-                color: theme.onSurface,
-                borderColor: theme.outline,
+                ...styles.preview,
+                backgroundColor: previewBackground,
+                ...(previewBorderColor ?
+                  {
+                    borderColor: previewBorderColor,
+                    borderWidth: previewBorderWidth,
+                    borderStyle: "solid",
+                  }
+                : {}),
               }}
-            />
-            <Pressable onPress={() => ref.current?.dismiss()}>
-              <Check size={ICON_SIZE.xl} color={theme.onSurface} />
-            </Pressable>
+            >
+              <Button
+                variant="primary"
+                onPress={() => ref.current?.dismiss()}
+                style={styles.saveButton}
+              >
+                <Check size={ICON_SIZE.md} color={theme.onPrimary} />
+                <Text style={{ color: theme.onPrimary }}>
+                  {t("common.save")}
+                </Text>
+              </Button>
+              <View style={styles.previewButtons}>
+                <Button
+                  variant="primary"
+                  onPress={() => onSelectImage(true)}
+                  style={styles.cornerButton}
+                >
+                  <Camera size={ICON_SIZE.md} color={theme.onPrimary} />
+                </Button>
+                <Button
+                  variant="primary"
+                  onPress={() => onSelectImage(false)}
+                  style={styles.cornerButton}
+                >
+                  <Upload size={ICON_SIZE.md} color={theme.onPrimary} />
+                </Button>
+              </View>
+              {previewUri && (
+                <TileImage uri={previewUri} style={styles.previewImage} />
+              )}
+              <View style={styles.previewLabelContainer}>
+                <TextInput
+                  ref={labelInputRef}
+                  onFocus={() => setLabelFocused(true)}
+                  onBlur={() => setLabelFocused(false)}
+                  value={button.label}
+                  onChangeText={(label) => {
+                    if (!button) return
+                    setButton(
+                      {
+                        ...button,
+                        label,
+                        message: label,
+                        semanticAction:
+                          button.semanticAction ?
+                            { ...button.semanticAction, text: label }
+                          : undefined,
+                      },
+                      image,
+                    )
+                    setSymbolSearchText(label)
+                  }}
+                  style={{
+                    ...styles.previewInput,
+                    backgroundColor: previewBackground,
+                    borderColor:
+                      labelFocused ? "#555555" : "rgba(128, 128, 128, 0.35)",
+                    boxShadow:
+                      labelFocused ?
+                        "0 0 0 2px rgba(85, 85, 85, 0.25)"
+                      : "0 0 4px rgba(0, 0, 0, 0.15)",
+                    color: previewTextColor,
+                    fontSize: button.style?.fontSize ?? FONT_SIZE.lg,
+                    outlineWidth: 0,
+                    outlineColor: "#555555",
+                    ...webOutlineReset,
+                  }}
+                  placeholderTextColor="#666"
+                />
+              </View>
+            </View>
           </View>
           <TabSelector tab={tab} setTab={setTab} />
-          {tab === "settings" && (
-            <TileSettings
-              boardId={boardId}
-              button={button}
-              setButton={(newButton) => setButton(newButton, image)}
-              deleteTile={deleteTile}
-            />
-          )}
           {tab === "symbol" && (
             <SymbolPicker
               label={button.label}
               symbol={image}
-              onSelect={(image) => setButton({ ...button }, image)}
+              onSelect={(newImage) => setButton({ ...button }, newImage)}
+            />
+          )}
+          {tab === "style" && (
+            <TileStyleSettings
+              button={button}
+              setButton={(newButton) => setButton(newButton, image)}
+            />
+          )}
+          {tab === "actions" && (
+            <TileActionsSettings
+              boardId={boardId}
+              button={button}
+              setButton={(newButton) => setButton(newButton, image)}
+              deleteTile={deleteTile}
             />
           )}
         </View>
@@ -197,21 +273,51 @@ export default function TileEditor({
 }
 
 const styles = StyleSheet.create({
-  labelContainer: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: GAP.lg,
+  preview: {
+    height: 200,
+    borderRadius: RADIUS.lg,
+    overflow: "hidden",
+    position: "relative",
+    justifyContent: "flex-end",
   },
-  input: {
+  previewImage: {
     flex: 1,
-    paddingVertical: PADDING.lg,
-    paddingLeft: PADDING.lg,
-    fontSize: FONT_SIZE.lg,
+    width: "100%",
+    pointerEvents: "none",
   },
-  inputBorder: {
+  previewLabelContainer: {
+    padding: PADDING.md,
+  },
+  previewInput: {
+    paddingVertical: PADDING.md,
+    paddingHorizontal: PADDING.lg,
+    textAlign: "center",
     borderWidth: 1,
     borderRadius: RADIUS.md,
+  },
+  saveButton: {
+    position: "absolute",
+    top: PADDING.md,
+    right: PADDING.md,
+    zIndex: 1,
+    height: 36,
+    paddingVertical: 0,
+    paddingHorizontal: PADDING.lg,
+    borderRadius: RADIUS.round,
+  },
+  previewButtons: {
+    position: "absolute",
+    top: PADDING.md,
+    left: PADDING.md,
+    zIndex: 1,
+    flexDirection: "row",
+    gap: GAP.md,
+  },
+  cornerButton: {
+    width: 36,
+    height: 36,
+    padding: 0,
+    borderRadius: RADIUS.round,
   },
   tabButton: {
     flex: 1,

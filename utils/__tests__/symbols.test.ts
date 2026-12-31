@@ -83,6 +83,21 @@ describe("searchSymbols", () => {
     expect(url.searchParams.get("adult")).toBe("true")
   })
 
+  it("passes pagination params", async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ results: [] }),
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await searchSymbols("dog", { page: 3, limit: 25 })
+
+    const url = new URL((fetchMock.mock.calls[0] as unknown[])[0] as string)
+    expect(url.searchParams.get("page")).toBe("3")
+    expect(url.searchParams.get("limit")).toBe("25")
+  })
+
   it("stores fetched SVG symbols as embedded data", async () => {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><rect width="64" height="48"/></svg>'

@@ -10,6 +10,8 @@ export type SymbolSearchOptions = {
   style?: SymbolStyle
   gender?: SymbolGender
   adult?: boolean
+  page?: number
+  limit?: number
 }
 const defaultRetryDelayMs = 1000
 const maxRetryDelayMs = 10_000
@@ -126,9 +128,9 @@ export const fetchSymbolData = async (image: TileImage): Promise<TileImage> => {
     ?.split(";")[0]
     ?.trim()
   const mimeType =
-    contentType?.startsWith("image/") ? contentType : (
-      getMimeTypeFromPath(image.path ?? image.url)
-    )
+    contentType?.startsWith("image/") ?
+      contentType
+    : getMimeTypeFromPath(image.path ?? image.url)
   const bytes = new Uint8Array(await response.arrayBuffer())
   const dimensions =
     mimeType === "image/svg+xml" ?
@@ -150,11 +152,18 @@ export const searchSymbols = async (
   options: SymbolSearchOptions = {},
 ): Promise<TileImage[]> => {
   if (!text) return []
-  const { style = "all", gender = "all", adult = false } = options
+  const {
+    style = "all",
+    gender = "all",
+    adult = false,
+    page = 1,
+    limit = 50,
+  } = options
   const params = new URLSearchParams({
     q: text,
     lang: i18n.language?.split(/[-_]/)[0] ?? "en",
-    limit: "50",
+    limit: String(limit),
+    page: String(page),
     style,
     gender,
     adult: String(adult),

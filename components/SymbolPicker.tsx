@@ -1,18 +1,16 @@
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import { Image } from "expo-image"
-import { Camera, Search, Upload } from "lucide-react-native"
-import { useEffect, useState } from "react"
+import { Search } from "lucide-react-native"
+import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ActivityIndicator,
-  Platform,
+  FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   TextInput,
   View,
 } from "react-native"
-import { useTranslation } from "react-i18next"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
 import {
   useSymbolAdult,
@@ -23,28 +21,19 @@ import { handleError } from "../utils/error"
 import { fetchSymbolData, searchSymbols } from "../utils/symbols"
 import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "../utils/theme"
 import { TileImage } from "../utils/types"
-import { Button, Text } from "./Styled"
+import { Text } from "./Styled"
 
 const searchBarHeight = 50
-const isIPad = Platform.OS === "ios" && Platform.isPad
+const symbolPageSize = 25
 
-export const SymbolSearchBar = ({
-  onSelectImage,
-  onTakePhoto,
-}: {
-  onSelectImage: () => void
-  onTakePhoto: () => void
-}) => {
+export const SymbolSearchBar = () => {
   const theme = useTheme()
-  const insets = useSafeAreaInsets()
-  const bottomInset = isIPad ? 0 : insets.bottom
   const symbolSearchText = useSymbolSearchText()
   const { setSymbolSearchText } = usePagesetActions()
   return (
     <View
       style={{
         ...styles.searchBarContainer,
-        paddingBottom: bottomInset,
         backgroundColor: theme.surface,
         borderTopColor: theme.outline,
       }}
@@ -65,20 +54,6 @@ export const SymbolSearchBar = ({
           }}
         />
       </View>
-      <Button
-        variant="primary"
-        onPress={onTakePhoto}
-        style={{ margin: PADDING.sm }}
-      >
-        <Camera size={ICON_SIZE.lg} color={theme.onPrimary} />
-      </Button>
-      <Button
-        variant="primary"
-        onPress={onSelectImage}
-        style={{ margin: PADDING.sm }}
-      >
-        <Upload size={ICON_SIZE.lg} color={theme.onPrimary} />
-      </Button>
     </View>
   )
 }
@@ -118,7 +93,14 @@ export default function SymbolPicker({
     const timeout = setTimeout(() => setDebouncedSearchText(searchText), 300)
     return () => clearTimeout(timeout)
   }, [searchText])
-  const { isPending, error, data } = useQuery({
+  const {
+    data,
+    error,
+    isPending,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: [
       "symbols",
       debouncedSearchText,
@@ -127,94 +109,137 @@ export default function SymbolPicker({
       symbolGender,
       symbolAdult,
     ],
-    queryFn: () =>
+    queryFn: ({ pageParam }) =>
       searchSymbols(debouncedSearchText, {
         style: symbolStyle,
         gender: symbolGender,
         adult: symbolAdult,
+        page: pageParam,
+        limit: symbolPageSize,
       }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) =>
+      lastPage.length === symbolPageSize ? pages.length + 1 : undefined,
+    enabled: debouncedSearchText.trim().length > 0,
     staleTime: 5 * 60 * 1000,
     retry: false,
   })
-  const insets = useSafeAreaInsets()
-  const bottomInset = isIPad ? 0 : insets.bottom
-  const symbols =
-    data && symbol ?
-      [symbol, ...data.filter((image) => image.id !== symbol.id)]
-    : data ? data
-    : symbol ? [symbol]
-    : []
+  const results = data?.pages.flat() ?? []
+  const hasScrolledRef = useRef(false)
+  const fetchingNextPageRef = useRef(false)
+  useEffect(() => {
+    hasScrolledRef.current = false
+  }, [
+    debouncedSearchText,
+    i18n.language,
+    symbolStyle,
+    symbolGender,
+    symbolAdult,
+  ])
+
   return (
-    <ScrollView
+    <FlatList
       nestedScrollEnabled
-      style={{ marginBottom: bottomInset + 50 }}
-      contentContainerStyle={{ alignItems: "center" }}
-    >
-      {error && (
-        <Text style={styles.symbolAlert}>
-          {t("symbols.error", { error: String(error) })}
-        </Text>
-      )}
-      {symbols && symbols.length > 0 && (
-        <View style={styles.symbolContainer}>
-          {symbols.map((s, index) => (
-            <Pressable
-              key={index}
-              onPress={async () => {
-                try {
-                  onSelect(await withDimensions(await fetchSymbolData(s)))
-                } catch (e) {
-                  handleError(e)
-                }
-              }}
-              style={
-                symbol && s.id === symbol.id ?
-                  { ...styles.selectedSymbol, outlineColor: theme.onSurface }
-                : undefined
+      style={{ flex: 1 }}
+      contentContainerStyle={styles.symbolList}
+      columnWrapperStyle={styles.symbolRow}
+      data={results}
+      numColumns={5}
+      keyExtractor={(item) => item.id}
+      scrollEventThrottle={16}
+      onScroll={(event) => {
+        if (event.nativeEvent.contentOffset.y > 0) hasScrolledRef.current = true
+      }}
+      renderItem={({ item: s }) => {
+        const selected =
+          symbol && (s.id === symbol.id || (s.url && s.url === symbol.url))
+        return (
+          <Pressable
+            onPress={async () => {
+              try {
+                onSelect(await withDimensions(await fetchSymbolData(s)))
+              } catch (e) {
+                handleError(e)
               }
-            >
-              <Image
-                source={s.url ?? s.data}
-                style={styles.symbol}
-                cachePolicy="memory"
-              />
-            </Pressable>
-          ))}
-        </View>
-      )}
-      {isPending && (
-        <ActivityIndicator
-          style={styles.symbolAlert}
-          size="large"
-          color={theme.onSurface}
-        />
-      )}
-      {data && data.length === 0 && (
-        <Text style={styles.symbolAlert}>{t("symbols.noResults")}</Text>
-      )}
-    </ScrollView>
+            }}
+            style={[
+              styles.symbolButton,
+              selected && {
+                ...styles.selectedSymbol,
+                outlineColor: theme.onSurface,
+              },
+            ]}
+          >
+            <Image
+              source={s.url ?? s.data ?? s.data_url}
+              style={styles.symbol}
+              cachePolicy="memory"
+            />
+          </Pressable>
+        )
+      }}
+      onEndReached={() => {
+        if (
+          !hasScrolledRef.current ||
+          !hasNextPage ||
+          isFetchingNextPage ||
+          fetchingNextPageRef.current
+        )
+          return
+        fetchingNextPageRef.current = true
+        void fetchNextPage().finally(() => {
+          fetchingNextPageRef.current = false
+        })
+      }}
+      onEndReachedThreshold={0.1}
+      ListHeaderComponent={
+        error ?
+          <Text style={styles.symbolAlert}>
+            {t("symbols.error", { error: String(error) })}
+          </Text>
+        : undefined
+      }
+      ListEmptyComponent={
+        !isPending && !error && debouncedSearchText.trim().length > 0 ?
+          <Text style={styles.symbolAlert}>{t("symbols.noResults")}</Text>
+        : undefined
+      }
+      ListFooterComponent={
+        isFetchingNextPage ?
+          <ActivityIndicator
+            style={styles.symbolAlert}
+            size="large"
+            color={theme.onSurface}
+          />
+        : undefined
+      }
+    />
   )
 }
 
 const styles = StyleSheet.create({
-  header: {
-    fontSize: FONT_SIZE.md,
-    marginBottom: PADDING.lg,
-  },
   symbol: {
-    width: 100,
-    height: 100,
+    width: "100%",
+    height: "100%",
+  },
+  symbolButton: {
+    flex: 1,
+    maxWidth: 100,
+    aspectRatio: 1,
   },
   symbolAlert: {
     marginTop: PADDING.xxl,
+    textAlign: "center",
   },
-  symbolContainer: {
-    display: "flex",
-    flexWrap: "wrap",
-    flexDirection: "row",
-    gap: GAP.xl,
+  symbolList: {
     padding: PADDING.xl,
+    paddingBottom: PADDING.xl + searchBarHeight,
+    gap: GAP.lg,
+    flexGrow: 1,
+  },
+  symbolRow: {
     justifyContent: "center",
+    gap: GAP.lg,
   },
   selectedSymbol: {
     outlineWidth: 2,
@@ -223,7 +248,6 @@ const styles = StyleSheet.create({
     boxShadow: "1px 1px 10px black",
   },
   searchBarContainer: {
-    flex: 1,
     flexDirection: "row",
     borderTopWidth: 1,
   },

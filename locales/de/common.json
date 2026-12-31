@@ -14,7 +14,8 @@
     "none": "(keine)",
     "deleteItem": "{{item}} löschen",
     "export": "Exportieren",
-    "import": "Importieren"
+    "import": "Importieren",
+    "save": "Speichern"
   },
   "titles": {
     "settings": "Einstellungen",
@@ -104,6 +105,8 @@
   "tile": {
     "symbol": "Symbol",
     "settings": "Einstellungen",
+    "style": "Stil",
+    "actions": "Aktionen",
     "vocalization": "Aussprache",
     "navigate": "Navigieren",
     "background": "Hintergrund",
