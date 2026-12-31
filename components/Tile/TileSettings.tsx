@@ -50,7 +50,8 @@ export function TileStyleSettings({
 }) {
   const theme = useTheme()
   const { t } = useTranslation()
-  const isVisible = button.visibility !== "Hidden"
+  const isVisible =
+    button.visibility !== "Hidden" && button.visibility !== "Disabled"
   return (
     <ScrollView
       nestedScrollEnabled

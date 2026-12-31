@@ -73,7 +73,6 @@ export default function SymbolPicker({
   onSelect,
   symbol,
 }: {
-  label: string
   symbol: TileImage | undefined
   onSelect: (symbol: TileImage) => void
 }) {

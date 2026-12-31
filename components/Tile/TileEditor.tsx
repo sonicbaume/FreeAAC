@@ -412,11 +412,7 @@ export default function TileEditor({
           )}
           <View style={{ flex: 1 }}>
             {tab === "symbol" && (
-              <SymbolPicker
-                label={button.label}
-                symbol={image}
-                onSelect={onSelectSymbol}
-              />
+              <SymbolPicker symbol={image} onSelect={onSelectSymbol} />
             )}
             {tab === "style" && (
               <TileStyleSettings

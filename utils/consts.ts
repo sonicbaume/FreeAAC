@@ -247,13 +247,6 @@ export const defaultColValue = "6"
 
 //TODO Add support for Disabled, Empty and PointerAndTouchOnly
 export type ButtonVisibility = "Visible" | "Hidden"
-export const buttonVisibilityValues: {
-  value: ButtonVisibility
-  labelKey: string
-}[] = [
-  { value: "Visible", labelKey: "options.visibility.visible" },
-  { value: "Hidden", labelKey: "options.visibility.hidden" },
-]
 
 export const tileSpacingWidthThreshold = 1200
 export const tileSpacingValues = [
