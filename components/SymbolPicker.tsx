@@ -1,6 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { Image } from "expo-image"
-import { Search } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
@@ -10,69 +9,26 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
-  View,
   ViewStyle,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
+import { useSymbolSearchText } from "../stores/boards"
 import {
   useSymbolAdult,
   useSymbolGender,
   useSymbolStyle,
 } from "../stores/prefs"
 import { searchSymbols } from "../utils/symbols"
-import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "../utils/theme"
+import { GAP, PADDING, useTheme } from "../utils/theme"
 import { TileImage } from "../utils/types"
+import { symbolSearchBarHeight } from "./SymbolSearchBar"
 import { Text } from "./Styled"
 
-const searchBarHeight = 50
 const symbolPageSize = 25
 const touchScrollStyle =
   Platform.OS === "web" ?
     ({ touchAction: "pan-y" } as unknown as ViewStyle)
   : {}
-
-export const SymbolSearchBar = ({
-  onFocusChange,
-}: {
-  onFocusChange?: (focused: boolean) => void
-}) => {
-  const theme = useTheme()
-  const insets = useSafeAreaInsets()
-  const bottomInset = Platform.OS === "web" ? 0 : insets.bottom
-  const symbolSearchText = useSymbolSearchText()
-  const { setSymbolSearchText } = usePagesetActions()
-  return (
-    <View
-      style={{
-        ...styles.searchBarContainer,
-        paddingBottom: bottomInset,
-        backgroundColor: theme.surface,
-        borderTopColor: theme.outline,
-      }}
-    >
-      <View style={{ ...styles.searchBar, backgroundColor: theme.surface }}>
-        <Search
-          size={ICON_SIZE.md}
-          style={styles.inputIcon}
-          color={theme.onSurface}
-        />
-        <TextInput
-          value={symbolSearchText}
-          onFocus={() => onFocusChange?.(true)}
-          onBlur={() => onFocusChange?.(false)}
-          onChangeText={setSymbolSearchText}
-          style={{
-            ...styles.input,
-            paddingLeft: 40,
-            color: theme.onSurface,
-          }}
-        />
-      </View>
-    </View>
-  )
-}
 
 export default function SymbolPicker({
   onSelect,
@@ -150,7 +106,7 @@ export default function SymbolPicker({
         {
           paddingBottom:
             PADDING.xl +
-            (Platform.OS === "web" ? 0 : searchBarHeight + bottomInset),
+            (Platform.OS === "web" ? 0 : symbolSearchBarHeight + bottomInset),
         },
       ]}
       columnWrapperStyle={styles.symbolRow}
@@ -247,7 +203,6 @@ const styles = StyleSheet.create({
   },
   symbolList: {
     padding: PADDING.xl,
-    paddingBottom: PADDING.xl + (Platform.OS === "web" ? 0 : searchBarHeight),
     gap: GAP.lg,
     flexGrow: 1,
   },
@@ -260,27 +215,5 @@ const styles = StyleSheet.create({
     outlineStyle: "solid",
     zIndex: 1,
     boxShadow: "1px 1px 10px black",
-  },
-  searchBarContainer: {
-    flexDirection: "row",
-    borderTopWidth: 1,
-  },
-  searchBar: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: GAP.lg,
-    height: searchBarHeight,
-  },
-  input: {
-    flex: 1,
-    paddingLeft: GAP.lg + PADDING.xxl,
-    paddingVertical: PADDING.lg,
-    fontSize: FONT_SIZE.lg,
-  },
-  inputIcon: {
-    position: "absolute",
-    left: GAP.lg,
   },
 })

@@ -40,7 +40,8 @@ import {
 } from "../../utils/theme"
 import { BoardButton, TileImage as TileImageData } from "../../utils/types"
 import { Button, Text } from "../Styled"
-import SymbolPicker, { SymbolSearchBar } from "../SymbolPicker"
+import SymbolPicker from "../SymbolPicker"
+import { SymbolSearchBar } from "../SymbolSearchBar"
 import TileImage from "./TileImage"
 import { TileActionsSettings, TileStyleSettings } from "./TileSettings"
 
