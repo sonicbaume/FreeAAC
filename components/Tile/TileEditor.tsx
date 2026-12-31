@@ -224,7 +224,6 @@ export default function TileEditor({
       detents={[sheetDetent]}
       onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={handleDismiss}
-      draggable={!(keyboardOpen && (labelFocused || searchFocused))}
       backgroundColor={theme.surface}
     >
       {button && (
