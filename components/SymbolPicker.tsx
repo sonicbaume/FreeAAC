@@ -32,7 +32,11 @@ const touchScrollStyle =
     ({ touchAction: "pan-y" } as unknown as ViewStyle)
   : {}
 
-export const SymbolSearchBar = () => {
+export const SymbolSearchBar = ({
+  onFocusChange,
+}: {
+  onFocusChange?: (focused: boolean) => void
+}) => {
   const theme = useTheme()
   const symbolSearchText = useSymbolSearchText()
   const { setSymbolSearchText } = usePagesetActions()
@@ -52,6 +56,8 @@ export const SymbolSearchBar = () => {
         />
         <TextInput
           value={symbolSearchText}
+          onFocus={() => onFocusChange?.(true)}
+          onBlur={() => onFocusChange?.(false)}
           onChangeText={setSymbolSearchText}
           style={{
             ...styles.input,
