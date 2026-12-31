@@ -12,6 +12,7 @@ export type SymbolSearchOptions = {
   adult?: boolean
   page?: number
   limit?: number
+  signal?: AbortSignal
 }
 const defaultRetryDelayMs = 1000
 const maxRetryDelayMs = 10_000
@@ -40,8 +41,28 @@ const toAbsoluteUrl = (url: string) => {
   return `${symbolApiOrigin}${url.startsWith("/") ? "" : "/"}${url}`
 }
 
-const wait = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms))
+const createAbortError = () => {
+  const error = new Error("Aborted")
+  error.name = "AbortError"
+  return error
+}
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? createAbortError())
+      return
+    }
+    const onAbort = () => {
+      clearTimeout(timeout)
+      reject(signal?.reason ?? createAbortError())
+    }
+    const timeout = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener("abort", onAbort, { once: true })
+  })
 
 const parseRetryAfter = (header: string | null | undefined) => {
   if (!header) return defaultRetryDelayMs
@@ -52,12 +73,12 @@ const parseRetryAfter = (header: string | null | undefined) => {
   return defaultRetryDelayMs
 }
 
-const fetchWithRetry = async (url: string) => {
+const fetchWithRetry = async (url: string, signal?: AbortSignal) => {
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url)
+    const response = signal ? await fetch(url, { signal }) : await fetch(url)
     if (response.status === 429 && attempt < maxRateLimitRetries) {
       const retryAfter = response.headers?.get("Retry-After")
-      await wait(Math.min(parseRetryAfter(retryAfter), maxRetryDelayMs))
+      await wait(Math.min(parseRetryAfter(retryAfter), maxRetryDelayMs), signal)
       continue
     }
     return response
@@ -158,6 +179,7 @@ export const searchSymbols = async (
     adult = false,
     page = 1,
     limit = 50,
+    signal,
   } = options
   const params = new URLSearchParams({
     q: text,
@@ -169,7 +191,7 @@ export const searchSymbols = async (
     adult: String(adult),
   })
   const url = `${symbolSearchUrl}?${params.toString()}`
-  const response = await fetchWithRetry(url)
+  const response = await fetchWithRetry(url, signal)
   if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
   const data = (await response.json()) as SymbolSearchResponse
   return (data.results ?? []).map((item) => {

@@ -105,13 +105,14 @@ export default function SymbolPicker({
       symbolGender,
       symbolAdult,
     ],
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam, signal }) =>
       searchSymbols(debouncedSearchText, {
         style: symbolStyle,
         gender: symbolGender,
         adult: symbolAdult,
         page: pageParam,
         limit: symbolPageSize,
+        signal,
       }),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) =>

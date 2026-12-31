@@ -186,6 +186,39 @@ describe("searchSymbols", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it("forwards the abort signal to fetch", async () => {
+    const controller = new AbortController()
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ results: [] }),
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await searchSymbols("dog", { signal: controller.signal })
+
+    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
+      signal: controller.signal,
+    })
+  })
+
+  it("aborts retry waits when the signal is aborted", async () => {
+    const controller = new AbortController()
+    const fetchMock = jest.fn(async () => ({
+      ok: false,
+      status: 429,
+      headers: { get: () => "10" },
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const promise = searchSymbols("dog", { signal: controller.signal })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    controller.abort()
+
+    await expect(promise).rejects.toMatchObject({ name: "AbortError" })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it("gives up after repeated rate-limit responses", async () => {
     const fetchMock = jest.fn(async () => ({
       ok: false,
