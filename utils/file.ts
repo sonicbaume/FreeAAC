@@ -247,6 +247,23 @@ export const selectImage = async (
   if (!file) return undefined
   const id = nanoid()
   const { resizeImages, imageFormat, imageMaxLength } = usePrefsStore.getState()
+  const mimeType = file.mimeType?.toLowerCase().split(";")[0].trim()
+  const isSvg =
+    mimeType === "image/svg+xml" ||
+    /\.svg(?:$|[?#])/i.test(file.fileName ?? file.uri ?? "")
+
+  if (isSvg) {
+    if (!file.base64) throw new Error(i18n.t("errors.couldNotReadFileData"))
+    const data = `data:image/svg+xml;base64,${file.base64}`
+    return {
+      content_type: "image/svg+xml",
+      data,
+      height: file.height || undefined,
+      id,
+      path: file.fileName ?? `${id}.svg`,
+      width: file.width || undefined,
+    }
+  }
 
   if (!resizeImages) {
     if (!file.base64) throw new Error(i18n.t("errors.couldNotReadFileData"))
@@ -279,7 +296,8 @@ export const selectImage = async (
     compress: RESIZE_COMPRESS,
     format: format.saveFormat,
   })
-  if (!imageResult.base64) throw new Error(i18n.t("errors.couldNotReadFileData"))
+  if (!imageResult.base64)
+    throw new Error(i18n.t("errors.couldNotReadFileData"))
 
   const data = `data:${format.mimeType};base64,` + imageResult.base64
   return {
@@ -295,8 +313,10 @@ export const selectImage = async (
 export const loadManifest = async (id: string): Promise<ObfManifest> => {
   const data = await fileAdapter.readTextFromInput(`${id}/manifest.json`)
   const manifest = JSON.parse(data) as ObfManifest
-  if (!manifest.root) throw new Error(i18n.t("errors.couldNotFindRootInManifest"))
-  if (!manifest.paths) throw new Error(i18n.t("errors.couldNotFindPathsInManifest"))
+  if (!manifest.root)
+    throw new Error(i18n.t("errors.couldNotFindRootInManifest"))
+  if (!manifest.paths)
+    throw new Error(i18n.t("errors.couldNotFindPathsInManifest"))
   if (!manifest.paths.boards)
     throw new Error(i18n.t("errors.couldNotFindBoardsInManifest"))
   return manifest
