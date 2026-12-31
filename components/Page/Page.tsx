@@ -211,7 +211,10 @@ export default function Page({
     const tile = { ...editTile }
     const page = pageRef.current
     if (!tile || tile.index === undefined || !rows || !cols) return undefined
-    if (tile.button && !tile.button.label) return undefined
+    if (tile.button && !tile.button.label) {
+      setEditTile(undefined)
+      return undefined
+    }
     const { row, col } = getGridPosition(tile.index, rows, cols)
     const otherImages =
       page.images?.filter((i) => i.id !== tile.image?.id) ?? []
