@@ -27,6 +27,10 @@ import { handleError } from "../../utils/error"
 import { selectImage } from "../../utils/file"
 import { fetchSymbolData } from "../../utils/symbols"
 import {
+  resetWindowScroll,
+  useLockDocumentScroll,
+} from "../../utils/useLockDocumentScroll"
+import {
   FONT_SIZE,
   GAP,
   ICON_SIZE,
@@ -163,6 +167,7 @@ export default function TileEditor({
   const [tab, setTab] = useState<Tab>("symbol")
   const [labelFocused, setLabelFocused] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
+  const [searchActive, setSearchActive] = useState(false)
   const [keyboardOpen, setKeyboardOpen] = useState(false)
   const labelInputRef = useRef<TextInput>(null)
   const selectionRequestRef = useRef(0)
@@ -173,14 +178,17 @@ export default function TileEditor({
     }
   }, [])
 
+  useLockDocumentScroll(!!button)
+
   useEffect(() => {
     if (Platform.OS !== "web") {
       const show = Keyboard.addListener("keyboardDidShow", () =>
         setKeyboardOpen(true),
       )
-      const hide = Keyboard.addListener("keyboardDidHide", () =>
-        setKeyboardOpen(false),
-      )
+      const hide = Keyboard.addListener("keyboardDidHide", () => {
+        setKeyboardOpen(false)
+        setSearchActive(false)
+      })
       return () => {
         show.remove()
         hide.remove()
@@ -188,21 +196,25 @@ export default function TileEditor({
     }
     if (typeof window === "undefined") return
     const update = () => {
+      resetWindowScroll()
       const height = window.visualViewport?.height ?? window.innerHeight
       setViewportHeight(height)
       const isCoarsePointer =
         typeof window.matchMedia === "function" &&
         window.matchMedia("(pointer: coarse)").matches
-      setKeyboardOpen(
+      const nextKeyboardOpen =
         isCoarsePointer &&
-          (height < window.innerHeight - 100 ||
-            height < window.screen.height * 0.75),
-      )
+        (height < window.innerHeight - 100 ||
+          height < window.screen.height * 0.75)
+      setKeyboardOpen(nextKeyboardOpen)
+      if (!nextKeyboardOpen) setSearchActive(false)
     }
     const target = window.visualViewport ?? window
     target.addEventListener("resize", update)
+    window.visualViewport?.addEventListener("scroll", resetWindowScroll)
     return () => {
       target.removeEventListener("resize", update)
+      window.visualViewport?.removeEventListener("scroll", resetWindowScroll)
     }
   }, [])
 
@@ -211,10 +223,22 @@ export default function TileEditor({
     setTab(newTab)
   }
 
+  const handleSearchFocusChange = (focused: boolean) => {
+    setSearchFocused(focused)
+    if (focused) {
+      setSearchActive(true)
+      if (Platform.OS === "web") {
+        resetWindowScroll()
+        requestAnimationFrame(resetWindowScroll)
+      }
+    } else if (!keyboardOpen) setSearchActive(false)
+  }
+
   const handleDismiss = () => {
     selectionRequestRef.current += 1
     setLabelFocused(false)
     setSearchFocused(false)
+    setSearchActive(false)
     setKeyboardOpen(false)
     onClose()
   }
@@ -293,16 +317,22 @@ export default function TileEditor({
     0,
     Math.min(sheetHeight, viewportHeight - sheetTop),
   )
-  const hidePreview = searchFocused && keyboardOpen
+  const hidePreview = searchActive && keyboardOpen
 
   return (
     <TrueSheet
       ref={ref}
       detents={[sheetDetent]}
+      scrollable={Platform.OS !== "web"}
       onDidPresent={() => labelInputRef.current?.focus()}
       onWillDismiss={handleDismiss}
       draggable={!searchFocused}
       backgroundColor={theme.surface}
+      footer={
+        Platform.OS !== "web" && tab === "symbol" ?
+          <SymbolSearchBar onFocusChange={handleSearchFocusChange} />
+        : undefined
+      }
     >
       {button && (
         <View
@@ -433,8 +463,8 @@ export default function TileEditor({
               />
             )}
           </View>
-          {tab === "symbol" && (
-            <SymbolSearchBar onFocusChange={setSearchFocused} />
+          {tab === "symbol" && Platform.OS === "web" && (
+            <SymbolSearchBar onFocusChange={handleSearchFocusChange} />
           )}
         </View>
       )}

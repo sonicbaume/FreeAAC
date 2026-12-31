@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
   View,
   ViewStyle,
 } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
 import {
   useSymbolAdult,
@@ -37,12 +39,15 @@ export const SymbolSearchBar = ({
   onFocusChange?: (focused: boolean) => void
 }) => {
   const theme = useTheme()
+  const insets = useSafeAreaInsets()
+  const bottomInset = Platform.OS === "web" ? 0 : insets.bottom
   const symbolSearchText = useSymbolSearchText()
   const { setSymbolSearchText } = usePagesetActions()
   return (
     <View
       style={{
         ...styles.searchBarContainer,
+        paddingBottom: bottomInset,
         backgroundColor: theme.surface,
         borderTopColor: theme.outline,
       }}
@@ -121,6 +126,8 @@ export default function SymbolPicker({
     retry: false,
   })
   const results = data?.pages.flat() ?? []
+  const insets = useSafeAreaInsets()
+  const bottomInset = Platform.OS === "web" ? 0 : insets.bottom
   const hasScrolledRef = useRef(false)
   const fetchingNextPageRef = useRef(false)
   useEffect(() => {
@@ -136,8 +143,16 @@ export default function SymbolPicker({
   return (
     <FlatList
       nestedScrollEnabled
+      keyboardShouldPersistTaps="handled"
       style={{ flex: 1, ...touchScrollStyle }}
-      contentContainerStyle={styles.symbolList}
+      contentContainerStyle={[
+        styles.symbolList,
+        {
+          paddingBottom:
+            PADDING.xl +
+            (Platform.OS === "web" ? 0 : searchBarHeight + bottomInset),
+        },
+      ]}
       columnWrapperStyle={styles.symbolRow}
       data={results}
       numColumns={5}
@@ -151,7 +166,10 @@ export default function SymbolPicker({
           symbol && (s.id === symbol.id || (s.url && s.url === symbol.url))
         return (
           <Pressable
-            onPress={() => onSelect(s)}
+            onPress={() => {
+              Keyboard.dismiss()
+              onSelect(s)
+            }}
             style={[
               styles.symbolButton,
               selected && {
@@ -229,6 +247,7 @@ const styles = StyleSheet.create({
   },
   symbolList: {
     padding: PADDING.xl,
+    paddingBottom: PADDING.xl + (Platform.OS === "web" ? 0 : searchBarHeight),
     gap: GAP.lg,
     flexGrow: 1,
   },
