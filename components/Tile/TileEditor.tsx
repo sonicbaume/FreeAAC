@@ -159,13 +159,13 @@ export default function TileEditor({
   const labelInputRef = useRef<TextInput>(null)
   const selectionRequestRef = useRef(0)
 
+  useLockDocumentScroll(!!button)
+
   useEffect(() => {
     return () => {
       selectionRequestRef.current += 1
     }
   }, [])
-
-  useLockDocumentScroll(!!button)
 
   const handleDismiss = () => {
     selectionRequestRef.current += 1
@@ -248,13 +248,16 @@ export default function TileEditor({
     Math.min(sheetHeight, windowHeight - sheetTop),
   )
   const compact = contentAreaHeight < 560
-
   return (
     <TrueSheet
       ref={ref}
       detents={[sheetDetent]}
       scrollable={Platform.OS !== "web"}
-      onDidPresent={() => labelInputRef.current?.focus()}
+      onDidPresent={() => {
+        // Focusing programmatically on web (iOS Safari) prevents scrolling the
+        // symbol results while the keyboard is open.
+        if (Platform.OS !== "web") labelInputRef.current?.focus()
+      }}
       onWillDismiss={handleDismiss}
       backgroundColor={theme.surface}
       footer={
