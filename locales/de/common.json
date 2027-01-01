@@ -159,6 +159,26 @@
     },
     "speech": "Sprachausgabe",
     "display": "Anzeige",
+    "theme": {
+      "title": "Design",
+      "description": "Farbschema der App auswählen",
+      "options": {
+        "neutral": "Neutral",
+        "natural": "Natürlich",
+        "warm": "Warm",
+        "cool": "Kühl",
+        "berry": "Beere",
+        "indigo": "Indigo",
+        "highContrast": "Hoher Kontrast"
+      }
+    },
+    "colorMode": {
+      "title": "Farbmodus",
+      "description": "Helle oder dunkle Darstellung der App auswählen",
+      "system": "Systemstandard",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
     "interaction": "Bedienung",
     "images": "Bilder",
     "backup": "Sicherung",

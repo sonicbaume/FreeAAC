@@ -159,6 +159,26 @@
     },
     "speech": "Speech",
     "display": "Display",
+    "theme": {
+      "title": "Theme",
+      "description": "Choose the app's color theme",
+      "options": {
+        "neutral": "Neutral",
+        "natural": "Natural",
+        "warm": "Warm",
+        "cool": "Cool",
+        "berry": "Berry",
+        "indigo": "Indigo",
+        "highContrast": "High contrast"
+      }
+    },
+    "colorMode": {
+      "title": "Color mode",
+      "description": "Choose the app's light or dark appearance",
+      "system": "System default",
+      "light": "Light",
+      "dark": "Dark"
+    },
     "interaction": "Interaction",
     "images": "Images",
     "backup": "Backup",

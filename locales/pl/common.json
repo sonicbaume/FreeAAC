@@ -159,6 +159,26 @@
     },
     "speech": "Mowa",
     "display": "Wyświetlanie",
+    "theme": {
+      "title": "Motyw",
+      "description": "Wybierz motyw kolorystyczny aplikacji",
+      "options": {
+        "neutral": "Neutralny",
+        "natural": "Naturalny",
+        "warm": "Ciepły",
+        "cool": "Chłodny",
+        "berry": "Jagodowy",
+        "indigo": "Indygo",
+        "highContrast": "Wysoki kontrast"
+      }
+    },
+    "colorMode": {
+      "title": "Tryb kolorów",
+      "description": "Wybierz jasny lub ciemny wygląd aplikacji",
+      "system": "Domyślny systemowy",
+      "light": "Jasny",
+      "dark": "Ciemny"
+    },
     "interaction": "Interakcja",
     "images": "Obrazy",
     "backup": "Kopia zapasowa",

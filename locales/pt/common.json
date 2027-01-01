@@ -159,6 +159,26 @@
     },
     "speech": "Fala",
     "display": "Exibição",
+    "theme": {
+      "title": "Tema",
+      "description": "Escolha o tema de cores da aplicação",
+      "options": {
+        "neutral": "Neutro",
+        "natural": "Natural",
+        "warm": "Quente",
+        "cool": "Frio",
+        "berry": "Framboesa",
+        "indigo": "Índigo",
+        "highContrast": "Alto contraste"
+      }
+    },
+    "colorMode": {
+      "title": "Modo de cor",
+      "description": "Escolha a aparência clara ou escura da aplicação",
+      "system": "Padrão do sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    },
     "interaction": "Interação",
     "images": "Imagens",
     "backup": "Backup",

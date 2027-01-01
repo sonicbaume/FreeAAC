@@ -42,6 +42,7 @@ import {
   useAllPrefs,
   useBackButton,
   useButtonView,
+  useColorModePreference,
   useClearMessageOnPlay,
   useDebounceTime,
   useGoHomeOnPress,
@@ -57,6 +58,7 @@ import {
   useShowBackspace,
   useShowShareButton,
   useSpeechOptions,
+  useThemePreference,
   useTileSpacing,
   useVocaliseLinkButtons,
 } from "../stores/prefs"
@@ -78,11 +80,14 @@ import { exportLogs, importPrefsFile } from "../utils/file"
 import { getDeviceLanguage, supportedLanguages } from "../utils/i18n"
 import { saveObjectAs } from "../utils/io"
 import {
+  type ColorMode,
   FONT_SIZE,
   GAP,
   ICON_SIZE,
   MAX_WIDTH,
   PADDING,
+  themeIds,
+  type ThemeId,
   useTheme,
 } from "../utils/theme"
 import { getAvailableEngines, getModelVoices } from "../utils/tts"
@@ -188,6 +193,8 @@ export default function Settings() {
   const imageFormat = useImageFormat()
   const imageMaxLength = useImageMaxLength()
   const language = useLanguage()
+  const themePreference = useThemePreference()
+  const colorModePreference = useColorModePreference()
   const ttsLanguage = language ?? getDeviceLanguage()
   const shouldLog = useShouldLog()
   const logHistory = useHistory()
@@ -212,6 +219,8 @@ export default function Settings() {
     setImageFormat,
     setImageMaxLength,
     setLanguage,
+    setTheme,
+    setColorMode,
   } = usePrefsActions()
   const { toggleShouldLog, deleteLogs } = usePagesetActions()
   const [voices, setVoices] = useState<
@@ -409,6 +418,33 @@ export default function Settings() {
             labels={[t("settings.labels.off"), t("settings.labels.on")]}
           />
           <SettingsHeader title={t("settings.display")} icon={Monitor} />
+          <SettingsItem
+            title={t("settings.theme.title")}
+            description={t("settings.theme.description")}
+            type="select"
+            value={themePreference}
+            setValue={(value) => setTheme(value as ThemeId)}
+            items={themeIds.map((id) => ({
+              value: id,
+              label: t(`settings.theme.options.${id}`),
+            }))}
+          />
+          <SettingsItem
+            title={t("settings.colorMode.title")}
+            description={t("settings.colorMode.description")}
+            type="select"
+            value={colorModePreference ?? "system"}
+            setValue={(value) =>
+              setColorMode(
+                value === "system" ? undefined : (value as ColorMode),
+              )
+            }
+            items={[
+              { value: "system", label: t("settings.colorMode.system") },
+              { value: "light", label: t("settings.colorMode.light") },
+              { value: "dark", label: t("settings.colorMode.dark") },
+            ]}
+          />
           <SettingsItem
             title={t("settings.buttonView.title")}
             description={t("settings.buttonView.description")}
