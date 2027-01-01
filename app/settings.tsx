@@ -1,5 +1,6 @@
 import * as Application from "expo-application"
 import { useAssets } from "expo-asset"
+import * as Device from "expo-device"
 import { Image } from "expo-image"
 import { getLocales } from "expo-localization"
 import { Link, useRouter } from "expo-router"
@@ -75,6 +76,7 @@ import {
   debounceValues,
   feedbackUrl,
   imageMaxLengthValues,
+  minNeuralTtsDeviceYearClass,
   preventExitValues,
   privacyUrl,
   speechPitchValues,
@@ -92,7 +94,12 @@ import {
   PADDING,
   useTheme,
 } from "../utils/theme"
-import { getAvailableEngines, getModelVoices } from "../utils/tts"
+import {
+  getAvailableEngines,
+  getModelVoices,
+  getTtsModelDownloadSizeMB,
+  isTtsModelDownloaded,
+} from "../utils/tts"
 import { getRatePreviewText, getVoicePreviewText } from "../utils/ttsLabels"
 import type { StoredVoice } from "../utils/voice"
 
@@ -235,6 +242,10 @@ export default function Settings() {
   const clonedVoices = useClonedVoices()
   const { removeVoice } = useVoiceActions()
   const [voiceToDelete, setVoiceToDelete] = useState<StoredVoice>()
+  const [pendingEngine, setPendingEngine] = useState<{
+    engine: SpeechEngine
+    step: "lowPowerWarning" | "downloadConfirmation"
+  }>()
 
   const styles = StyleSheet.create({
     container: {
@@ -285,6 +296,49 @@ export default function Settings() {
     ttsLanguage,
   ])
 
+  const closeEngineDialog = () => setPendingEngine(undefined)
+
+  const promptDownloadIfNeeded = async (engine: SpeechEngine) => {
+    const downloaded = await isTtsModelDownloaded(
+      { ...speechOptions, engine },
+      ttsLanguage,
+    )
+    if (downloaded) {
+      setSpeechOptions({ engine })
+      return
+    }
+    setPendingEngine({ engine, step: "downloadConfirmation" })
+  }
+
+  const selectSpeechEngine = (engine: SpeechEngine) => {
+    if (engine === speechOptions.engine) return
+    if (engine === "device") {
+      setSpeechOptions({ engine })
+      return
+    }
+    if (
+      Device.deviceYearClass !== null &&
+      Device.deviceYearClass < minNeuralTtsDeviceYearClass
+    ) {
+      setPendingEngine({ engine, step: "lowPowerWarning" })
+      return
+    }
+    void promptDownloadIfNeeded(engine)
+  }
+
+  const continueFromLowPowerWarning = () => {
+    const engine = pendingEngine?.engine
+    if (!engine) return
+    closeEngineDialog()
+    void promptDownloadIfNeeded(engine)
+  }
+
+  const confirmEngineDownload = () => {
+    if (!pendingEngine) return
+    setSpeechOptions({ engine: pendingEngine.engine })
+    closeEngineDialog()
+  }
+
   const handleImportPrefs = async () => {
     const prefs = await importPrefsFile()
     if (prefs) {
@@ -334,7 +388,7 @@ export default function Settings() {
             value={speechOptions.engine}
             setValue={(engine) => {
               if (engine === undefined) return
-              setSpeechOptions({ engine: engine as SpeechEngine })
+              selectSpeechEngine(engine as SpeechEngine)
             }}
             items={getAvailableEngines(speechEngines, ttsLanguage).map(
               (value) => {
@@ -696,6 +750,29 @@ export default function Settings() {
           deleteLogs()
           setShowDeleteLogsDialog(false)
         }}
+      />
+      <DialogConfirm
+        message={t("settings.engine.lowPowerWarning")}
+        visible={pendingEngine?.step === "lowPowerWarning"}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.continue")}
+        confirmVariant="primary"
+        onCancel={closeEngineDialog}
+        onConfirm={continueFromLowPowerWarning}
+      />
+      <DialogConfirm
+        message={t("settings.engine.downloadPrompt", {
+          size:
+            pendingEngine ?
+              (getTtsModelDownloadSizeMB(pendingEngine.engine) ?? 0)
+            : 0,
+        })}
+        visible={pendingEngine?.step === "downloadConfirmation"}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.continue")}
+        confirmVariant="primary"
+        onCancel={closeEngineDialog}
+        onConfirm={confirmEngineDownload}
       />
       <DialogConfirm
         message={t("settings.deleteVoiceConfirm", {

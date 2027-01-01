@@ -17,6 +17,7 @@ export default function DialogConfirm({
   message,
   cancelLabel,
   confirmLabel,
+  confirmVariant = "destructive",
 }: {
   onConfirm: () => void
   onCancel: () => void
@@ -24,6 +25,7 @@ export default function DialogConfirm({
   message?: string
   cancelLabel?: string
   confirmLabel?: string
+  confirmVariant?: "destructive" | "primary"
 }) {
   const theme = useTheme()
   const { t } = useTranslation()
@@ -55,11 +57,20 @@ export default function DialogConfirm({
               <Text>{cancelText}</Text>
             </Button>
             <Button
-              variant="destructive"
+              variant={confirmVariant}
               onPress={onConfirm}
               style={{ flex: 1 }}
             >
-              <Text style={{ color: theme.onError }}>{confirmText}</Text>
+              <Text
+                style={{
+                  color:
+                    confirmVariant === "destructive" ?
+                      theme.onError
+                    : theme.onPrimary,
+                }}
+              >
+                {confirmText}
+              </Text>
             </Button>
           </View>
         </View>

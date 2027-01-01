@@ -276,6 +276,8 @@ export const backButtonValues: { value: BackButton; labelKey: string }[] = [
   { value: "both", labelKey: "options.backButton.both" },
 ]
 
+export const minNeuralTtsDeviceYearClass = 2015
+
 export const preventExitHoldDuration = 2000
 export const preventExitTapCount = 5
 export const preventExitValues: {

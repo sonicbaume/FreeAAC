@@ -15,7 +15,8 @@
     "deleteItem": "{{item}} löschen",
     "export": "Exportieren",
     "import": "Importieren",
-    "save": "Speichern"
+    "save": "Speichern",
+    "continue": "Weiter"
   },
   "titles": {
     "settings": "Einstellungen",
@@ -151,7 +152,8 @@
     "status": "Status",
     "ready": "Bereit",
     "loading": "Wird geladen",
-    "downloading": "Wird heruntergeladen: {{percent}}%"
+    "downloading": "Wird heruntergeladen: {{percent}}%",
+    "error": "Fehler: {{error}}"
   },
   "settings": {
     "language": {
@@ -174,7 +176,9 @@
       "supertonic": "✨ Supertonic",
       "kokoro": "✨ Kokoro",
       "reverb": "✨ Reverb",
-      "cloned": "🎙️ Geklonte Stimme"
+      "cloned": "🎙️ Geklonte Stimme",
+      "lowPowerWarning": "Dein Gerät ist möglicherweise nicht leistungsfähig genug für diese Engine. Die Sprachausgabe könnte langsam oder instabil sein.",
+      "downloadPrompt": "Um diese Engine zu verwenden, müssen wir {{size}} MB an Daten herunterladen. Möchtest du fortfahren?"
     },
     "cloneVoice": {
       "title": "Stimme klonen",

@@ -2,6 +2,7 @@ import {
   KOKORO_SAMPLE_RATE,
   REVERB_SAMPLE_RATE,
   SUPERTONIC_SAMPLE_RATE,
+  getResourceCachePath,
   models,
   speech,
   useTextToSpeech,
@@ -10,6 +11,7 @@ import {
   type ReverbTtsModel,
   type SupertonicTtsModel,
 } from "react-native-executorch"
+import { Paths } from "expo-file-system"
 import { useMemo } from "react"
 import { SpeechEngine, SpeechOptions } from "../stores/prefs"
 import i18n from "./i18n"
@@ -30,6 +32,10 @@ export {
   getEngineLanguages,
   getModelVoices,
 } from "./ttsModels"
+export {
+  getTtsModelDownloadSizeMB,
+  type NeuralSpeechEngine,
+} from "./ttsModelSizes"
 
 type SupertonicLanguage = (typeof speech.SUPERTONIC_SUPPORTED_LANGUAGES)[number]
 type RawSynthesize = (text: string, options: object) => AsyncGenerator<TtsChunk>
@@ -122,6 +128,35 @@ const configMatchesResource = (
     )
   }
   return true
+}
+
+const collectRemoteUrls = (value: unknown, urls = new Set<string>()) => {
+  if (typeof value === "string") {
+    if (/^https?:\/\//.test(value)) urls.add(value)
+  } else if (Array.isArray(value)) {
+    value.forEach((item) => collectRemoteUrls(item, urls))
+  } else if (value && typeof value === "object") {
+    Object.values(value).forEach((item) => collectRemoteUrls(item, urls))
+  }
+  return [...urls]
+}
+
+export const isTtsModelDownloaded = async (
+  options: SpeechOptions,
+  language: string,
+): Promise<boolean> => {
+  if (options.engine === "device") return true
+  const urls = collectRemoteUrls(getModelConfig(options, language))
+  if (urls.length === 0) return true
+  return urls.every((url) => {
+    try {
+      const path = getResourceCachePath(url)
+      const uri = path.startsWith("file://") ? path : `file://${path}`
+      return Paths.info(uri).exists
+    } catch {
+      return false
+    }
+  })
 }
 
 const clamp = (value: number, min: number, max: number) =>

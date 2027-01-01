@@ -15,7 +15,8 @@
     "deleteItem": "Excluir {{item}}",
     "export": "Exportar",
     "import": "Importar",
-    "save": "Salvar"
+    "save": "Salvar",
+    "continue": "Continuar"
   },
   "titles": {
     "settings": "Configurações",
@@ -151,7 +152,8 @@
     "status": "Status",
     "ready": "Pronto",
     "loading": "Carregando",
-    "downloading": "Baixando: {{percent}}%"
+    "downloading": "Baixando: {{percent}}%",
+    "error": "Erro: {{error}}"
   },
   "settings": {
     "language": {
@@ -174,7 +176,9 @@
       "supertonic": "✨ Supertonic",
       "kokoro": "✨ Kokoro",
       "reverb": "✨ Reverb",
-      "cloned": "🎙️ Voz clonada"
+      "cloned": "🎙️ Voz clonada",
+      "lowPowerWarning": "Seu dispositivo pode não ser potente o suficiente para executar este motor. A síntese de voz pode ficar lenta ou instável.",
+      "downloadPrompt": "Para usar este motor, precisaremos baixar {{size}} MB de dados. Deseja continuar?"
     },
     "cloneVoice": {
       "title": "Clonar uma voz",

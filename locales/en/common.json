@@ -15,7 +15,8 @@
     "deleteItem": "Delete {{item}}",
     "export": "Export",
     "import": "Import",
-    "save": "Save"
+    "save": "Save",
+    "continue": "Continue"
   },
   "titles": {
     "settings": "Settings",
@@ -151,7 +152,8 @@
     "status": "Status",
     "ready": "Ready",
     "loading": "Loading",
-    "downloading": "Downloading: {{percent}}%"
+    "downloading": "Downloading: {{percent}}%",
+    "error": "Error: {{error}}"
   },
   "settings": {
     "language": {
@@ -174,7 +176,9 @@
       "supertonic": "✨ Supertonic",
       "kokoro": "✨ Kokoro",
       "reverb": "✨ Reverb",
-      "cloned": "🎙️ Cloned voice"
+      "cloned": "🎙️ Cloned voice",
+      "lowPowerWarning": "Your device may not be powerful enough to run this engine. Text-to-speech may be slow or unstable.",
+      "downloadPrompt": "To use this engine, we will need to download {{size}}MB of data. Do you want to continue?"
     },
     "cloneVoice": {
       "title": "Clone a voice",
