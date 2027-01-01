@@ -1840,6 +1840,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@expo-google-fonts/noto-sans@npm:^0.4.2":
+  version: 0.4.2
+  resolution: "@expo-google-fonts/noto-sans@npm:0.4.2"
+  checksum: 10c0/e0afdc140efe4f0abe18eb5183bbc3abc60f8fc5d05f054320737e2a73c2d816c55f763ab9a88224b14b51c70fc6b5a2187e02a2d5c44850e5b381b5bbea7e07
+  languageName: node
+  linkType: hard
+
 "@expo/cli@npm:^57.0.29":
   version: 57.0.29
   resolution: "@expo/cli@npm:57.0.29"
@@ -8076,6 +8083,7 @@ __metadata:
   resolution: "freeaac@workspace:."
   dependencies:
     "@eslint/js": "npm:^9.0.0"
+    "@expo-google-fonts/noto-sans": "npm:^0.4.2"
     "@expo/metro-runtime": "npm:~57.0.16"
     "@expo/vector-icons": "npm:^15.0.3"
     "@gorhom/bottom-sheet": "npm:^5.2.8"

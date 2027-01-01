@@ -1,8 +1,9 @@
 import { Search } from "lucide-react-native"
-import { Platform, StyleSheet, TextInput, View } from "react-native"
+import { Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { usePagesetActions, useSymbolSearchText } from "../stores/boards"
 import { FONT_SIZE, GAP, ICON_SIZE, PADDING, useTheme } from "../utils/theme"
+import { TextInput } from "./Styled"
 
 export const symbolSearchBarHeight = 50
 

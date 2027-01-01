@@ -16,10 +16,10 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   TextStyle,
   useWindowDimensions,
   View,
+  type TextInput as RNTextInput,
 } from "react-native"
 import { EditTile } from "../../app/[boardId]"
 import { usePagesetActions } from "../../stores/boards"
@@ -36,7 +36,7 @@ import {
   useTheme,
 } from "../../utils/theme"
 import { BoardButton, TileImage as TileImageData } from "../../utils/types"
-import { Button, Text } from "../Styled"
+import { Button, Text, TextInput } from "../Styled"
 import SymbolPicker from "../SymbolPicker"
 import { SymbolSearchBar } from "../SymbolSearchBar"
 import TileImage from "./TileImage"
@@ -156,7 +156,7 @@ export default function TileEditor({
   const [tab, setTab] = useState<Tab>("symbol")
   const [labelFocused, setLabelFocused] = useState(false)
   const [contentAreaHeight, setContentAreaHeight] = useState(windowHeight)
-  const labelInputRef = useRef<TextInput>(null)
+  const labelInputRef = useRef<RNTextInput>(null)
   const selectionRequestRef = useRef(0)
 
   useLockDocumentScroll(!!button)
