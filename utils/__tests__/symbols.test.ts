@@ -1,3 +1,4 @@
+import i18n from "../i18n"
 import { fetchSymbolData, searchSymbols } from "../symbols"
 
 const originalFetch = global.fetch
@@ -50,7 +51,8 @@ describe("searchSymbols", () => {
     expect(url.searchParams.get("lang")).toBe("en")
     expect(url.searchParams.get("limit")).toBe("50")
     expect(url.searchParams.get("style")).toBe("all")
-    expect(url.searchParams.get("gender")).toBe("all")
+    expect(url.searchParams.has("gender")).toBe(false)
+    expect(url.searchParams.get("plurals")).toBe("true")
     expect(url.searchParams.get("adult")).toBe("false")
     expect(results).toHaveLength(1)
     expect(results[0]).toMatchObject({
@@ -81,6 +83,40 @@ describe("searchSymbols", () => {
     expect(url.searchParams.get("style")).toBe("library_alien")
     expect(url.searchParams.get("gender")).toBe("female")
     expect(url.searchParams.get("adult")).toBe("true")
+  })
+
+  it("uses the current app language and includes plurals", async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ results: [] }),
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await i18n.changeLanguage("de")
+    try {
+      await searchSymbols("Würste")
+    } finally {
+      await i18n.changeLanguage("en")
+    }
+
+    const url = new URL((fetchMock.mock.calls[0] as unknown[])[0] as string)
+    expect(url.searchParams.get("lang")).toBe("de")
+    expect(url.searchParams.get("plurals")).toBe("true")
+  })
+
+  it("passes the male gender filter", async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ results: [] }),
+    }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    await searchSymbols("teacher", { gender: "male" })
+
+    const url = new URL((fetchMock.mock.calls[0] as unknown[])[0] as string)
+    expect(url.searchParams.get("gender")).toBe("male")
   })
 
   it("passes pagination params", async () => {

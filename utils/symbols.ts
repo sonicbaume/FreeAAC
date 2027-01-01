@@ -10,6 +10,7 @@ export type SymbolSearchOptions = {
   style?: SymbolStyle
   gender?: SymbolGender
   adult?: boolean
+  plurals?: boolean
   page?: number
   limit?: number
   signal?: AbortSignal
@@ -177,6 +178,7 @@ export const searchSymbols = async (
     style = "all",
     gender = "all",
     adult = false,
+    plurals = true,
     page = 1,
     limit = 50,
     signal,
@@ -187,9 +189,10 @@ export const searchSymbols = async (
     limit: String(limit),
     page: String(page),
     style,
-    gender,
+    plurals: String(plurals),
     adult: String(adult),
   })
+  if (gender !== "all") params.set("gender", gender)
   const url = `${symbolSearchUrl}?${params.toString()}`
   const response = await fetchWithRetry(url, signal)
   if (!response.ok) throw new Error(i18n.t("errors.failedToFetchSymbols"))
