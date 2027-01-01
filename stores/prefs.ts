@@ -6,6 +6,7 @@ import {
   BackButton,
   defaultBackButton,
   defaultImageMaxLength,
+  defaultSymbolStyle,
   defaultTileSpacing,
 } from "../utils/consts"
 import {
@@ -34,16 +35,12 @@ export const symbolStyles = [
   "all",
   "fluent",
   "stick",
-  "animation",
-  "anime_png",
-  "dyvogra",
   "generic",
   "picom_cartoon",
   "picom_classic",
   "picom_cute",
   "picom_realistic",
   "plain",
-  "pop_art",
   "screenprint",
   "simple",
   "library_alien",
@@ -143,7 +140,7 @@ const parseLanguage = (language: unknown): LanguageCode | undefined =>
   supportedLanguages.find(({ code }) => code === language)?.code
 
 const parseSymbolStyle = (style: unknown): SymbolStyle =>
-  symbolStyles.find((value) => value === style) ?? "all"
+  symbolStyles.find((value) => value === style) ?? defaultSymbolStyle
 
 const parseSymbolGender = (gender: unknown): SymbolGender =>
   symbolGenders.find((value) => value === gender) ?? "all"
@@ -175,7 +172,7 @@ export const usePrefsStore = create<PrefsState>()(
       imageFormat: "webp",
       imageMaxLength: defaultImageMaxLength,
       language: undefined,
-      symbolStyle: "all",
+      symbolStyle: defaultSymbolStyle,
       symbolGender: "all",
       symbolAdult: false,
       actions: {
@@ -232,8 +229,7 @@ export const usePrefsStore = create<PrefsState>()(
         },
         setSymbolStyle: (symbolStyle: SymbolStyle) => set({ symbolStyle }),
         setSymbolGender: (symbolGender: SymbolGender) => set({ symbolGender }),
-        toggleSymbolAdult: () =>
-          set({ symbolAdult: !get().symbolAdult }),
+        toggleSymbolAdult: () => set({ symbolAdult: !get().symbolAdult }),
       },
     }),
     {

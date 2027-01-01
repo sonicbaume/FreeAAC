@@ -50,7 +50,7 @@ describe("searchSymbols", () => {
     expect(url.searchParams.get("q")).toBe("dog")
     expect(url.searchParams.get("lang")).toBe("en")
     expect(url.searchParams.get("limit")).toBe("50")
-    expect(url.searchParams.get("style")).toBe("all")
+    expect(url.searchParams.get("style")).toBe("fluent")
     expect(url.searchParams.has("gender")).toBe(false)
     expect(url.searchParams.get("plurals")).toBe("true")
     expect(url.searchParams.get("adult")).toBe("false")

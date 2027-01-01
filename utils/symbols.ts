@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid/non-secure"
 import type { SymbolGender, SymbolStyle } from "../stores/prefs"
+import { defaultSymbolStyle } from "./consts"
 import i18n from "./i18n"
 import { TileImage } from "./types"
 
@@ -175,7 +176,7 @@ export const searchSymbols = async (
 ): Promise<TileImage[]> => {
   if (!text.trim()) return []
   const {
-    style = "all",
+    style = defaultSymbolStyle,
     gender = "all",
     adult = false,
     plurals = true,
