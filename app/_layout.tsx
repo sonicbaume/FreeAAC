@@ -27,10 +27,11 @@ export const unstable_settings = {
   initialRouteName: "index",
 }
 
+const queryClient = new QueryClient()
+
 export default function RootLayout() {
   const { t } = useTranslation()
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
-  const queryClient = new QueryClient()
   const systemColorScheme = useColorScheme()
   const themePreference = useThemePreference()
   const colorModePreference = useColorModePreference()

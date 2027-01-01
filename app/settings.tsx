@@ -7,13 +7,13 @@ import { getAvailableVoicesAsync } from "expo-speech"
 import {
   Hand,
   History,
-  Image as ImageIcon,
   Info,
   Languages,
   LifeBuoy,
   LucideIcon,
   Monitor,
   Save,
+  Shapes,
   Shield,
   Speech,
 } from "lucide-react-native"
@@ -39,6 +39,10 @@ import {
   PreventExitOption,
   SpeechEngine,
   speechEngines,
+  SymbolGender,
+  symbolGenders,
+  SymbolStyle,
+  symbolStyles,
   useAllPrefs,
   useBackButton,
   useButtonView,
@@ -58,6 +62,9 @@ import {
   useShowBackspace,
   useShowShareButton,
   useSpeechOptions,
+  useSymbolAdult,
+  useSymbolGender,
+  useSymbolStyle,
   useThemePreference,
   useTileSpacing,
   useVocaliseLinkButtons,
@@ -195,6 +202,9 @@ export default function Settings() {
   const language = useLanguage()
   const themePreference = useThemePreference()
   const colorModePreference = useColorModePreference()
+  const symbolStyle = useSymbolStyle()
+  const symbolGender = useSymbolGender()
+  const symbolAdult = useSymbolAdult()
   const ttsLanguage = language ?? getDeviceLanguage()
   const shouldLog = useShouldLog()
   const logHistory = useHistory()
@@ -221,6 +231,9 @@ export default function Settings() {
     setLanguage,
     setTheme,
     setColorMode,
+    setSymbolStyle,
+    setSymbolGender,
+    toggleSymbolAdult,
   } = usePrefsActions()
   const { toggleShouldLog, deleteLogs } = usePagesetActions()
   const [voices, setVoices] = useState<
@@ -417,6 +430,70 @@ export default function Settings() {
             setValue={togglePlayOnPress}
             labels={[t("settings.labels.off"), t("settings.labels.on")]}
           />
+          <SettingsHeader title={t("settings.symbols")} icon={Shapes} />
+          <SettingsItem
+            title={t("settings.symbolSearch.style.title")}
+            description={t("settings.symbolSearch.style.description")}
+            type="select"
+            value={symbolStyle}
+            setValue={(value) => value && setSymbolStyle(value as SymbolStyle)}
+            items={symbolStyles.map((value) => ({
+              value,
+              label: t(`options.symbolStyle.${value}`),
+            }))}
+          />
+          <SettingsItem
+            title={t("settings.symbolSearch.gender.title")}
+            description={t("settings.symbolSearch.gender.description")}
+            type="select"
+            value={symbolGender}
+            setValue={(value) =>
+              value && setSymbolGender(value as SymbolGender)
+            }
+            items={symbolGenders.map((value) => ({
+              value,
+              label: t(`options.symbolGender.${value}`),
+            }))}
+          />
+          <SettingsItem
+            title={t("settings.symbolSearch.adult.title")}
+            description={t("settings.symbolSearch.adult.description")}
+            type="toggle"
+            value={symbolAdult}
+            setValue={toggleSymbolAdult}
+            labels={[t("settings.labels.off"), t("settings.labels.on")]}
+          />
+          <SettingsItem
+            title={t("settings.resizeImages.title")}
+            description={t("settings.resizeImages.description")}
+            type="toggle"
+            value={resizeImages}
+            setValue={toggleResizeImages}
+          />
+          {resizeImages && (
+            <View style={{ marginLeft: PADDING.lg }}>
+              <SettingsItem
+                title={t("settings.imageFormat.title")}
+                description={t("settings.imageFormat.description")}
+                type="select"
+                value={imageFormat}
+                setValue={(val) => setImageFormat(val as ImageFormat)}
+                items={imageFormats.map((value) => {
+                  return { label: imageFormatLabels[value], value }
+                })}
+              />
+              <SettingsItem
+                title={t("settings.imageMaxLength.title")}
+                description={t("settings.imageMaxLength.description")}
+                type="select"
+                items={imageMaxLengthValues}
+                value={imageMaxLength.toFixed(0)}
+                setValue={(value) =>
+                  value && setImageMaxLength(parseInt(value))
+                }
+              />
+            </View>
+          )}
           <SettingsHeader title={t("settings.display")} icon={Monitor} />
           <SettingsItem
             title={t("settings.theme.title")}
@@ -557,38 +634,6 @@ export default function Settings() {
               setDebounceTime(value ? parseFloat(value) : undefined)
             }
           />
-          <SettingsHeader title={t("settings.images")} icon={ImageIcon} />
-          <SettingsItem
-            title={t("settings.resizeImages.title")}
-            description={t("settings.resizeImages.description")}
-            type="toggle"
-            value={resizeImages}
-            setValue={toggleResizeImages}
-          />
-          {resizeImages && (
-            <>
-              <SettingsItem
-                title={t("settings.imageFormat.title")}
-                description={t("settings.imageFormat.description")}
-                type="select"
-                value={imageFormat}
-                setValue={(val) => setImageFormat(val as ImageFormat)}
-                items={imageFormats.map((value) => {
-                  return { label: imageFormatLabels[value], value }
-                })}
-              />
-              <SettingsItem
-                title={t("settings.imageMaxLength.title")}
-                description={t("settings.imageMaxLength.description")}
-                type="select"
-                items={imageMaxLengthValues}
-                value={imageMaxLength.toFixed(0)}
-                setValue={(value) =>
-                  value && setImageMaxLength(parseInt(value))
-                }
-              />
-            </>
-          )}
           <SettingsHeader title={t("settings.backup")} icon={Save} />
           <SettingsItem
             title={t("settings.exportPrefs.title")}

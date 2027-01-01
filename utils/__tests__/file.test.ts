@@ -305,6 +305,30 @@ describe("selectImage", () => {
     expect(image?.path).toMatch(/\.png$/)
   })
 
+  it("keeps uploaded SVGs as vector data without rasterizing", async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32"><rect width="64" height="32"/></svg>'
+    const base64 = Buffer.from(svg).toString("base64")
+    mockPickedImage({
+      uri: "blob:http://localhost/icon",
+      base64,
+      mimeType: "image/svg+xml",
+      width: 0,
+      height: 0,
+      fileName: "icon.svg",
+    })
+
+    const image = await selectImage(false)
+
+    expect(mocks.__manipulator.resize).not.toHaveBeenCalled()
+    expect(mocks.__saveAsync).not.toHaveBeenCalled()
+    expect(image).toMatchObject({
+      content_type: "image/svg+xml",
+      data: `data:image/svg+xml;base64,${base64}`,
+      path: "icon.svg",
+    })
+  })
+
   it("keeps the original image untouched when resizing is off", async () => {
     usePrefsStore.setState({ resizeImages: false })
     mockPickedImage()

@@ -14,7 +14,8 @@
     "none": "(none)",
     "deleteItem": "Delete {{item}}",
     "export": "Export",
-    "import": "Import"
+    "import": "Import",
+    "save": "Save"
   },
   "titles": {
     "settings": "Settings",
@@ -104,6 +105,8 @@
   "tile": {
     "symbol": "Symbol",
     "settings": "Settings",
+    "style": "Style",
+    "actions": "Actions",
     "vocalization": "Vocalization",
     "navigate": "Navigate",
     "background": "Background",
@@ -314,6 +317,21 @@
       "above": "Above",
       "bottom": "Bottom",
       "top": "Top"
+    },
+    "symbols": "Symbols",
+    "symbolSearch": {
+      "style": {
+        "title": "Symbol style",
+        "description": "Default style filter for symbol searches"
+      },
+      "gender": {
+        "title": "Gender",
+        "description": "Default gender filter for symbol searches"
+      },
+      "adult": {
+        "title": "18+ / anatomy",
+        "description": "Include 18+ and anatomy symbols in search results"
+      }
     }
   },
   "options": {
@@ -359,6 +377,51 @@
       "off": "Off",
       "hold": "Hold for {{seconds}} seconds",
       "tap": "Tap {{count}} times"
+    },
+    "symbolStyle": {
+      "all": "All styles",
+      "fluent": "Fluent",
+      "stick": "Fleximbols",
+      "generic": "Generic",
+      "picom_cartoon": "Cartoon",
+      "picom_classic": "Classic",
+      "picom_cute": "Cute",
+      "picom_realistic": "Realistic",
+      "plain": "Plain",
+      "screenprint": "ScreenPrint",
+      "simple": "Simple",
+      "library_alien": "Alien",
+      "library_anime": "Anime",
+      "library_basic_1": "Basic 1",
+      "library_doll": "Doll",
+      "library_kawaii": "Kawaii",
+      "library_monkey": "Monkey",
+      "library_monster": "Monster",
+      "library_robot": "Robot",
+      "library_soccer": "Soccer",
+      "library_teddy_bear": "Teddy bear",
+      "library_wizard": "Wizard",
+      "library_wood": "Wood",
+      "library_basic_svg": "Basic SVG",
+      "picom_sommi": "Sommi",
+      "picom_sommi_clothed": "Sommi clothed",
+      "picom_3d_cartoon": "3D cartoon",
+      "picom_basic_2": "Basic 2",
+      "picom_basic_3": "Basic 3",
+      "picom_clay": "Clay",
+      "lv_high_contrast": "High Contrast",
+      "lv_cvi_paper": "CVI paper",
+      "lv_cvi_screen": "CVI screen",
+      "tactile_swell": "Swell paper",
+      "tactile_index": "Index embossed",
+      "tactile_viewplus": "ViewPlus variable height",
+      "tactile_monarch": "Monarch",
+      "tactile_dotpad": "Dot Pad"
+    },
+    "symbolGender": {
+      "all": "All",
+      "male": "Male",
+      "female": "Female"
     }
   },
   "cloneVoice": {

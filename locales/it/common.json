@@ -14,7 +14,8 @@
     "none": "(nessuno)",
     "deleteItem": "Elimina {{item}}",
     "export": "Esporta",
-    "import": "Importa"
+    "import": "Importa",
+    "save": "Salva"
   },
   "titles": {
     "settings": "Impostazioni",
@@ -104,6 +105,8 @@
   "tile": {
     "symbol": "Simbolo",
     "settings": "Impostazioni",
+    "style": "Stile",
+    "actions": "Azioni",
     "vocalization": "Vocalizzazione",
     "navigate": "Naviga",
     "background": "Sfondo",
@@ -314,6 +317,21 @@
       "above": "Sopra",
       "bottom": "In basso",
       "top": "In alto"
+    },
+    "symbols": "Simboli",
+    "symbolSearch": {
+      "style": {
+        "title": "Stile del simbolo",
+        "description": "Filtro di stile predefinito per la ricerca dei simboli"
+      },
+      "gender": {
+        "title": "Genere",
+        "description": "Filtro di genere predefinito per la ricerca dei simboli"
+      },
+      "adult": {
+        "title": "18+ / anatomia",
+        "description": "Includi simboli 18+ e di anatomia nei risultati di ricerca"
+      }
     }
   },
   "options": {
@@ -359,6 +377,51 @@
       "off": "Disattivato",
       "hold": "Tieni premuto {{seconds}} secondi",
       "tap": "Tocca {{count}} volte"
+    },
+    "symbolStyle": {
+      "all": "Tutti gli stili",
+      "fluent": "Fluent",
+      "stick": "Fleximbols",
+      "generic": "Generico",
+      "picom_cartoon": "Cartone animato",
+      "picom_classic": "Classico",
+      "picom_cute": "Carino",
+      "picom_realistic": "Realistico",
+      "plain": "Essenziale",
+      "screenprint": "Serigrafia",
+      "simple": "Semplice",
+      "library_alien": "Alieno",
+      "library_anime": "Anime",
+      "library_basic_1": "Base 1",
+      "library_doll": "Bambola",
+      "library_kawaii": "Kawaii",
+      "library_monkey": "Scimmia",
+      "library_monster": "Mostro",
+      "library_robot": "Robot",
+      "library_soccer": "Calcio",
+      "library_teddy_bear": "Orsacchiotto",
+      "library_wizard": "Mago",
+      "library_wood": "Legno",
+      "library_basic_svg": "SVG base",
+      "picom_sommi": "Sommi",
+      "picom_sommi_clothed": "Sommi vestito",
+      "picom_3d_cartoon": "Cartone animato 3D",
+      "picom_basic_2": "Base 2",
+      "picom_basic_3": "Base 3",
+      "picom_clay": "Argilla",
+      "lv_high_contrast": "Contrasto elevato",
+      "lv_cvi_paper": "Carta CVI",
+      "lv_cvi_screen": "Schermo CVI",
+      "tactile_swell": "Carta gonfiabile",
+      "tactile_index": "Indice in rilievo",
+      "tactile_viewplus": "ViewPlus altezza variabile",
+      "tactile_monarch": "Monarch",
+      "tactile_dotpad": "Dot Pad"
+    },
+    "symbolGender": {
+      "all": "Tutti",
+      "male": "Maschile",
+      "female": "Femminile"
     }
   },
   "cloneVoice": {
