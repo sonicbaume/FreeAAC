@@ -1,6 +1,7 @@
 import { Image } from "expo-image"
-import { ImageStyle, StyleProp, View } from "react-native"
+import { ImageStyle, Platform, StyleProp, View } from "react-native"
 import { SvgXml } from "react-native-svg"
+import { decodeBase64Utf8 } from "../../utils/base64"
 
 const isSvgDataUri = (uri: string) =>
   uri.startsWith("data:image/svg") && uri.includes(";base64,")
@@ -12,8 +13,8 @@ export default function TileImage({
   uri: string
   style: StyleProp<ImageStyle>
 }) {
-  if (isSvgDataUri(uri)) {
-    const xml = atob(uri.split(";base64,")[1])
+  if (Platform.OS !== "web" && isSvgDataUri(uri)) {
+    const xml = decodeBase64Utf8(uri.split(";base64,")[1])
     const svgXml = xml.substring(
       xml.indexOf("<svg"),
       xml.lastIndexOf("</svg>") + 6,

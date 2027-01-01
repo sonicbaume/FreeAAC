@@ -60,6 +60,9 @@ export default function Tile({
   if (button === null && editMode) return <TileAdd onPress={onAdd} />
 
   if (button === null) return <View style={{ flex: 1 }} />
+
+  if (isHidden && !editMode) return <View style={{ flex: 1 }} />
+
   return (
     <Pressable
       onPress={handlePress}
