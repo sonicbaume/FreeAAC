@@ -104,7 +104,7 @@ export function TileStyleSettings({
         />
       </View>
       <View style={rowStyle}>
-        <Text style={labelStyle}>{t("tile.visibility")}</Text>
+        <Text style={labelStyle}>{t("options.visibility.visible")}</Text>
         <Switch
           value={isVisible}
           onValueChange={(visible) =>
