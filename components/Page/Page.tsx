@@ -136,9 +136,18 @@ export default function Page({
       if (!editMode && button.visibility && button.visibility === "Disabled") {
         return
       } else if (editMode) {
+        const imageId = button.parameters?.image_id
         setEditTile({
           button,
-          image: page.images?.find((i) => i.url === button.image),
+          image:
+            imageId || button.image ?
+              page.images?.find(
+                (i) =>
+                  (imageId && i.id === imageId) ||
+                  (button.image &&
+                    (i.url === button.image || i.data === button.image)),
+              )
+            : undefined,
           index,
         })
         setSymbolSearchText(button.label)
@@ -202,7 +211,10 @@ export default function Page({
     const tile = { ...editTile }
     const page = pageRef.current
     if (!tile || tile.index === undefined || !rows || !cols) return undefined
-    if (tile.button && !tile.button.label) return undefined
+    if (tile.button && !tile.button.label) {
+      setEditTile(undefined)
+      return undefined
+    }
     const { row, col } = getGridPosition(tile.index, rows, cols)
     const otherImages =
       page.images?.filter((i) => i.id !== tile.image?.id) ?? []
@@ -210,7 +222,7 @@ export default function Page({
     if (tile.button && tile.image) {
       tile.button = {
         ...tile.button,
-        image: tile.image.url ?? tile.image.data,
+        image: tile.image.data ?? tile.image.url ?? tile.image.data_url,
         parameters: { ...tile.button.parameters, image_id: tile.image.id },
       }
     }
