@@ -7,6 +7,9 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": path.join(__dirname, "$1"),
   },
+  // Portal-linked packages resolve modules from their real path, so keep
+  // the app node_modules as a fallback.
+  moduleDirectories: ["node_modules", path.join(__dirname, "node_modules")],
   testMatch: ["**/__tests__/**/*.test.ts?(x)"],
   // jest-expo's default list plus the ESM-only packages this app imports
   transformIgnorePatterns: [

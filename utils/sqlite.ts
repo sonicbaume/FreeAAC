@@ -1,0 +1,104 @@
+import type {
+  SqliteAdapter,
+  SqliteAdapterOpenOptions,
+  SqliteDatabaseAdapter,
+  SqliteOpenResult,
+  SqliteStatementAdapter,
+} from "@willwade/aac-processors/browser"
+import type {
+  SQLiteBindParams,
+  SQLiteDatabase,
+  SQLiteStatement,
+} from "expo-sqlite"
+
+type SqliteInput = Parameters<SqliteAdapter["open"]>[0]
+
+const toBytes = async (
+  input: SqliteInput,
+  options: SqliteAdapterOpenOptions,
+): Promise<Uint8Array> => {
+  if (typeof input === "string") {
+    if (!options.fileAdapter)
+      throw new Error(
+        "A file adapter is required to open SQLite files by path.",
+      )
+    return await options.fileAdapter.readBinaryFromInput(input)
+  }
+  if (input instanceof Uint8Array) return input
+  return new Uint8Array(input)
+}
+
+const createDatabaseAdapter = (db: SQLiteDatabase): SqliteDatabaseAdapter => {
+  const statements = new Set<SQLiteStatement>()
+
+  return {
+    async prepare(sql: string): Promise<SqliteStatementAdapter> {
+      const statement = await db.prepareAsync(sql)
+      statements.add(statement)
+      let finalized = false
+      return {
+        async all(...params: unknown[]) {
+          const result = await statement.executeAsync(
+            params as SQLiteBindParams,
+          )
+          // Iterate rows so each BLOB is copied out of wa-sqlite's volatile
+          // WASM memory before stepping to the next row. getAllAsync() reads
+          // remaining rows in memory first, which aliases/overwrites BLOB views.
+          const rows: unknown[] = []
+          for await (const row of result) {
+            rows.push(row)
+          }
+          return rows
+        },
+        async get(...params: unknown[]) {
+          const result = await statement.executeAsync(
+            params as SQLiteBindParams,
+          )
+          return (await result.getFirstAsync()) ?? undefined
+        },
+        async run(...params: unknown[]) {
+          const result = await statement.executeAsync(
+            params as SQLiteBindParams,
+          )
+          return {
+            changes: result.changes,
+            lastInsertRowId: result.lastInsertRowId,
+            lastInsertRowid: result.lastInsertRowId,
+          }
+        },
+        async finalize() {
+          if (finalized) return
+          finalized = true
+          statements.delete(statement)
+          await statement.finalizeAsync()
+        },
+      }
+    },
+    async exec(sql: string) {
+      await db.execAsync(sql)
+    },
+    async close() {
+      for (const statement of statements) {
+        try {
+          await statement.finalizeAsync()
+        } catch {
+          // The database close will clean up any remaining statements.
+        }
+      }
+      statements.clear()
+      await db.closeAsync()
+    },
+  }
+}
+
+export const sqliteAdapter: SqliteAdapter = {
+  async open(
+    input: SqliteInput,
+    options: SqliteAdapterOpenOptions = {},
+  ): Promise<SqliteOpenResult> {
+    const bytes = await toBytes(input, options)
+    const SQLite = await import("expo-sqlite")
+    const db = await SQLite.deserializeDatabaseAsync(bytes)
+    return { db: createDatabaseAdapter(db) }
+  },
+}

@@ -31,7 +31,11 @@
       [
         "expo-router",
         {
-          "origin": "https://free-aac.org"
+          "origin": "https://free-aac.org",
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
         }
       ],
       [
@@ -65,7 +69,8 @@
       "expo-image",
       "expo-sharing",
       "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
