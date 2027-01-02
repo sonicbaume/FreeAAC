@@ -14,6 +14,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 import Toast from "react-native-toast-message"
 import { AudioProvider } from "../components/AudioProvider"
 import FeedbackFab from "../components/FeedbackFab"
+import IntroTour from "../components/IntroTour"
 import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
 import {
@@ -206,6 +207,7 @@ export default function RootLayout() {
                 {showFeedbackFab && <FeedbackFab />}
               </GestureHandlerRootView>
             </TrueSheetProvider>
+            <IntroTour />
           </SafeAreaProvider>
         </ThemeContext>
       </QueryClientProvider>

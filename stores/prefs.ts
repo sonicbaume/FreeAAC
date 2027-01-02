@@ -117,6 +117,7 @@ interface PrefsState {
   symbolStyle: SymbolStyle
   symbolGender: SymbolGender
   symbolAdult: boolean
+  isFirstTime: boolean
   actions: {
     togglePlayOnPress: () => void
     setMessageWindowLocation: (location: "top" | "bottom") => void
@@ -143,6 +144,7 @@ interface PrefsState {
     setSymbolStyle: (style: SymbolStyle) => void
     setSymbolGender: (gender: SymbolGender) => void
     toggleSymbolAdult: () => void
+    setIsFirstTime: (isFirstTime: boolean) => void
   }
 }
 
@@ -193,6 +195,7 @@ export const usePrefsStore = create<PrefsState>()(
       symbolStyle: defaultSymbolStyle,
       symbolGender: "all",
       symbolAdult: false,
+      isFirstTime: true,
       actions: {
         togglePlayOnPress: () => set({ playOnPress: !get().playOnPress }),
         setMessageWindowLocation: (location: "top" | "bottom") =>
@@ -232,6 +235,8 @@ export const usePrefsStore = create<PrefsState>()(
             nextPrefs.symbolStyle = parseSymbolStyle(nextPrefs.symbolStyle)
           if (nextPrefs.symbolGender !== undefined)
             nextPrefs.symbolGender = parseSymbolGender(nextPrefs.symbolGender)
+          if (typeof nextPrefs.isFirstTime !== "boolean")
+            delete nextPrefs.isFirstTime
           set(nextPrefs)
           applyLanguage(nextPrefs.language)
         },
@@ -253,6 +258,7 @@ export const usePrefsStore = create<PrefsState>()(
         setSymbolStyle: (symbolStyle: SymbolStyle) => set({ symbolStyle }),
         setSymbolGender: (symbolGender: SymbolGender) => set({ symbolGender }),
         toggleSymbolAdult: () => set({ symbolAdult: !get().symbolAdult }),
+        setIsFirstTime: (isFirstTime: boolean) => set({ isFirstTime }),
       },
     }),
     {
@@ -284,6 +290,10 @@ export const usePrefsStore = create<PrefsState>()(
             typeof persistedState.symbolAdult === "boolean" ?
               persistedState.symbolAdult
             : current.symbolAdult,
+          isFirstTime:
+            typeof persistedState.isFirstTime === "boolean" ?
+              persistedState.isFirstTime
+            : current.isFirstTime,
           speechOptions,
           actions: current.actions,
         }
@@ -322,4 +332,5 @@ export const useColorModePreference = () => usePrefsStore((s) => s.colorMode)
 export const useSymbolStyle = () => usePrefsStore((s) => s.symbolStyle)
 export const useSymbolGender = () => usePrefsStore((s) => s.symbolGender)
 export const useSymbolAdult = () => usePrefsStore((s) => s.symbolAdult)
+export const useIsFirstTime = () => usePrefsStore((s) => s.isFirstTime)
 export const usePrefsActions = () => usePrefsStore((s) => s.actions)

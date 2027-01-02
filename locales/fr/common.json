@@ -489,5 +489,33 @@
     "dismiss": "Fermer la bannière de l'application mobile",
     "appStore": "Télécharger dans l'App Store",
     "googlePlay": "Disponible sur Google Play"
+  },
+  "introTour": {
+    "dismiss": "Fermer la visite",
+    "back": "Retour",
+    "next": "Suivant",
+    "getStarted": "Commencer",
+    "slides": {
+      "welcome": {
+        "title": "Bienvenue dans FreeAAC",
+        "body": "FreeAAC est une application de communication gratuite pour Android, iOS et le web. Aucun compte ni abonnement n'est nécessaire et vos données restent sur votre appareil. Comme elle est open source, chacun est libre d'utiliser et d'adapter le code selon ses besoins."
+      },
+      "boards": {
+        "title": "Des tableaux adaptés à vos besoins",
+        "body": "Installez un modèle prêt à l'emploi, importez des tableaux d'autres applications AAC ou créez le vôtre. Appuyez sur les boutons pour composer un message, puis appuyez sur le message pour le lire à voix haute."
+      },
+      "voices": {
+        "title": "Trouvez votre voix",
+        "body": "Choisissez parmi les voix intégrées de votre appareil, une sélection des dernières voix neuronales, ou clonez votre propre voix. Tout est traité et stocké localement sur votre appareil."
+      },
+      "customise": {
+        "title": "Personnalisez l'application",
+        "body": "Personnalisez l'apparence des boutons, les couleurs, l'espacement de la grille, le comportement tactile et la langue. Exportez les tableaux et les préférences pour les sauvegarder ou les déplacer vers un autre appareil."
+      },
+      "help": {
+        "title": "Aide et commentaires",
+        "body": "À tout moment, appuyez sur le bouton Commentaires dans le coin pour suggérer une fonctionnalité ou signaler un bug. Le site d'assistance contient aussi des articles d'aide pour vous aider à démarrer."
+      }
+    }
   }
 }
