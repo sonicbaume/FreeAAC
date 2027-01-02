@@ -1,5 +1,6 @@
 import { AACSemanticIntent } from "@willwade/aac-processors/browser"
 import {
+  ensureValidBoardRoot,
   generateNewBoard,
   generateNewButton,
   generateNewPage,
@@ -97,5 +98,87 @@ describe("getHomePageId", () => {
     expect(() =>
       getHomePageId(treeWith({ defaultHomePageId: "missing" }, ["a"])),
     ).toThrow("Could not find default page")
+  })
+})
+
+describe("ensureValidBoardRoot", () => {
+  const makeTree = (
+    pages: Record<string, unknown>,
+    rootId: string,
+    dashboardId?: string,
+  ) =>
+    ({
+      pages,
+      metadata: { defaultHomePageId: rootId, dashboardId },
+      rootId,
+      toolbarId: null,
+      dashboardId,
+    }) as unknown as BoardTree
+
+  it("keeps a root that exists in the tree", () => {
+    const tree = makeTree({ p1: { id: "p1", buttons: [] } }, "p1")
+    ensureValidBoardRoot(tree)
+    expect(tree.rootId).toBe("p1")
+  })
+
+  it("repairs a stale default home page when the root is valid", () => {
+    const tree = makeTree({ p1: { id: "p1", buttons: [] } }, "p1")
+    tree.metadata.defaultHomePageId = "missing"
+    ensureValidBoardRoot(tree)
+    expect(tree.rootId).toBe("p1")
+    expect(tree.metadata.defaultHomePageId).toBe("p1")
+  })
+
+  it("falls back to the first non-dashboard page with buttons when the root is missing", () => {
+    const targetButton = {
+      id: "btn",
+      targetPageId: "missing",
+      semanticAction: {
+        targetId: "missing",
+        fallback: { targetPageId: "missing" },
+      },
+    }
+    const tree = makeTree(
+      {
+        dashboard: { id: "dashboard", buttons: [] },
+        main: { id: "main", buttons: [targetButton] },
+        empty: { id: "empty", buttons: [] },
+      },
+      "missing",
+      "dashboard",
+    )
+
+    ensureValidBoardRoot(tree)
+
+    expect(tree.rootId).toBe("main")
+    expect(tree.metadata.defaultHomePageId).toBe("main")
+    expect(targetButton.targetPageId).toBe("main")
+    expect(targetButton.semanticAction.targetId).toBe("main")
+    expect(
+      (targetButton.semanticAction.fallback as { targetPageId?: string })
+        .targetPageId,
+    ).toBe("main")
+  })
+
+  it("repairs a stale action fallback even when the action target is valid", () => {
+    const targetButton = {
+      id: "btn",
+      targetPageId: "main",
+      semanticAction: {
+        targetId: "main",
+        fallback: { targetPageId: "missing" },
+      },
+    }
+    const tree = makeTree(
+      { main: { id: "main", buttons: [targetButton] } },
+      "missing",
+    )
+
+    ensureValidBoardRoot(tree)
+
+    expect(tree.rootId).toBe("main")
+    expect(targetButton.targetPageId).toBe("main")
+    expect(targetButton.semanticAction.targetId).toBe("main")
+    expect(targetButton.semanticAction.fallback.targetPageId).toBe("main")
   })
 })
