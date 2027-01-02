@@ -164,6 +164,26 @@
     },
     "speech": "Parole",
     "display": "Affichage",
+    "theme": {
+      "title": "Thème",
+      "description": "Choisissez le thème de couleurs de l'application",
+      "options": {
+        "neutral": "Neutre",
+        "natural": "Naturel",
+        "warm": "Chaud",
+        "cool": "Froid",
+        "berry": "Baie",
+        "indigo": "Indigo",
+        "highContrast": "Contraste élevé"
+      }
+    },
+    "colorMode": {
+      "title": "Mode de couleur",
+      "description": "Choisissez l'apparence claire ou sombre de l'application",
+      "system": "Par défaut du système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
     "interaction": "Interaction",
     "images": "Images",
     "backup": "Sauvegarde",

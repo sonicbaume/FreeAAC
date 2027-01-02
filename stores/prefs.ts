@@ -14,6 +14,12 @@ import {
   supportedLanguages,
   type LanguageCode,
 } from "../utils/i18n"
+import {
+  defaultThemeId,
+  themeIds,
+  type ColorMode,
+  type ThemeId,
+} from "../utils/theme"
 import { zustandStorage } from "./middleware"
 
 export const buttonViewOptions = ["both", "symbol", "text"] as const
@@ -106,6 +112,8 @@ interface PrefsState {
   imageFormat: ImageFormat
   imageMaxLength: number
   language: string | undefined
+  theme: ThemeId
+  colorMode: ColorMode | undefined
   symbolStyle: SymbolStyle
   symbolGender: SymbolGender
   symbolAdult: boolean
@@ -130,6 +138,8 @@ interface PrefsState {
     setImageFormat: (format: ImageFormat) => void
     setImageMaxLength: (maxLength: number) => void
     setLanguage: (language: string | undefined) => void
+    setTheme: (theme: ThemeId) => void
+    setColorMode: (colorMode: ColorMode | undefined) => void
     setSymbolStyle: (style: SymbolStyle) => void
     setSymbolGender: (gender: SymbolGender) => void
     toggleSymbolAdult: () => void
@@ -138,6 +148,12 @@ interface PrefsState {
 
 const parseLanguage = (language: unknown): LanguageCode | undefined =>
   supportedLanguages.find(({ code }) => code === language)?.code
+
+const parseTheme = (theme: unknown): ThemeId =>
+  themeIds.find((value) => value === theme) ?? defaultThemeId
+
+const parseColorMode = (mode: unknown): ColorMode | undefined =>
+  mode === "light" || mode === "dark" ? mode : undefined
 
 const parseSymbolStyle = (style: unknown): SymbolStyle =>
   symbolStyles.find((value) => value === style) ?? defaultSymbolStyle
@@ -172,6 +188,8 @@ export const usePrefsStore = create<PrefsState>()(
       imageFormat: "webp",
       imageMaxLength: defaultImageMaxLength,
       language: undefined,
+      theme: defaultThemeId,
+      colorMode: undefined,
       symbolStyle: defaultSymbolStyle,
       symbolGender: "all",
       symbolAdult: false,
@@ -208,6 +226,8 @@ export const usePrefsStore = create<PrefsState>()(
             nextPrefs.speechOptions = speechOptions as SpeechOptions
           }
           nextPrefs.language = parseLanguage(nextPrefs.language)
+          nextPrefs.theme = parseTheme(nextPrefs.theme)
+          nextPrefs.colorMode = parseColorMode(nextPrefs.colorMode)
           if (nextPrefs.symbolStyle !== undefined)
             nextPrefs.symbolStyle = parseSymbolStyle(nextPrefs.symbolStyle)
           if (nextPrefs.symbolGender !== undefined)
@@ -227,6 +247,9 @@ export const usePrefsStore = create<PrefsState>()(
           applyLanguage(nextLanguage)
           set({ language: nextLanguage })
         },
+        setTheme: (theme: ThemeId) => set({ theme: parseTheme(theme) }),
+        setColorMode: (colorMode: ColorMode | undefined) =>
+          set({ colorMode: parseColorMode(colorMode) }),
         setSymbolStyle: (symbolStyle: SymbolStyle) => set({ symbolStyle }),
         setSymbolGender: (symbolGender: SymbolGender) => set({ symbolGender }),
         toggleSymbolAdult: () => set({ symbolAdult: !get().symbolAdult }),
@@ -253,6 +276,8 @@ export const usePrefsStore = create<PrefsState>()(
           ...current,
           ...persistedState,
           language: parseLanguage(persistedState.language),
+          theme: parseTheme(persistedState.theme),
+          colorMode: parseColorMode(persistedState.colorMode),
           symbolStyle: parseSymbolStyle(persistedState.symbolStyle),
           symbolGender: parseSymbolGender(persistedState.symbolGender),
           symbolAdult:
@@ -292,6 +317,8 @@ export const useResizeImages = () => usePrefsStore((s) => s.resizeImages)
 export const useImageFormat = () => usePrefsStore((s) => s.imageFormat)
 export const useImageMaxLength = () => usePrefsStore((s) => s.imageMaxLength)
 export const useLanguage = () => usePrefsStore((s) => s.language)
+export const useThemePreference = () => usePrefsStore((s) => s.theme)
+export const useColorModePreference = () => usePrefsStore((s) => s.colorMode)
 export const useSymbolStyle = () => usePrefsStore((s) => s.symbolStyle)
 export const useSymbolGender = () => usePrefsStore((s) => s.symbolGender)
 export const useSymbolAdult = () => usePrefsStore((s) => s.symbolAdult)

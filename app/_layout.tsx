@@ -16,7 +16,11 @@ import { AudioProvider } from "../components/AudioProvider"
 import FeedbackFab from "../components/FeedbackFab"
 import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
-import { useDefaultBoardId } from "../stores/prefs"
+import {
+  useColorModePreference,
+  useDefaultBoardId,
+  useThemePreference,
+} from "../stores/prefs"
 import { useColorScheme } from "../utils/colorScheme"
 import { getNotoFontStyle } from "../utils/fonts"
 import { ICON_SIZE, ThemeContext, themes } from "../utils/theme"
@@ -35,8 +39,11 @@ export default function RootLayout() {
   const { t } = useTranslation()
   const [fontsLoaded, fontError] = useAppFonts()
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
-  const themeId = useColorScheme()
-  const theme = themes[themeId]
+  const systemColorScheme = useColorScheme()
+  const themePreference = useThemePreference()
+  const colorModePreference = useColorModePreference()
+  const colorMode = colorModePreference ?? systemColorScheme
+  const theme = themes[themePreference][colorMode]
   const router = useRouter()
   const pathname = usePathname()
   const normalisedPath = pathname.replace(/\/+$/, "") || "/"
