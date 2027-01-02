@@ -257,7 +257,7 @@ export const tileSpacingValues = [
 ]
 
 export const defaultTileSpacing = GAP.lg
-export const defaultSymbolStyle = "fluent"
+export const defaultSymbolStyle = "all"
 export const debounceValues = [
   { value: undefined, labelKey: "options.debounce.off" },
   { value: "0.10", labelKey: "options.debounce.ms100" },
