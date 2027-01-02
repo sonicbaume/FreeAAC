@@ -145,10 +145,8 @@ export const FONT_SIZE = {
 } as const
 
 export const FONT_WEIGHT = {
-  regular: "normal",
-  medium: "500",
-  bold: "bold",
-  light: "light",
+  regular: "400",
+  light: "300",
   semi: "600",
 } as const
 

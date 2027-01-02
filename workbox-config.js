@@ -1,6 +1,6 @@
 module.exports = {
   globDirectory: "dist",
-  globPatterns: ["**/*.{ico,png,js,jpg,webm}"],
+  globPatterns: ["**/*.{ico,png,js,jpg,webm,ttf}"],
   globIgnores: [],
   swDest: "dist/sw.js",
   ignoreURLParametersMatching: [/^utm_/, /^fbclid$/],

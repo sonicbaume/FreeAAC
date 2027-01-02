@@ -61,7 +61,16 @@
       "expo-asset",
       "react-native-audio-api",
       "expo-image-picker",
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/noto-sans/300Light/NotoSans_300Light.ttf",
+            "node_modules/@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf",
+            "node_modules/@expo-google-fonts/noto-sans/600SemiBold/NotoSans_600SemiBold.ttf"
+          ]
+        }
+      ],
       "expo-image",
       "expo-sharing",
       "expo-web-browser",
