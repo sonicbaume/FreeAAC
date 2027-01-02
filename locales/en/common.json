@@ -15,7 +15,8 @@
     "deleteItem": "Delete {{item}}",
     "export": "Export",
     "import": "Import",
-    "save": "Save"
+    "save": "Save",
+    "continue": "Continue"
   },
   "titles": {
     "settings": "Settings",
@@ -151,7 +152,8 @@
     "status": "Status",
     "ready": "Ready",
     "loading": "Loading",
-    "downloading": "Downloading: {{percent}}%"
+    "downloading": "Downloading: {{percent}}%",
+    "error": "Error: {{error}}"
   },
   "settings": {
     "language": {
@@ -162,6 +164,26 @@
     },
     "speech": "Speech",
     "display": "Display",
+    "theme": {
+      "title": "Theme",
+      "description": "Choose the app's color theme",
+      "options": {
+        "neutral": "Neutral",
+        "natural": "Natural",
+        "warm": "Warm",
+        "cool": "Cool",
+        "berry": "Berry",
+        "indigo": "Indigo",
+        "highContrast": "High contrast"
+      }
+    },
+    "colorMode": {
+      "title": "Color mode",
+      "description": "Choose the app's light or dark appearance",
+      "system": "System default",
+      "light": "Light",
+      "dark": "Dark"
+    },
     "interaction": "Interaction",
     "images": "Images",
     "backup": "Backup",
@@ -174,7 +196,9 @@
       "supertonic": "✨ Supertonic",
       "kokoro": "✨ Kokoro",
       "reverb": "✨ Reverb",
-      "cloned": "🎙️ Cloned voice"
+      "cloned": "🎙️ Cloned voice",
+      "lowPowerWarning": "Your device may not be powerful enough to run this engine. Text-to-speech may be slow or unstable.",
+      "downloadPrompt": "To use this engine, we will need to download {{size}}MB of data. Do you want to continue?"
     },
     "cloneVoice": {
       "title": "Clone a voice",
@@ -465,5 +489,33 @@
     "dismiss": "Dismiss mobile app banner",
     "appStore": "Download on the App Store",
     "googlePlay": "Get it on Google Play"
+  },
+  "introTour": {
+    "dismiss": "Dismiss tour",
+    "back": "Back",
+    "next": "Next",
+    "getStarted": "Get started",
+    "slides": {
+      "welcome": {
+        "title": "Welcome to FreeAAC",
+        "body": "FreeAAC is a free communication app for Android, iOS, and web. No account or subscription is needed, and your data stays on your device. Because it’s open-source, anyone is free to use and adapt the code to suit their needs."
+      },
+      "boards": {
+        "title": "Boards that fit your needs",
+        "body": "Install a ready-made template board, import boards from other AAC apps, or create your own. Tap tiles to build a message, then tap the message to speak it."
+      },
+      "voices": {
+        "title": "Find your voice",
+        "body": "Choose from your device's built-in voices, a selection of the latest neural voices, or clone your own voice. Everything is processed and stored locally on your device."
+      },
+      "customise": {
+        "title": "Make it your own",
+        "body": "Customise your button appearance, colours, grid spacing, touch behaviour, and language. Export boards and preferences to back them up or move them to another device."
+      },
+      "help": {
+        "title": "Help and feedback",
+        "body": "At any point, tap the Feedback button in the corner to suggest a feature or report a bug. The support site also contains help articles to get you up and running."
+      }
+    }
   }
 }

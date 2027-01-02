@@ -1,14 +1,27 @@
+import { forwardRef } from "react"
 import {
   Pressable,
   PressableProps,
   Text as RNText,
+  TextInput as RNTextInput,
   StyleProp,
   StyleSheet,
   TextProps,
+  TextInputProps,
   TextStyle,
   ViewStyle,
 } from "react-native"
+import { getNotoFontStyle } from "../utils/fonts"
 import { GAP, PADDING, RADIUS, useTheme } from "../utils/theme"
+
+const splitFontStyle = (style?: StyleProp<TextStyle>) => {
+  const flatStyle = StyleSheet.flatten(style) ?? {}
+  const fontWeight = flatStyle.fontWeight
+  const restStyle: TextStyle = { ...flatStyle }
+  delete restStyle.fontWeight
+  delete restStyle.fontFamily
+  return { restStyle, fontStyle: getNotoFontStyle(fontWeight) }
+}
 
 export const Button = ({
   children,
@@ -58,9 +71,22 @@ export const Text = ({
   style?: StyleProp<TextStyle>
 } & TextProps) => {
   const theme = useTheme()
+  const { restStyle, fontStyle } = splitFontStyle(style)
   return (
-    <RNText style={[{ color: theme.onSurface }, style]} {...props}>
+    <RNText
+      style={[{ color: theme.onSurface }, restStyle, fontStyle]}
+      {...props}
+    >
       {children}
     </RNText>
   )
 }
+
+export const TextInput = forwardRef<RNTextInput, TextInputProps>(
+  ({ style, ...props }, ref) => {
+    const { restStyle, fontStyle } = splitFontStyle(style)
+    return <RNTextInput ref={ref} style={[restStyle, fontStyle]} {...props} />
+  },
+)
+
+TextInput.displayName = "TextInput"

@@ -7,7 +7,6 @@ import { useTransition } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import { usePagesetActions } from "../../stores/boards"
-import { useColorScheme } from "../../utils/colorScheme"
 import {
   BoardTemplate,
   licenseImageMap,
@@ -19,7 +18,6 @@ import { Button, Text } from "../Styled"
 export default function BoardCard({ board }: { board: BoardTemplate }) {
   const theme = useTheme()
   const { t } = useTranslation()
-  const colorScheme = useColorScheme()
   const sizeMB = Math.max(board.size / 1024 / 1024, 1).toFixed(0)
   const [isLoading, startLoading] = useTransition()
   const { replace } = useRouter()
@@ -64,7 +62,9 @@ export default function BoardCard({ board }: { board: BoardTemplate }) {
           </Text>
           <Link href={licenseLinkMap[board.license]} target="_blank" asChild>
             <Image
-              source={licenseImageMap[colorScheme][board.license]}
+              source={
+                licenseImageMap[theme.isDark ? "dark" : "light"][board.license]
+              }
               style={{ aspectRatio: 82 / 31, width: 50 }}
             />
           </Link>

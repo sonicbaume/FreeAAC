@@ -10,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  TextInput,
   View,
   ViewStyle,
 } from "react-native"
@@ -18,7 +17,7 @@ import { FONT_SIZE, PADDING, RADIUS, useTheme } from "../../utils/theme"
 import { BoardButton } from "../../utils/types"
 import ColorPicker from "../ColorPicker"
 import SheetPicker from "../SheetPicker"
-import { Text } from "../Styled"
+import { Text, TextInput } from "../Styled"
 import TileDelete from "./TileDelete"
 
 type PageOption = { value: string | undefined; label: string }

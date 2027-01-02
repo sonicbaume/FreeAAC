@@ -15,7 +15,8 @@
     "deleteItem": "Elimina {{item}}",
     "export": "Esporta",
     "import": "Importa",
-    "save": "Salva"
+    "save": "Salva",
+    "continue": "Continua"
   },
   "titles": {
     "settings": "Impostazioni",
@@ -151,7 +152,8 @@
     "status": "Stato",
     "ready": "Pronto",
     "loading": "Caricamento",
-    "downloading": "Download: {{percent}}%"
+    "downloading": "Download: {{percent}}%",
+    "error": "Errore: {{error}}"
   },
   "settings": {
     "language": {
@@ -162,6 +164,26 @@
     },
     "speech": "Voce",
     "display": "Visualizzazione",
+    "theme": {
+      "title": "Tema",
+      "description": "Scegli il tema colori dell'app",
+      "options": {
+        "neutral": "Neutro",
+        "natural": "Naturale",
+        "warm": "Caldo",
+        "cool": "Freddo",
+        "berry": "Bacche",
+        "indigo": "Indigo",
+        "highContrast": "Contrasto elevato"
+      }
+    },
+    "colorMode": {
+      "title": "Modalità colore",
+      "description": "Scegli l'aspetto chiaro o scuro dell'app",
+      "system": "Predefinito di sistema",
+      "light": "Chiaro",
+      "dark": "Scuro"
+    },
     "interaction": "Interazione",
     "images": "Immagini",
     "backup": "Backup",
@@ -174,7 +196,9 @@
       "supertonic": "✨ Supertonic",
       "kokoro": "✨ Kokoro",
       "reverb": "✨ Reverb",
-      "cloned": "🎙️ Voce clonata"
+      "cloned": "🎙️ Voce clonata",
+      "lowPowerWarning": "Il tuo dispositivo potrebbe non essere abbastanza potente per eseguire questo motore. La sintesi vocale potrebbe essere lenta o instabile.",
+      "downloadPrompt": "Per usare questo motore, dovremo scaricare {{size}} MB di dati. Vuoi continuare?"
     },
     "cloneVoice": {
       "title": "Clona una voce",
@@ -465,5 +489,33 @@
     "dismiss": "Chiudi il banner dell'app mobile",
     "appStore": "Scarica su App Store",
     "googlePlay": "Scarica su Google Play"
+  },
+  "introTour": {
+    "dismiss": "Chiudi tour",
+    "back": "Indietro",
+    "next": "Avanti",
+    "getStarted": "Inizia",
+    "slides": {
+      "welcome": {
+        "title": "Benvenuto in FreeAAC",
+        "body": "FreeAAC è un'app di comunicazione gratuita per Android, iOS e web. Non servono account né abbonamenti e i tuoi dati restano sul tuo dispositivo. Poiché è open source, chiunque è libero di usare e adattare il codice alle proprie esigenze."
+      },
+      "boards": {
+        "title": "Tabelle su misura per te",
+        "body": "Installa un modello pronto all'uso, importa tabelle da altre app AAC o crea la tua. Tocca le caselle per comporre un messaggio, poi tocca il messaggio per ascoltarlo."
+      },
+      "voices": {
+        "title": "Trova la tua voce",
+        "body": "Scegli tra le voci integrate del tuo dispositivo, una selezione delle ultime voci neurali, oppure clona la tua voce. Tutto viene elaborato e archiviato localmente sul tuo dispositivo."
+      },
+      "customise": {
+        "title": "Personalizzalo",
+        "body": "Personalizza l'aspetto delle caselle, i colori, la spaziatura della griglia, il comportamento al tocco e la lingua. Esporta tabelle e preferenze per fare un backup o spostarle su un altro dispositivo."
+      },
+      "help": {
+        "title": "Aiuto e feedback",
+        "body": "In qualsiasi momento, tocca il pulsante Feedback nell'angolo per suggerire una funzione o segnalare un bug. Il sito di supporto contiene anche articoli di aiuto per iniziare."
+      }
+    }
   }
 }

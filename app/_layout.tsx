@@ -5,31 +5,46 @@ import { useAssets } from "expo-asset"
 import { Image } from "expo-image"
 import { Stack, useFocusEffect, usePathname, useRouter } from "expo-router"
 import Head from "expo-router/head"
-import { useState } from "react"
+import * as SplashScreen from "expo-splash-screen"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Platform, StyleSheet, View } from "react-native"
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import Toast from "react-native-toast-message"
 import { AudioProvider } from "../components/AudioProvider"
 import FeedbackFab from "../components/FeedbackFab"
+import IntroTour from "../components/IntroTour"
 import SettingsButton from "../components/Settings/Button"
 import { useBoards } from "../stores/boards"
-import { useDefaultBoardId } from "../stores/prefs"
+import {
+  useColorModePreference,
+  useDefaultBoardId,
+  useThemePreference,
+} from "../stores/prefs"
 import { useColorScheme } from "../utils/colorScheme"
+import { getNotoFontStyle } from "../utils/fonts"
 import { ICON_SIZE, ThemeContext, themes } from "../utils/theme"
+import { toastConfig } from "../utils/toast"
+import { useAppFonts } from "../utils/useAppFonts"
 
 export const unstable_settings = {
   initialRouteName: "index",
 }
 
+void SplashScreen.preventAutoHideAsync()
+
 const queryClient = new QueryClient()
 
 export default function RootLayout() {
   const { t } = useTranslation()
+  const [fontsLoaded, fontError] = useAppFonts()
   const [assets] = useAssets([require("../assets/images/icon-64x64.png")])
-  const themeId = useColorScheme()
-  const theme = themes[themeId]
+  const systemColorScheme = useColorScheme()
+  const themePreference = useThemePreference()
+  const colorModePreference = useColorModePreference()
+  const colorMode = colorModePreference ?? systemColorScheme
+  const theme = themes[themePreference][colorMode]
   const router = useRouter()
   const pathname = usePathname()
   const normalisedPath = pathname.replace(/\/+$/, "") || "/"
@@ -39,6 +54,12 @@ export default function RootLayout() {
   const defaultBoardId = useDefaultBoardId()
   const [firstLaunch, setFirstLaunch] = useState(true)
   const boards = useBoards()
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync()
+    }
+  }, [fontsLoaded, fontError])
 
   useFocusEffect(() => {
     const boardExists = boards.some((board) => board.id === defaultBoardId)
@@ -77,6 +98,21 @@ export default function RootLayout() {
     },
   })
 
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: theme.background,
+        }}
+      >
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    )
+  }
+
   return (
     <Head.Provider>
       {Platform.OS === "web" && (
@@ -98,6 +134,7 @@ export default function RootLayout() {
                       headerShown: false,
                       animation: "simple_push",
                       headerBackButtonDisplayMode: "minimal",
+                      headerTitleStyle: getNotoFontStyle("600"),
                     }}
                   >
                     <Stack.Screen
@@ -170,10 +207,11 @@ export default function RootLayout() {
                 {showFeedbackFab && <FeedbackFab />}
               </GestureHandlerRootView>
             </TrueSheetProvider>
+            <IntroTour />
           </SafeAreaProvider>
         </ThemeContext>
       </QueryClientProvider>
-      <Toast position="bottom" />
+      <Toast position="bottom" config={toastConfig} />
       <InstallServiceWorker />
     </Head.Provider>
   )

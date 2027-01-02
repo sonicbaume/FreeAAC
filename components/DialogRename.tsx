@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Modal, StyleSheet, TextInput, View } from "react-native"
+import { Modal, StyleSheet, View } from "react-native"
 import {
   FONT_SIZE,
   GAP,
@@ -9,7 +9,7 @@ import {
   RADIUS,
   useTheme,
 } from "../utils/theme"
-import { Button, Text } from "./Styled"
+import { Button, Text, TextInput } from "./Styled"
 
 export default function DialogRename({
   initialText,

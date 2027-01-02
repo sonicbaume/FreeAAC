@@ -1,5 +1,6 @@
 import * as Application from "expo-application"
 import { useAssets } from "expo-asset"
+import * as Device from "expo-device"
 import { Image } from "expo-image"
 import { getLocales } from "expo-localization"
 import { Link, useRouter } from "expo-router"
@@ -46,6 +47,7 @@ import {
   useAllPrefs,
   useBackButton,
   useButtonView,
+  useColorModePreference,
   useClearMessageOnPlay,
   useDebounceTime,
   useGoHomeOnPress,
@@ -64,6 +66,7 @@ import {
   useSymbolAdult,
   useSymbolGender,
   useSymbolStyle,
+  useThemePreference,
   useTileSpacing,
   useVocaliseLinkButtons,
 } from "../stores/prefs"
@@ -75,6 +78,7 @@ import {
   debounceValues,
   feedbackUrl,
   imageMaxLengthValues,
+  minNeuralTtsDeviceYearClass,
   preventExitValues,
   privacyUrl,
   speechPitchValues,
@@ -85,14 +89,22 @@ import { exportLogs, importPrefsFile } from "../utils/file"
 import { getDeviceLanguage, supportedLanguages } from "../utils/i18n"
 import { saveObjectAs } from "../utils/io"
 import {
+  type ColorMode,
   FONT_SIZE,
   GAP,
   ICON_SIZE,
   MAX_WIDTH,
   PADDING,
+  themeIds,
+  type ThemeId,
   useTheme,
 } from "../utils/theme"
-import { getAvailableEngines, getModelVoices } from "../utils/tts"
+import {
+  getAvailableEngines,
+  getModelVoices,
+  getTtsModelDownloadSizeMB,
+  isTtsModelDownloaded,
+} from "../utils/tts"
 import { getRatePreviewText, getVoicePreviewText } from "../utils/ttsLabels"
 import type { StoredVoice } from "../utils/voice"
 
@@ -195,6 +207,8 @@ export default function Settings() {
   const imageFormat = useImageFormat()
   const imageMaxLength = useImageMaxLength()
   const language = useLanguage()
+  const themePreference = useThemePreference()
+  const colorModePreference = useColorModePreference()
   const symbolStyle = useSymbolStyle()
   const symbolGender = useSymbolGender()
   const symbolAdult = useSymbolAdult()
@@ -222,6 +236,8 @@ export default function Settings() {
     setImageFormat,
     setImageMaxLength,
     setLanguage,
+    setTheme,
+    setColorMode,
     setSymbolStyle,
     setSymbolGender,
     toggleSymbolAdult,
@@ -235,6 +251,10 @@ export default function Settings() {
   const clonedVoices = useClonedVoices()
   const { removeVoice } = useVoiceActions()
   const [voiceToDelete, setVoiceToDelete] = useState<StoredVoice>()
+  const [pendingEngine, setPendingEngine] = useState<{
+    engine: SpeechEngine
+    step: "lowPowerWarning" | "downloadConfirmation"
+  }>()
 
   const styles = StyleSheet.create({
     container: {
@@ -285,6 +305,49 @@ export default function Settings() {
     ttsLanguage,
   ])
 
+  const closeEngineDialog = () => setPendingEngine(undefined)
+
+  const promptDownloadIfNeeded = async (engine: SpeechEngine) => {
+    const downloaded = await isTtsModelDownloaded(
+      { ...speechOptions, engine },
+      ttsLanguage,
+    )
+    if (downloaded) {
+      setSpeechOptions({ engine })
+      return
+    }
+    setPendingEngine({ engine, step: "downloadConfirmation" })
+  }
+
+  const selectSpeechEngine = (engine: SpeechEngine) => {
+    if (engine === speechOptions.engine) return
+    if (engine === "device") {
+      setSpeechOptions({ engine })
+      return
+    }
+    if (
+      Device.deviceYearClass !== null &&
+      Device.deviceYearClass < minNeuralTtsDeviceYearClass
+    ) {
+      setPendingEngine({ engine, step: "lowPowerWarning" })
+      return
+    }
+    void promptDownloadIfNeeded(engine)
+  }
+
+  const continueFromLowPowerWarning = () => {
+    const engine = pendingEngine?.engine
+    if (!engine) return
+    closeEngineDialog()
+    void promptDownloadIfNeeded(engine)
+  }
+
+  const confirmEngineDownload = () => {
+    if (!pendingEngine) return
+    setSpeechOptions({ engine: pendingEngine.engine })
+    closeEngineDialog()
+  }
+
   const handleImportPrefs = async () => {
     const prefs = await importPrefsFile()
     if (prefs) {
@@ -334,7 +397,7 @@ export default function Settings() {
             value={speechOptions.engine}
             setValue={(engine) => {
               if (engine === undefined) return
-              setSpeechOptions({ engine: engine as SpeechEngine })
+              selectSpeechEngine(engine as SpeechEngine)
             }}
             items={getAvailableEngines(speechEngines, ttsLanguage).map(
               (value) => {
@@ -486,6 +549,33 @@ export default function Settings() {
             </View>
           )}
           <SettingsHeader title={t("settings.display")} icon={Monitor} />
+          <SettingsItem
+            title={t("settings.theme.title")}
+            description={t("settings.theme.description")}
+            type="select"
+            value={themePreference}
+            setValue={(value) => setTheme(value as ThemeId)}
+            items={themeIds.map((id) => ({
+              value: id,
+              label: t(`settings.theme.options.${id}`),
+            }))}
+          />
+          <SettingsItem
+            title={t("settings.colorMode.title")}
+            description={t("settings.colorMode.description")}
+            type="select"
+            value={colorModePreference ?? "system"}
+            setValue={(value) =>
+              setColorMode(
+                value === "system" ? undefined : (value as ColorMode),
+              )
+            }
+            items={[
+              { value: "system", label: t("settings.colorMode.system") },
+              { value: "light", label: t("settings.colorMode.light") },
+              { value: "dark", label: t("settings.colorMode.dark") },
+            ]}
+          />
           <SettingsItem
             title={t("settings.buttonView.title")}
             description={t("settings.buttonView.description")}
@@ -696,6 +786,29 @@ export default function Settings() {
           deleteLogs()
           setShowDeleteLogsDialog(false)
         }}
+      />
+      <DialogConfirm
+        message={t("settings.engine.lowPowerWarning")}
+        visible={pendingEngine?.step === "lowPowerWarning"}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.continue")}
+        confirmVariant="primary"
+        onCancel={closeEngineDialog}
+        onConfirm={continueFromLowPowerWarning}
+      />
+      <DialogConfirm
+        message={t("settings.engine.downloadPrompt", {
+          size:
+            pendingEngine ?
+              (getTtsModelDownloadSizeMB(pendingEngine.engine) ?? 0)
+            : 0,
+        })}
+        visible={pendingEngine?.step === "downloadConfirmation"}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.continue")}
+        confirmVariant="primary"
+        onCancel={closeEngineDialog}
+        onConfirm={confirmEngineDownload}
       />
       <DialogConfirm
         message={t("settings.deleteVoiceConfirm", {

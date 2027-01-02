@@ -19,3 +19,13 @@ export const getEngineLanguages = (
 ): TtsLanguageOption[] | undefined => undefined
 
 export const getModelVoices = (_engine: SpeechEngine): TtsVoiceOption[] => []
+
+export const isTtsModelDownloaded = async (
+  _options: SpeechOptions,
+  _language: string,
+): Promise<boolean> => false
+
+export {
+  getTtsModelDownloadSizeMB,
+  type NeuralSpeechEngine,
+} from "./ttsModelSizes"

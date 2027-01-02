@@ -22,6 +22,8 @@ import { ImageFormat, usePrefsStore } from "../stores/prefs"
 import { preloadTreeImages } from "./cache"
 import i18n from "./i18n"
 import { appName, RESIZE_COMPRESS } from "./consts"
+import { ensureValidBoardRoot } from "./boards"
+import { sqliteAdapter } from "./sqlite"
 import {
   getFileFromDocument,
   getFileSize,
@@ -103,6 +105,9 @@ export const getFileExt = (name: string): string => {
   return ext ? `${ext.toLowerCase()}` : ""
 }
 
+const getBoardExt = (name: string): string =>
+  name.toLowerCase().endsWith(".sub.zip") ? "sub.zip" : getFileExt(name)
+
 export const getFileType = (ext: string): { mimeType: string; UTI: string } => {
   switch (ext) {
     case "json":
@@ -172,14 +177,14 @@ export const importBoardFile = async (): Promise<
 
   const file = getFileFromDocument(asset)
   const data = await file.bytes()
-  const ext = getFileExt(asset.name)
+  const ext = getBoardExt(asset.name)
   const tree = await loadBoard(data, ext)
 
   return processImportedBoard(tree)
 }
 
 export const importBoard = async (url: string): Promise<ProcessedBoard> => {
-  const ext = getFileExt(url.split("/").slice(-1)[0])
+  const ext = getBoardExt(url.split("/").slice(-1)[0])
   const response = await fetch(url)
   const data = await response.bytes()
   const tree = await loadBoard(data, ext)
@@ -343,7 +348,7 @@ export const loadPage = async (
 ): Promise<BoardPage> => {
   if (pageId && `${boardId}/${pageId}` in cachedPages)
     return cachedPages[`${boardId}/${pageId}`]
-  const processor = new ObfProcessor({ fileAdapter })
+  const processor = new ObfProcessor({ fileAdapter, sqliteAdapter })
   const tree = await processor.loadIntoTree(`${boardId}/${path}`)
   const id = pageId ?? tree.rootId
   if (!id) throw new Error(i18n.t("errors.noRootPageFound"))
@@ -355,15 +360,21 @@ export const loadBoard = async (
   input: string | Uint8Array,
   ext = "obf",
 ): Promise<BoardTree> => {
-  const processor = getProcessor(`.${ext}`, { fileAdapter })
+  const extension = ext.toLowerCase().replace(/^\./, "")
+  const processor = getProcessor(`.${extension}`, {
+    fileAdapter,
+    sqliteAdapter,
+  })
   const tree = await processor.loadIntoTree(input)
+  const boardTree = tree as unknown as BoardTree
+  ensureValidBoardRoot(boardTree)
   preloadTreeImages(tree)
-  return tree as unknown as BoardTree
+  return boardTree
 }
 
 export const saveBoard = async (id: string, tree: BoardTree) => {
   console.log(`Saving board ${id}`)
-  const processor = new ObfProcessor({ fileAdapter })
+  const processor = new ObfProcessor({ fileAdapter, sqliteAdapter })
   const newTree = new AACTree()
   const newPages: Record<string, AACPage> = {}
   Object.keys(tree.pages).forEach((k) => {

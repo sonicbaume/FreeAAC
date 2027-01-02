@@ -50,6 +50,7 @@ const createAudioBufferFromVector = (
 export interface TtsStatus {
   isReady: boolean
   downloadProgress: number
+  error: Error | undefined
 }
 
 interface AudioContextValue {
@@ -197,8 +198,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     () => ({
       isReady: model?.isReady ?? false,
       downloadProgress: model?.downloadProgress ?? 0,
+      error: model?.error,
     }),
-    [model?.isReady, model?.downloadProgress],
+    [model?.isReady, model?.downloadProgress, model?.error],
   )
 
   const encodeVoice = model?.encodeVoice

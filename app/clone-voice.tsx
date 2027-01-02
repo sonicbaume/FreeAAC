@@ -15,7 +15,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
   type NativeScrollEvent,
@@ -23,7 +22,7 @@ import {
 } from "react-native"
 import Toast from "react-native-toast-message"
 import { useEncodeVoice, useTtsStatus } from "../components/AudioProvider"
-import { Button, Text } from "../components/Styled"
+import { Button, Text, TextInput } from "../components/Styled"
 import { useVoiceRecorder } from "../components/VoiceClone/useVoiceRecorder"
 import { usePrefsActions } from "../stores/prefs"
 import { useVoiceActions } from "../stores/voices"

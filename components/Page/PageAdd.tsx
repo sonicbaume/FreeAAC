@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { TextInput, View } from "react-native"
+import { View } from "react-native"
 import {
   colValues,
   defaultColValue,
@@ -9,7 +9,7 @@ import {
 } from "../../utils/consts"
 import { GAP, PADDING, RADIUS, useTheme } from "../../utils/theme"
 import SheetPicker from "../SheetPicker"
-import { Button, Text } from "../Styled"
+import { Button, Text, TextInput } from "../Styled"
 
 export default function PageAdd({
   onPress,

@@ -31,7 +31,11 @@
       [
         "expo-router",
         {
-          "origin": "https://free-aac.org"
+          "origin": "https://free-aac.org",
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
         }
       ],
       [
@@ -61,11 +65,21 @@
       "expo-asset",
       "react-native-audio-api",
       "expo-image-picker",
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/noto-sans/300Light/NotoSans_300Light.ttf",
+            "node_modules/@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf",
+            "node_modules/@expo-google-fonts/noto-sans/600SemiBold/NotoSans_600SemiBold.ttf"
+          ]
+        }
+      ],
       "expo-image",
       "expo-sharing",
       "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
