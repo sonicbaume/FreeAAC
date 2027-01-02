@@ -127,6 +127,8 @@ export default function IntroTour() {
             {index > 0 && (
               <Button
                 variant="ghost"
+                focusable={false}
+                tabIndex={-1}
                 onPress={() => setIndex((current) => current - 1)}
                 style={{ flex: 1 }}
               >
@@ -135,6 +137,8 @@ export default function IntroTour() {
             )}
             <Button
               variant="primary"
+              focusable={false}
+              tabIndex={-1}
               onPress={
                 isLast ? dismiss : () => setIndex((current) => current + 1)
               }

@@ -411,7 +411,7 @@
     "slides": {
       "welcome": {
         "title": "Welcome to FreeAAC",
-        "body": "FreeAAC is a free and open-source communication app for Android, iOS, and web. No account or subscription is needed and your data stays on your device."
+        "body": "FreeAAC is a free communication app for Android, iOS, and web. No account or subscription is needed, and your data stays on your device. Because it’s open-source, anyone is free to use and adapt the code to suit their needs."
       },
       "boards": {
         "title": "Boards that fit your needs",
